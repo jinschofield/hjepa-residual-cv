@@ -203,6 +203,7 @@ class HierarchicalSolver:
                 level_info.get('goal_embed_0_in_upper_space', False)
                 and torch.is_tensor(goal_emb)
                 and goal_emb.shape[-2] > 1
+                and 'subgoal_steps' not in level_info          # segmented upper level: the subgoals sit at predicted lengths, not on a stride grid
             ):
                 _stride = self.level_solvers[level].model.upper_models[0].temporal_stride
                 _expected = (planning_horizon + _stride) // _stride - 1
