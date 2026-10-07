@@ -36,10 +36,13 @@ def _build_hierarchical_plan_config(cfg: DictConfig) -> swm.HierarchicalPlanConf
         )
 
     num_levels = sum(1 for key in hp_cfg if str(key).startswith('level'))
-    return swm.HierarchicalPlanConfig(
+    plan = swm.HierarchicalPlanConfig(
         receding_horizon=receding_horizon,
         levels=tuple(_build_level(f'level{level}') for level in range(1, num_levels + 1)),
     )
+    if hp_cfg.get('schedule_receding_horizon', None) is not None:      # variable-length execution: schedules keep the paper's interval
+        object.__setattr__(plan, 'schedule_receding_horizon', int(hp_cfg.schedule_receding_horizon))
+    return plan
 
 
 def _build_policy_plan_config(

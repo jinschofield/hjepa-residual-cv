@@ -138,6 +138,29 @@ def _normalize_uint8_images_on_device(batch):
         batch[key] = value.float().div(255.0).sub(mean).div(std)
 
 
+class SegmentRefresh(pl.Callback):
+    """At the end of every epoch, recompute the segment table with the current weights and hand it to the training dataset
+    (the loaders are rebuilt each epoch, so the next epoch samples from the new table); stats go to <run_dir>/segments."""
+
+    def __init__(self, seg_cfg, train_dataset, episodes):
+        super().__init__()
+        self.seg_cfg, self.ds, self.eps = seg_cfg, train_dataset, episodes
+
+    def on_train_epoch_end(self, trainer, pl_module):
+        from segmentation import build_table
+        if not trainer.is_global_zero:
+            return
+        model = pl_module.model; was_training = model.training; model.eval()
+        table = build_table(self.seg_cfg, model, self.ds.base, self.eps, device=pl_module.device, normalize=_normalize_uint8_images_on_device, prev=self.ds.table)
+        model.train(was_training)
+        self.ds.set_table(table)
+        d = Path(getattr(self, "run_dir", ".")) / "segments"; d.mkdir(parents=True, exist_ok=True)
+        table.save(d / f"train_ep{trainer.current_epoch + 1}.npz")
+        stats = table.stats(); stats["meta"] = table.meta
+        (d / f"stats_ep{trainer.current_epoch + 1}.json").write_text(__import__("json").dumps(stats, indent=1))
+        logging.info(f"segment refresh after epoch {trainer.current_epoch + 1}: {stats}")
+
+
 def _hjepa_training_forward(self, batch, stage, cfg):
     return hjepa_forward(
         self,
@@ -182,13 +205,38 @@ def run(cfg):
     train_dataset.transform = transform
     val_dataset.transform = transform
 
+    seg_cfg = cfg.get("level2", {}).get("segmentation", None)
+    seg_callbacks = []
+    if seg_cfg is not None:
+        # Variable-length segments: level 2 trains on boundary quadruples from a table that model-based rules refresh
+        # every epoch; validation uses the fixed stride-2 grid for every arm so the level-2 losses stay comparable.
+        from segmentation import BoundaryTable, build_table
+        from seg_data import SegmentClipDataset
+        fs = train_dataset.level1["frameskip"]
+        train_eps = sorted({ep for ep, _ in train_dataset.clip_indices}); val_eps = sorted({ep for ep, _ in val_dataset.clip_indices})
+        if seg_cfg.get("max_episodes", None):                        # smoke tests: a subset of episodes
+            train_eps = train_eps[: int(seg_cfg.max_episodes)]; val_eps = val_eps[: int(seg_cfg.max_episodes)]
+        init_mode = "fixed" if seg_cfg.mode in ("rule", "split") else seg_cfg.mode
+        init_cfg = OmegaConf.create({**OmegaConf.to_container(seg_cfg, resolve=True), "mode": init_mode, "stride": int(seg_cfg.get("stride", 2))})
+        train_table = build_table(init_cfg, None, train_dataset, train_eps)
+        val_table = BoundaryTable.fixed({int(e): int(val_dataset.lengths[e]) // fs for e in val_eps}, 2)
+        train_dataset = SegmentClipDataset(train_dataset, train_table, int(seg_cfg.d_max))
+        val_dataset = SegmentClipDataset(val_dataset, val_table, int(seg_cfg.d_max))
+        train_dataset.transform = transform; val_dataset.transform = transform
+        logging.info(f"segmentation {seg_cfg.mode}: initial table {train_table.stats()}; {len(train_dataset)} training samples")
+        if seg_cfg.mode in ("rule", "split", "random") and seg_cfg.get("refresh", True):
+            seg_callbacks.append(SegmentRefresh(seg_cfg, train_dataset, train_eps))
+    loader_cfg = OmegaConf.to_container(cfg.loader, resolve=True)
+    if seg_cfg is not None:
+        loader_cfg["persistent_workers"] = False                   # workers re-fork each epoch and see the refreshed table
+
     rnd_gen = torch.Generator().manual_seed(cfg.seed)
     train = DataLoader(
         train_dataset,
-        **cfg.loader,
+        **loader_cfg,
         generator=rnd_gen,
     )
-    val_cfg = OmegaConf.to_container(cfg.loader, resolve=True)
+    val_cfg = dict(loader_cfg)
     val_cfg["shuffle"] = True
     val_cfg["drop_last"] = False
     val = DataLoader(val_dataset, **val_cfg)
@@ -268,6 +316,11 @@ def run(cfg):
         logger = CSVLogger(save_dir=str(run_dir), name="lightning_logs")
 
     run_dir.mkdir(parents=True, exist_ok=True)
+    for cb in seg_callbacks:
+        cb.run_dir = run_dir
+        if seg_cfg is not None:                                      # record the initial table too
+            d = run_dir / "segments"; d.mkdir(parents=True, exist_ok=True); train_dataset.table.save(d / "train_init.npz")
+            (d / "stats_init.json").write_text(__import__("json").dumps({**train_dataset.table.stats(), "meta": train_dataset.table.meta}, indent=1))
     with open(run_dir / "config.yaml", "w") as f:
         OmegaConf.save(cfg, f)
     normalizer_path = save_normalizer_artifact(normalizer_artifact, run_dir)
@@ -308,9 +361,13 @@ def run(cfg):
     resume_callbacks = [ResumeCheckpoint(resume_file, resume_every)] if resume_every else []
     spt.set(requeue_checkpoint=not resume_every)  # lightning_resume/ already holds the full state
 
+    trainer_kwargs = OmegaConf.to_container(cfg.trainer, resolve=True)
+    if seg_callbacks:
+        trainer_kwargs["reload_dataloaders_every_n_epochs"] = 1
     trainer = pl.Trainer(
-        **cfg.trainer,
+        **trainer_kwargs,
         callbacks=[
+        *seg_callbacks,
         *resume_callbacks,
         debug_cleanup_callback,
         object_dump_callback,

@@ -1,0 +1,22 @@
+# Visual AntMaze, segmented level 2: the paper's one-waypoint planner (ant_l2) with level 1 planning exactly the length the
+# duration head predicts for the next segment and executing it before replanning.  Horizon schedules keep the paper's
+# 10-env-step interval (schedule_receding_horizon); receding_horizon only bounds how many blocks one call may execute.
+defaults:
+- ant_l2
+- _self_
+hierarchical_plan_config:
+  receding_horizon: 6          # >= d_max: the solver returns only the first predicted segment
+  schedule_receding_horizon: 2
+  level1:
+    horizon: 4
+    pre_decay_horizon: 2
+    action_block: 5
+    cost_last_n: 1
+    action_cost_weight: 0.0
+  level2:
+    horizon: 9
+    action_block: 1
+    action_dim: 4
+    num_subgoals: 1
+    cost_last_n: 1
+    horizon_one_goal_cost_space: upper

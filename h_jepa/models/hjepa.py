@@ -244,6 +244,9 @@ class HJEPA(nn.Module):
 		level1_working_keys = set(level_info)
 
 		seq_len = level_info["pixels"].size(1)
+		if "seg_len" in info:                         # segmented upper level: it picks its own boundary frames, so encode the whole span
+			level_info["seg_len"] = info["seg_len"]
+			sparse_level1_encode = False
 		if sparse_level1_encode:
 			crop_starts, frame_indices = self._draw_crops_and_level1_frames(
 				seq_len, self.num_levels, level_info["pixels"].device

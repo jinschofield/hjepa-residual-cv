@@ -164,6 +164,13 @@ def hjepa_forward(self, batch, stage, cfg, *, normalize_batch):
             output[f"idm_loss{level_suffix}"] = idm_loss
             level_loss = level_loss + idm_coeff * idm_loss
 
+        if f"dur_logits_{level}" in output:            # segmented level: duration head, cross-entropy over lengths d_min .. d_max
+            logits = output[f"dur_logits_{level}"]; target = output[f"seg_len_{level}"] - int(jepa.seg_d_min)
+            dur_loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), target.reshape(-1).clamp(0, logits.shape[-1] - 1))
+            output[f"dur_loss{level_suffix}"] = dur_loss
+            w = float(level_cfg.get("segmentation", {}).get("dur_loss_weight", 0.1))
+            level_loss = dur_loss * w if level_loss is None else level_loss + w * dur_loss
+
         if level_loss is None:
             continue
         output[f"loss{level_suffix}"] = level_loss
@@ -322,6 +329,10 @@ def create_world_model(cfg):
             temporal_window_size=int(level_cfg.get("window_size", 1)),
             target_length=target_length,
         )
+
+        if "segmentation" in level_cfg:
+            seg = level_cfg.segmentation
+            jepa.configure_segmentation(int(seg.d_min), int(seg.d_max), embed_dim)
 
         if float(level_cfg.get("idm_coeff", 0.0)) > 0:
             jepa.idm_loss_fn = InverseDynamicsLoss(

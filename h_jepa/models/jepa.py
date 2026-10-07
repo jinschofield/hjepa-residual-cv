@@ -116,6 +116,25 @@ class ProjectedPredictor(nn.Module):
         return rearrange(preds, "(b t) ... -> b t ...", b=emb.size(0))
 
 
+def segment_states_and_actions(jepa, emb1, act1, seg_len, d_max):
+    """Variable-length chunking of a level-1 stream for a segmented upper level.
+    emb1 (B, T, D) level-1 states, act1 (B, T, Da) level-1 action embeddings, seg_len (B, n) segment lengths in level-1 steps.
+    Returns h (B, n+1, D2): the upper encoder at the n+1 boundary states; c (B, n, D2): the conditioning of each segment
+    (pooled macro-action embedding + duration embedding); latent (B, n, macro_dim): the pooled macro-actions."""
+    B, n = seg_len.shape
+    cum = torch.cat([seg_len.new_zeros(B, 1), seg_len.cumsum(1)], 1)                                    # (B, n+1) boundary indices
+    states = torch.gather(emb1, 1, cum[:, :, None].expand(B, n + 1, emb1.shape[-1]))
+    h = jepa.encoder.encode_info({"x": states}, key="x")["embed"].view(B, n + 1, -1)
+    offs = torch.arange(d_max, device=emb1.device)
+    idx = (cum[:, :n, None] + offs[None, None]).clamp(max=emb1.shape[1] - 1)                              # (B, n, d_max)
+    valid = offs[None, None] < seg_len[:, :, None]
+    chunks = torch.gather(act1, 1, idx.reshape(B, -1)[:, :, None].expand(B, n * d_max, act1.shape[-1])).view(B, n, d_max, -1)
+    chunks = chunks * valid[..., None].to(chunks.dtype)
+    latent = jepa.action_encoder(chunks, ~valid)                                                             # (B, n, macro_dim)
+    c = jepa.action_embed(latent) + jepa.dur_embed((seg_len.to(latent.dtype) / d_max)[..., None])
+    return h, c, latent
+
+
 class JEPA(nn.Module):
     def __init__(
         self,
@@ -140,6 +159,19 @@ class JEPA(nn.Module):
         self.temporal_window_size = int(temporal_window_size)
         self.target_length = None if target_length is None else int(target_length)
         self.configure_action_queue(action_queue_size)
+
+    def configure_segmentation(self, d_min: int, d_max: int, embed_dim: int, dur_hidden: int = 64, head_hidden: int = 256):
+        """Variable-length segments: a duration embedding added to the macro-action conditioning and a duration head
+        predicting the segment length (classes d_min .. d_max) from the boundary state and the macro-action conditioning."""
+        from .module import MLP
+        self.seg_d_min, self.seg_d_max = int(d_min), int(d_max)
+        self.dur_embed = MLP(1, dur_hidden, embed_dim)
+        self.dur_head = MLP(2 * embed_dim, head_hidden, self.seg_d_max - self.seg_d_min + 1)
+
+    def predict_duration(self, h, c):
+        """(B, T, D), (B, T, D) -> predicted segment lengths (B, T) in level-1 steps."""
+        logits = self.dur_head(torch.cat([h, c], -1).reshape(-1, 2 * h.shape[-1])).view(*h.shape[:2], -1)
+        return logits.argmax(-1) + self.seg_d_min
 
     def _state_windows(
         self,
@@ -315,6 +347,8 @@ class JEPA(nn.Module):
         info: dict with pixels and action keys
         """
         chunked_state_input = False
+        if chunk_temporal_inputs and "seg_len" in info and hasattr(self, "dur_head"):
+            return self._encode_segments(info, key)
         if chunk_temporal_inputs:
             if temporal_stride is None:
                 temporal_stride = getattr(self, "temporal_stride", 1)
@@ -351,6 +385,24 @@ class JEPA(nn.Module):
             info["action_0"] = self.action_embed(latent_actions)
 
         return info
+
+    def _encode_segments(self, info, key):
+        """Segmented upper level: states at the boundaries given by info['seg_len'], masked pooling of each segment's level-1
+        action embeddings, duration embedding and duration-head logits. Every other (B, T, ...) stream of the lower level is
+        gathered at the same boundaries so the per-level target aliases keep the upper level's length."""
+        ref = info[key]; seg_len = info["seg_len"].to(ref.device); B, n = seg_len.shape
+        h, c, latent = segment_states_and_actions(self, ref, info["action"], seg_len, self.seg_d_max)
+        out = dict(info)
+        cum = torch.cat([seg_len.new_zeros(B, 1), seg_len.cumsum(1)], 1)
+        for k, v in info.items():
+            if not torch.is_tensor(v) or v.ndim < 3 or v.size(0) != B or v.size(1) != ref.size(1) or k == "action" or k == key:
+                continue
+            if not k.startswith("action"):
+                out[k] = torch.gather(v, 1, cum.view(B, n + 1, *([1] * (v.ndim - 2))).expand(B, n + 1, *v.shape[2:]))
+        out["embed_0"] = h; out["action_0"] = c; out["seg_latent_0"] = latent; out["seg_len_0"] = seg_len
+        out["dur_logits_0"] = self.dur_head(torch.cat([h[:, :-1], c], -1).reshape(B * n, -1)).view(B, n, -1)
+        self._update_latent_action_queue(latent)
+        return out
 
     def predict(self, emb, act_emb):
         """Predict next state embedding
@@ -395,8 +447,22 @@ class JEPA(nn.Module):
         act_future = rearrange(act_future, "b s ... -> (b s) ...")
 
         HS = history_size
+        segmented = hasattr(self, "dur_head")
+        durs = []
+
+        def embed_actions(act_all):
+            """Macro-action conditioning for every action so far; a segmented level adds the duration embedding of the length
+            its own head predicts from the state each action leaves from."""
+            ae = self.action_embed(act_all)
+            if not segmented:
+                return ae
+            T_ = ae.shape[1]
+            d = self.predict_duration(emb[:, :T_], ae)                                                # (BS, T_)
+            durs.append(d[:, -1]) if len(durs) < T_ else None
+            return ae + self.dur_embed((d.to(ae.dtype) / self.seg_d_max)[..., None])
+
         for t in range(n_steps):
-            act_emb = self.action_embed(act)
+            act_emb = embed_actions(act)
             emb_trunc = emb[:, -HS:]  # (BS, HS, D)
             act_trunc = act_emb[:, -HS:]  # (BS, HS, A_emb)
             pred_emb = self.predict(emb_trunc, act_trunc)[:, -1:]  # (BS, 1, D)
@@ -406,7 +472,7 @@ class JEPA(nn.Module):
             act = torch.cat([act, next_act], dim=1)  # (BS, T+1, action_dim)
 
         # predict the last state
-        act_emb = self.action_embed(act)  # (BS, T, A_emb)
+        act_emb = embed_actions(act)  # (BS, T, A_emb)
         emb_trunc = emb[:, -HS:]  # (BS, HS, D)
         act_trunc = act_emb[:, -HS:]  # (BS, HS, A_emb)
         pred_emb = self.predict(emb_trunc, act_trunc)[:, -1:]  # (BS, 1, D)
@@ -414,6 +480,10 @@ class JEPA(nn.Module):
 
         pred_rollout = rearrange(emb, "(b s) ... -> b s ...", b=B, s=S)
         info["predicted_embed_0"] = pred_rollout
+        if segmented:
+            with torch.no_grad():
+                d_all = self.predict_duration(emb[:, :-1], self.action_embed(act))                    # (BS, T) length of every planned segment
+            info["predicted_dur_0"] = rearrange(d_all, "(b s) t -> b s t", b=B, s=S)
 
         return info
 

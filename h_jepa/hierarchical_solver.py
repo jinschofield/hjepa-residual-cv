@@ -105,6 +105,7 @@ class HierarchicalSolver:
         """
         subgoal_latents = None
         subgoal_actions = None
+        subgoal_durs = None          # segmented upper level: predicted length (level-1 blocks) of each planned segment
         skipped_goal_level = None
         # Tracks whether the level above was anchored to the true goal at its last step.
         # True for the top level (trivially), and propagates down only when the substitution
@@ -182,6 +183,14 @@ class HierarchicalSolver:
                 level_info['goal_embed_0'] = next_goal
                 level_info['goal_action'] = next_action
                 level_info['goal_embed_0_in_upper_space'] = True
+                if subgoal_durs is not None:
+                    # Variable-length segments: level 1 plans exactly the predicted lengths of the next num_subgoals
+                    # segments and is scored at their ends (dense projection, gathered at those steps).
+                    d = subgoal_durs[:, first_action_idx:first_action_idx + num_subgoals].clamp(min=1)   # (B, k)
+                    steps = d.cumsum(1)
+                    level_info['subgoal_steps'] = steps
+                    planning_horizon = int(steps[:, -1].max().item())
+                    self._exec_blocks = int(d[:, 0].min().item())
 
             # num_subgoals, upper JEPA stride, and planning_horizon are coupled:
             # after stride-subsampling the level-N rollout (T+1 frames → ceil((T+1)/stride))
@@ -202,6 +211,8 @@ class HierarchicalSolver:
                     f'with planning_horizon={planning_horizon} expects {_expected}'
                 )
 
+            if not (level_info.get('goal_embed_0_in_upper_space', False) and 'subgoal_steps' in level_info):
+                self._exec_blocks = None
             result = self.level_solvers[level].solve(
                 info_dict=level_info,
                 planning_horizon=planning_horizon,
@@ -212,18 +223,22 @@ class HierarchicalSolver:
             skipped_goal_level = None
             subgoal_latents = result['predictions']['predicted_embed_0']
             subgoal_actions = result['actions']
+            subgoal_durs = result['predictions'].get('predicted_dur_0', None)
 
-        return {'actions': result['actions']}
+        actions = result['actions']
+        if getattr(self, '_exec_blocks', None):
+            actions = actions[:, :self._exec_blocks]         # the policy executes the first predicted segment, then replans
+        return {'actions': actions}
 
     def _level_plan_config(self, level: int) -> Any:
         """Return planning config for a specific hierarchy level."""
         return getattr(self._config, f'level{level}')
 
     def _replanning_interval(self) -> int:
-        """Return the environment-step interval between solver calls."""
-        return int(self._config.receding_horizon) * int(
-            self._level_plan_config(1).action_block
-        )
+        """Return the environment-step interval between solver calls (for the horizon schedules). With variable-length
+        execution the policy's receding horizon is only an upper bound, so the schedule keeps the paper's interval."""
+        receding = getattr(self._config, 'schedule_receding_horizon', None) or self._config.receding_horizon
+        return int(receding) * int(self._level_plan_config(1).action_block)
 
     def _pre_decay_horizon(self, level: int, *, fallback: int) -> int:
         level_cfg = self._level_plan_config(level)
@@ -409,13 +424,26 @@ class LevelCostModel(nn.Module):
         use_upper_space = bool(info_dict.get('goal_embed_0_in_upper_space', True))
         goal_level = int(info_dict.get('goal_embed_0_level', self.level + 1))
         action_weight = float(info_dict.get("action_cost_weight", 0.0))
-        pred_for_cost, action_for_cost = self._project_to_goal_space(
-            pred_emb,
-            action_candidates if action_weight != 0.0 else None,
-            use_upper_space=use_upper_space,
-            dense=bool(info_dict.get("dense_upper_goal_projection", False)),
-            goal_level=goal_level,
-        )
+        steps = info_dict.get("subgoal_steps", None)
+        if steps is not None and use_upper_space:
+            # Variable-length segments: encode every predicted state up (stride 1) and keep the ones at the predicted
+            # segment ends; a copy of the context state in front so that criterion's "drop the first" still applies.
+            dense = self._project_to_goal_space(pred_emb, None, use_upper_space=True, dense=True, goal_level=goal_level)[0]
+            B, S = dense.shape[:2]
+            st = steps if torch.is_tensor(steps) else torch.as_tensor(steps)
+            st = st.to(dense.device).long().clamp(max=dense.shape[2] - 1)                            # (B, k)
+            if st.ndim == 1: st = st[None].expand(B, -1)
+            idx = st[:, None, :, None].expand(B, S, st.shape[-1], dense.shape[-1])
+            pred_for_cost = torch.cat([dense[:, :, :1], torch.gather(dense, 2, idx)], dim=2)
+            action_for_cost = None
+        else:
+            pred_for_cost, action_for_cost = self._project_to_goal_space(
+                pred_emb,
+                action_candidates if action_weight != 0.0 else None,
+                use_upper_space=use_upper_space,
+                dense=bool(info_dict.get("dense_upper_goal_projection", False)),
+                goal_level=goal_level,
+            )
 
         cost_info = dict(info_dict)
         cost_info["predicted_embed_0"] = pred_for_cost

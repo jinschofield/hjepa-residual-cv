@@ -1,0 +1,10 @@
+# Visual AntMaze, segmented level 2: two-waypoint variant. Level 1 plans the first two predicted segments and is scored
+# at both ends; executes the first segment, then replans.
+defaults:
+- ant_l2_seg
+- _self_
+hierarchical_plan_config:
+  level1:
+    cost_last_n: 2
+  level2:
+    num_subgoals: 2
