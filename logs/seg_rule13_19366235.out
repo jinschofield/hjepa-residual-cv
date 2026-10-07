@@ -834,3 +834,5 @@ Total FLOPs: 0
 [Epoch 0/5] step 4850/7031 (2.7 it/s)
 [Epoch 0/5] step 4900/7031 (2.7 it/s)
 [Epoch 0/5] step 4950/7031 (2.7 it/s)
+[Epoch 0/5] step 5000/7031 (2.7 it/s)
+[2026-10-07T16:03:58.161] error: *** JOB 19366235 ON ga041 CANCELLED AT 2026-10-07T16:03:58 DUE to SIGNAL Terminated ***

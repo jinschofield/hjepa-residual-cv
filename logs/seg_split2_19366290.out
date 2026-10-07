@@ -803,3 +803,19 @@ Total FLOPs: 0
 [Epoch 0/5] step 3550/7226 (6.1 it/s)
 [Epoch 0/5] step 3600/7226 (6.1 it/s)
 [Epoch 0/5] step 3650/7226 (6.1 it/s)
+[Epoch 0/5] step 3700/7226 (6.1 it/s)
+[Epoch 0/5] step 3750/7226 (6.1 it/s)
+[Epoch 0/5] step 3800/7226 (6.1 it/s)
+[Epoch 0/5] step 3850/7226 (6.1 it/s)
+[Epoch 0/5] step 3900/7226 (6.1 it/s)
+[Epoch 0/5] step 3950/7226 (6.1 it/s)
+`weights_only` was not set, defaulting to `False`.
+16:04:16 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+16:04:16 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+16:04:16 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.39s write=0.16s rename=4.9ms)
+[2026-10-07 16:04:16,736][root][INFO] - Resume checkpoint after train batch 4000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 4000/7226 (6.1 it/s)
+[Epoch 0/5] step 4050/7226 (6.1 it/s)
+[Epoch 0/5] step 4100/7226 (6.1 it/s)
+[Epoch 0/5] step 4150/7226 (6.1 it/s)
+[2026-10-07T16:04:47.545] error: *** JOB 19366290 ON gh104 CANCELLED AT 2026-10-07T16:04:47 DUE to SIGNAL Terminated ***

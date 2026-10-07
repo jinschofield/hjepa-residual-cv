@@ -431,8 +431,9 @@ class LevelCostModel(nn.Module):
             dense = self._project_to_goal_space(pred_emb, None, use_upper_space=True, dense=True, goal_level=goal_level)[0]
             B, S = dense.shape[:2]
             st = steps if torch.is_tensor(steps) else torch.as_tensor(steps)
-            st = st.to(dense.device).long().clamp(max=dense.shape[2] - 1)                            # (B, k)
-            if st.ndim == 1: st = st[None].expand(B, -1)
+            st = st.to(dense.device).long().clamp(max=dense.shape[2] - 1)
+            if st.ndim == 3: st = st[:, 0]                                                             # (B, S, k) after the sample expansion
+            if st.ndim == 1: st = st[None].expand(B, -1)                                              # (B, k)
             idx = st[:, None, :, None].expand(B, S, st.shape[-1], dense.shape[-1])
             pred_for_cost = torch.cat([dense[:, :, :1], torch.gather(dense, 2, idx)], dim=2)
             action_for_cost = None
