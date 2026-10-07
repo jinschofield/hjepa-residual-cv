@@ -267,7 +267,7 @@ class HJEPA(nn.Module):
 				chunk_temporal_inputs=True,
 			)
 			self._store_chunked_state_outputs(level_info, level_out, level)
-			for output_name in ("embed", "pixel_embed", "proprio_embed"):
+			for output_name in ("embed", "pixel_embed", "proprio_embed", "dur_logits", "seg_len", "seg_latent"):
 				if f"{output_name}_0" in level_out:
 					level_info[f"{output_name}_{level}"] = level_out[f"{output_name}_0"]
 			level_info[f"action_{level}"] = level_out["action_0"]
