@@ -1,0 +1,15 @@
+policy call number: 1
+Error executing job with overrides: ['policy=/scratch/js16012/hjepa_home/ckpts/ant/smoke_seg_rule/seed42/smoke_seg_rule_object.ckpt', 'seed=42', 'output.dir=/scratch/js16012/hjepa_home/results/smoke_eval_ant_l2_seg', 'eval.num_eval=3']
+Traceback (most recent call last):
+    metrics = world.evaluate_from_dataset(
+RuntimeError: expand(torch.cuda.LongTensor{[1, 1, 25, 1, 1]}, size=[1, 25, 1, 384]): the number of sizes provided (4) must be greater or equal to the number of dimensions in the tensor (5)
+Traceback (most recent call last):
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: [2026-10-07 16:01:54,824][OpenGL.platform.ctypesloader][INFO] - Failed to load library ( 'libGLU.so.0' ): libGLU.so.0: cannot open shared object file: No such file or directory
+EGLError(
+Traceback (most recent call last):
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+rc=1 elapsed=90s

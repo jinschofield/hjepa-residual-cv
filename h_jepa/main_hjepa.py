@@ -231,10 +231,19 @@ def run(cfg):
         loader_cfg["persistent_workers"] = False                   # workers re-fork each epoch and see the refreshed table
 
     rnd_gen = torch.Generator().manual_seed(cfg.seed)
+    train_sampler = None
+    if seg_cfg is not None:
+        # Same gradient budget as the paper's clip loader: one epoch = as many boundary samples (drawn with replacement)
+        # as the clip dataset has clips, instead of one pass over the (far fewer) boundary quadruples.
+        n_clips = len(train_dataset.base.clip_indices)
+        train_sampler = torch.utils.data.RandomSampler(train_dataset, replacement=True, num_samples=n_clips, generator=rnd_gen)
+        loader_cfg["shuffle"] = False
+        logging.info(f"segment loader: {n_clips} samples per epoch (with replacement) over {len(train_dataset)} boundary quadruples")
     train = DataLoader(
         train_dataset,
         **loader_cfg,
         generator=rnd_gen,
+        sampler=train_sampler,
     )
     val_cfg = dict(loader_cfg)
     val_cfg["shuffle"] = True
