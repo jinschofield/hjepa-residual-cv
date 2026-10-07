@@ -1,0 +1,30 @@
+13:52:38 | INFO  | __init__.py | JAX version 0.10.2 available.
+13:52:41 | INFO  | atomic_chec~| [atomic_save] installed crash-safe checkpoint plugin (write to sibling .tmp + fsync + atomic rename)
+[2026-10-07 13:52:43,251][root][INFO] - Cached 'action' from '/scratch/js16012/hjepa_home/visual_antmaze_medium_explore_stitch_train.h5'
+[2026-10-07 13:52:43,608][root][INFO] - Cached 'xy' from '/scratch/js16012/hjepa_home/visual_antmaze_medium_explore_stitch_train.h5'
+[2026-10-07 13:52:45,795][root][INFO] - Cached 'qpos' from '/scratch/js16012/hjepa_home/visual_antmaze_medium_explore_stitch_train.h5'
+[2026-10-07 13:52:47,720][root][INFO] - Cached 'qvel' from '/scratch/js16012/hjepa_home/visual_antmaze_medium_explore_stitch_train.h5'
+[2026-10-07 13:52:49,719][root][INFO] - Merged columns ['qpos[2:]', 'qvel'] into 'proprio' and cached it
+[2026-10-07 13:52:49,794][root][INFO] - Cached 'action' from '/scratch/js16012/hjepa_home/visual_antmaze_medium_stitch_val.h5'
+[2026-10-07 13:52:49,834][root][INFO] - Cached 'xy' from '/scratch/js16012/hjepa_home/visual_antmaze_medium_stitch_val.h5'
+[2026-10-07 13:52:49,982][root][INFO] - Cached 'qpos' from '/scratch/js16012/hjepa_home/visual_antmaze_medium_stitch_val.h5'
+[2026-10-07 13:52:50,083][root][INFO] - Cached 'qvel' from '/scratch/js16012/hjepa_home/visual_antmaze_medium_stitch_val.h5'
+[2026-10-07 13:52:50,193][root][INFO] - Merged columns ['qpos[2:]', 'qvel'] into 'proprio' and cached it
+13:52:54 | INFO  | main_hjepa.~| segmentation rule: initial table {'mean_length': 2.0, 'n_segments': 11700, 'hist': {2: 11700}, 'boundaries_per_episode': 40.0, 'episodes': 300}; 10800 training samples
+Error executing job with overrides: ['output_model_name=smoke_seg_rule', 'seed=42', 'planning_eval.enabled=false', 'final_probing_decoding_eval.enabled=false', '+level2.segmentation.max_episodes=300', 'trainer.max_epochs=2', '+trainer.limit_train_batches=30', '+trainer.limit_val_batches=5', 'data.dataset.val_total_transitions=20000', 'resume_every_n_steps=0']
+Traceback (most recent call last):
+  File "/scratch/js16012/H-JEPA_official/h_jepa/main_hjepa.py", line 248, in run
+    normalizer_artifact = build_normalizer_artifact(cfg, train_dataset)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/H-JEPA_official/h_jepa/data.py", line 203, in build_normalizer_artifact
+    mean, std, count = _column_mean_std(train_dataset, col)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/H-JEPA_official/h_jepa/data.py", line 177, in _column_mean_std
+    mean, std = dataset.get_col_stats(col)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/H-JEPA_official/h_jepa/seg_data.py", line 38, in get_col_stats
+    def get_col_stats(self, col): return self.base.get_col_stats(col)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'HDF5Dataset' object has no attribute 'get_col_stats'
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
+rc=1 elapsed=107s

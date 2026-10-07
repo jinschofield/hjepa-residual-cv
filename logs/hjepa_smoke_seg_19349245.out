@@ -1,0 +1,9 @@
+12:58:27 | INFO  | __init__.py | JAX version 0.10.2 available.
+12:58:35 | INFO  | atomic_chec~| [atomic_save] installed crash-safe checkpoint plugin (write to sibling .tmp + fsync + atomic rename)
+Could not override 'level2.segmentation.max_episodes'.
+To append to your config use +level2.segmentation.max_episodes=300
+Key 'max_episodes' is not in struct
+    full_key: level2.segmentation.max_episodes
+    object_type=dict
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
+rc=1 elapsed=98s

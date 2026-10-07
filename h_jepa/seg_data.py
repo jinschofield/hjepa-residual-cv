@@ -35,7 +35,6 @@ class SegmentClipDataset:
     @property
     def column_names(self): return self.base.column_names
     def get_col_data(self, col): return self.base.get_col_data(col)
-    def get_col_stats(self, col): return self.base.get_col_stats(col)
     def load_chunk(self, *a, **k): return self.base.load_chunk(*a, **k)
 
     def __len__(self): return len(self.items)

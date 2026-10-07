@@ -1,0 +1,5 @@
+Error executing job with overrides: ['policy=/ckpts/ant/ant_hjepa_l2/seed42/ant_hjepa_l2_object.ckpt', 'seed=42', 'output.dir=/scratch/js16012/hjepa_home/results/sanity_pretrained_ant_l2']
+Traceback (most recent call last):
+    raise FileNotFoundError(
+FileNotFoundError: Checkpoint path does not exist: /ckpts/ant/ant_hjepa_l2/seed42/ant_hjepa_l2_object.ckpt. Launch pretraining first.
+rc=1 elapsed=87s

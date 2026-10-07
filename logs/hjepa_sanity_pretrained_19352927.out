@@ -1,0 +1,4 @@
+Error executing job with overrides: ['policy=/scratch/js16012/hjepa_home/ckpts/ant/ant_hjepa_l2/seed42/ant_hjepa_l2_object.ckpt', 'seed=42', 'output.dir=/scratch/js16012/hjepa_home/results/sanity_pretrained_ant_l2']
+Traceback (most recent call last):
+FileNotFoundError: [Errno 2] No such file or directory: 'assets/eval_trajs/ant/expert_grid_d3_n50.pt'
+rc=1 elapsed=56s
