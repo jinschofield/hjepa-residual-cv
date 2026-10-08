@@ -184,7 +184,7 @@ def level2_split_pass(model, dataset, table: BoundaryTable, device="cuda", batch
             bt[key] = torch.stack(xs).to(device)
         if normalize is not None: normalize(bt)
         info1 = jepa1.encode(dict(bt)); seg_len = torch.tensor(lens, device=device)                             # (B, 2)
-        h, c = segment_states_and_actions(jepa2, info1["embed_0"], info1["action_0"], seg_len, d_max)              # (B, 3, D), (B, 2, D)
+        h, c, _ = segment_states_and_actions(jepa2, info1["embed_0"], info1["action_0"], seg_len, d_max)           # (B, 3, D), (B, 2, D)
         p1 = jepa2.predict(h[:, :1], c[:, :1])[:, -1]
         e2 = ((p1 - h[:, 1]) ** 2).mean(-1)
         p2 = jepa2.predict(torch.stack([h[:, 0], p1], 1), c[:, :2])[:, -1]

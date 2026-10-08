@@ -1,0 +1,80 @@
+"""Cache the frozen levels 1-2 of a pretrained H-JEPA over every episode of a split: level-2 states (embed) and level-2
+macro-action embeddings (action_0 of level 2) at level-2 resolution, fp16, as one flat tensor per stream with per-episode
+offsets.  train_l3.py trains a third level on this cache instead of re-encoding pixels every step.
+
+    python l3_cache.py --split train --pretrained $HJEPA_HOME/ckpts/ant/ant_hjepa_l2/seed42/ant_hjepa_l2_object.ckpt
+"""
+import argparse, os, sys, time
+import numpy as np, torch
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from omegaconf import OmegaConf
+import main_hjepa as M
+
+
+def build_datasets(cfg, cache_dir):
+    dataset_cfg = {k: v for k, v in cfg.data.dataset.items() if k != "val_name"}
+    val_total = dataset_cfg.pop("val_total_transitions", None); val_name = cfg.data.dataset.get("val_name", None)
+    train = M.build_hdf5_dataset(dataset_cfg, cache_dir=cache_dir)
+    val_cfg = {k: v for k, v in dataset_cfg.items() if k not in ("total_transitions", "data_path")}; val_cfg["name"] = val_name
+    if val_total is not None: val_cfg["total_transitions"] = int(val_total)
+    val = M.build_hdf5_dataset(val_cfg, cache_dir=cache_dir)
+    transform = M.Compose(*[M.get_column_normalizer(train, c, c) for c in cfg.data.dataset.keys_to_load if not c.startswith("pixels")])
+    train.transform = transform; val.transform = transform
+    return train, val
+
+
+@torch.no_grad()
+def encode_level2_episodes(model, dataset, episodes, device, batch_eps=8, normalize=None, log_every=50):
+    """{episode: (embed2 (T2, D) fp16, action2 (T2, Da) fp16)} with the official level-2 chunking (stride s2, window w2)."""
+    jepa1, jepa2 = model.get_level(1), model.get_level(2); fs = dataset.level1["frameskip"]
+    s2, w2 = int(jepa2.temporal_stride), int(jepa2.temporal_window_size); out = {}; t0 = time.time()
+    for i in range(0, len(episodes), batch_eps):
+        eps = episodes[i : i + batch_eps]; Ts = [int(dataset.lengths[e]) // fs for e in eps]; Tm = max(Ts)
+        items = [dataset.load_chunk(np.array([e]), np.array([0]), np.array([T * fs]))[0] for e, T in zip(eps, Ts)]
+        batch = {}
+        for k in ("pixels", "proprio", "action"):
+            if k not in items[0]: continue
+            xs = []
+            for it, T in zip(items, Ts):
+                x = torch.as_tensor(it[k]); x = x.reshape(T, -1) if k == "action" else x
+                xs.append(torch.cat([x, x[-1:].expand(Tm - T, *x.shape[1:])], 0) if T < Tm else x)
+            batch[k] = torch.stack(xs).to(device)
+        if normalize is not None: normalize(batch)
+        info1 = jepa1.encode(dict(batch))
+        info2 = jepa2.encode({"embed_1": info1["embed_0"], "action": info1["action_0"]}, key="embed_1", chunk_temporal_inputs=True)
+        emb2, act2 = info2["embed_0"], info2["action_0"]
+        for j, (e, T) in enumerate(zip(eps, Ts)):
+            T2 = (T - w2) // s2 + 1
+            out[int(e)] = (emb2[j, :T2].half().cpu(), act2[j, :T2].half().cpu())
+        if (i // batch_eps) % log_every == 0:
+            print(f"  {i + len(eps)}/{len(episodes)} episodes  {time.time() - t0:.0f}s", flush=True)
+    return out
+
+
+def pack(per_ep):
+    eps = sorted(per_ep); T2 = np.array([per_ep[e][0].shape[0] for e in eps]); off = np.concatenate([[0], np.cumsum(T2)])
+    return {"eps": np.array(eps), "T2": T2, "offsets": off,
+            "emb": torch.cat([per_ep[e][0] for e in eps]), "act": torch.cat([per_ep[e][1] for e in eps])}
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--split", choices=["train", "val"], required=True)
+    ap.add_argument("--pretrained", required=True)
+    ap.add_argument("--config", default=None, help="training config.yaml of the pretrained run (default: next to the checkpoint)")
+    ap.add_argument("--out", default=None, help="default $HJEPA_HOME/l3cache/<split>.pt")
+    ap.add_argument("--max_episodes", type=int, default=0)
+    ap.add_argument("--batch_eps", type=int, default=8)
+    a = ap.parse_args()
+    home = os.environ["HJEPA_HOME"]; ck = a.pretrained
+    cfg = OmegaConf.load(a.config or os.path.join(os.path.dirname(ck), "config.yaml"))
+    train, val = build_datasets(cfg, home); ds = train if a.split == "train" else val
+    eps = sorted({ep for ep, _ in ds.clip_indices})
+    if a.max_episodes: eps = eps[: a.max_episodes]
+    model = torch.load(ck, map_location="cpu", weights_only=False).cuda().eval()
+    print(f"{a.split}: {len(eps)} episodes; levels {model.num_levels}; frameskip {ds.level1['frameskip']}", flush=True)
+    per_ep = encode_level2_episodes(model, ds, eps, "cuda", a.batch_eps, M._normalize_uint8_images_on_device)
+    out = a.out or os.path.join(home, "l3cache", f"{a.split}{'_' + str(a.max_episodes) if a.max_episodes else ''}.pt")
+    os.makedirs(os.path.dirname(out), exist_ok=True); packed = pack(per_ep); torch.save(packed, out)
+    print(f"saved {out}: {len(packed['eps'])} episodes, {packed['emb'].shape} states, {packed['act'].shape} actions, "
+          f"T2 mean {packed['T2'].mean():.1f}", flush=True)
