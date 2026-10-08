@@ -198,8 +198,15 @@ def main():
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=float(cfg.optimizer.weight_decay))
     total = a.epochs * a.steps_per_epoch
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=total)
-    g = torch.Generator(device=dev); g.manual_seed(a.seed); step = 0; t0 = time.time()
-    for epoch in range(a.epochs):
+    g = torch.Generator(device=dev); g.manual_seed(a.seed); step = 0; t0 = time.time(); first_epoch = 0
+    resume_path = os.path.join(run_dir, "resume.pt")
+    if os.path.exists(resume_path):                              # epoch-level resume (the job limit is shorter than 5 epochs)
+        r = torch.load(resume_path, map_location=dev, weights_only=False)
+        jepa3.load_state_dict(r["jepa3"]); opt.load_state_dict(r["opt"]); sched.load_state_dict(r["sched"]); g.set_state(r["gen"].cpu())
+        table = BoundaryTable.load(r["table"]) if isinstance(r["table"], str) else r["table"]; starts, lens = table_items(table, cache, span)
+        first_epoch, step = int(r["epoch"]), int(r["step"])
+        print(f"resumed after epoch {first_epoch} (step {step}) from {resume_path}; {len(starts)} items", flush=True)
+    for epoch in range(first_epoch, a.epochs):
         jepa3.train(); run = {}
         for it in range(a.steps_per_epoch):
             sel = torch.randint(len(starts), (a.batch,), device=dev, generator=g)
@@ -222,6 +229,9 @@ def main():
             table.save(os.path.join(run_dir, "segments", f"train_ep{epoch + 1}.npz")); stats = table.stats(); stats["meta"] = table.meta
             json.dump(stats, open(os.path.join(run_dir, "segments", f"stats_ep{epoch + 1}.json"), "w"), indent=1)
             print(f"segment refresh after epoch {epoch + 1}: {stats}; {len(starts)} items", flush=True)
+        tpath = os.path.join(run_dir, "segments", f"table_after_ep{epoch + 1}.npz"); table.save(tpath)
+        torch.save({"jepa3": jepa3.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "gen": g.get_state(), "table": tpath,
+                    "epoch": epoch + 1, "step": step}, resume_path + ".tmp"); os.replace(resume_path + ".tmp", resume_path)
     model.eval(); torch.save(model, os.path.join(run_dir, f"{a.name}_object.ckpt"))
     open(os.path.join(run_dir, "DONE"), "w").write(f"{time.ctime()} steps={step}\n")
     print(f"saved {run_dir}/{a.name}_object.ckpt ({(time.time() - t0) / 60:.1f} min)", flush=True)

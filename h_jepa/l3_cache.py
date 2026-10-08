@@ -8,7 +8,16 @@ import argparse, os, sys, time
 import numpy as np, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from omegaconf import OmegaConf
+from hydra import compose, initialize_config_dir
 import main_hjepa as M
+
+
+def load_train_config(name_or_path):
+    """A training config: a config.yaml path, or a config/train name composed with hydra (the HF checkpoints ship none)."""
+    if os.path.isfile(name_or_path): return OmegaConf.load(name_or_path)
+    cfg_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "train")
+    with initialize_config_dir(config_dir=cfg_dir, version_base=None):
+        return compose(config_name=name_or_path)
 
 
 def build_datasets(cfg, cache_dir):
@@ -61,13 +70,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=["train", "val"], required=True)
     ap.add_argument("--pretrained", required=True)
-    ap.add_argument("--config", default=None, help="training config.yaml of the pretrained run (default: next to the checkpoint)")
+    ap.add_argument("--config", default="ant_hjepa_l2", help="config/train name, or a config.yaml path")
     ap.add_argument("--out", default=None, help="default $HJEPA_HOME/l3cache/<split>.pt")
     ap.add_argument("--max_episodes", type=int, default=0)
     ap.add_argument("--batch_eps", type=int, default=8)
     a = ap.parse_args()
     home = os.environ["HJEPA_HOME"]; ck = a.pretrained
-    cfg = OmegaConf.load(a.config or os.path.join(os.path.dirname(ck), "config.yaml"))
+    cfg = load_train_config(a.config)
     train, val = build_datasets(cfg, home); ds = train if a.split == "train" else val
     eps = sorted({ep for ep, _ in ds.clip_indices})
     if a.max_episodes: eps = eps[: a.max_episodes]
