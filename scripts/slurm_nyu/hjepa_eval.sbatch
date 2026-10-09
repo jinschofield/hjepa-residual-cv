@@ -11,5 +11,10 @@
 export HJEPA_HOME=/scratch/js16012/hjepa_home TMPDIR=/scratch/js16012/tmp MUJOCO_GL=egl PYOPENGL_PLATFORM=egl PYTHONUNBUFFERED=1
 export MUJOCO_EGL_DEVICE_ID=${CUDA_VISIBLE_DEVICES%%,*}   # shared nodes: render on the GPU Slurm gave us, not EGL device 0
 cd /scratch/js16012/H-JEPA_official/h_jepa; SECONDS=0
-/scratch/js16012/envs/hjepa/bin/python eval.py --config-name ${EVALCFG:?} policy=${POLICY:?} seed=${SEED:-42} output.dir=${OUTDIR:?} ${OVERRIDES:-} 2>&1 | grep --line-buffered -v -i "warn\|deprecat" | grep --line-buffered -E "success_rate|tasks |rror|Traceback|metrics|policy call number: 1$"
-rc=${PIPESTATUS[0]}; echo "rc=$rc elapsed=${SECONDS}s"; exit $rc
+# The chunked eval resumes from its per-task chunk files, so an abort (rc 134, intermittent at a World re-creation in 3-level evals)
+# only costs the task in progress: retry in-process up to 6 times.
+for attempt in 1 2 3 4 5 6; do
+  /scratch/js16012/envs/hjepa/bin/python eval.py --config-name ${EVALCFG:?} policy=${POLICY:?} seed=${SEED:-42} output.dir=${OUTDIR:?} ${OVERRIDES:-} 2>&1 | grep --line-buffered -v -i "warn\|deprecat" | grep --line-buffered -E "success_rate|tasks |rror|Traceback|metrics|policy call number: 1$|[Aa]bort|[Aa]ssert|terminate|what\(\)|[Ff]atal|[Ss]egmentation|Killed|CUDA|EGL|mujoco|MuJoCo|free\(\)|corrupt|double free|invalid pointer"
+  rc=${PIPESTATUS[0]}; [ $rc -ne 134 ] && break; echo "attempt $attempt aborted (rc=134) after ${SECONDS}s; resuming from the completed chunks"
+done
+echo "rc=$rc elapsed=${SECONDS}s"; exit $rc
