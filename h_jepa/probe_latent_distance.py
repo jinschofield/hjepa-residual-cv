@@ -62,7 +62,8 @@ def encode_episodes(model, ds, eps, dev, batch_eps=8):
                 stride *= int(jepa.temporal_stride)
             for j, (e, T) in enumerate(zip(es, Ts)):
                 TL = (T - 1) // stride + 1; t = np.arange(TL) * stride
-                xy = np.asarray(items[j]["xy"]).reshape(T, -1)[:, :2][t]
+                raw = ds._load_slice(e, 0, T * fs, frameskip=fs, apply_transform=False)["xy"]          # raw metres: the transform standardises xy
+                xy = np.asarray(raw).reshape(-1, raw.shape[-1])[:T, :2][t]
                 out[L].append((emb[j, :TL].float().cpu().numpy(), xy, t, int(e)))
     return out
 
@@ -104,7 +105,9 @@ def main():
     model = torch.load(a.ckpt, map_location="cpu", weights_only=False).cuda().eval(); t0 = time.time()
     data = encode_episodes(model, ds, eps, "cuda"); print(f"encoded {len(eps)} episodes through {model.num_levels} levels in {time.time() - t0:.0f}s", flush=True)
     m = medium_map(); cells, idx, Dgeo = all_pairs_bfs(m); rng = np.random.default_rng(0)
-    rep = {"ckpt": a.ckpt, "episodes": len(eps), "maze_cells": len(cells), "levels": {}}
+    xy_all = np.concatenate([d[1] for d in data[1]]); in_cell = np.mean([idx.get(xy_to_ij(p), -1) >= 0 for p in xy_all])
+    print(f"xy range x [{xy_all[:,0].min():.1f}, {xy_all[:,0].max():.1f}] y [{xy_all[:,1].min():.1f}, {xy_all[:,1].max():.1f}]; fraction of states in free cells {in_cell:.3f}", flush=True)
+    rep = {"ckpt": a.ckpt, "episodes": len(eps), "maze_cells": len(cells), "states_in_free_cells": float(in_cell), "levels": {}}
     for L, ld in data.items():
         rep["levels"][L] = analyse(ld, cells, idx, Dgeo, a.pairs, rng); print(f"level {L}: {json.dumps(rep['levels'][L])}", flush=True)
     # control: the raw xy "latent" (purely spatial by construction) and the geodesic itself, same pairs machinery
