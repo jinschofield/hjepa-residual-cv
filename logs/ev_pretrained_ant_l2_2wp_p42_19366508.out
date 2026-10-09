@@ -81,3 +81,22 @@ tasks 39-40: success_rate 0.0
 policy call number: 1
 tasks 40-41: success_rate 100.0
 policy call number: 1
+tasks 41-42: success_rate 0.0
+policy call number: 1
+tasks 42-43: success_rate 0.0
+policy call number: 1
+tasks 43-44: success_rate 100.0
+policy call number: 1
+tasks 44-45: success_rate 0.0
+policy call number: 1
+tasks 45-46: success_rate 100.0
+policy call number: 1
+tasks 46-47: success_rate 100.0
+policy call number: 1
+tasks 47-48: success_rate 0.0
+policy call number: 1
+tasks 48-49: success_rate 0.0
+policy call number: 1
+tasks 49-50: success_rate 0.0
+{'success_rate': 44.0, 'episode_successes': [True, True, True, False, False, True, True, False, False, True, False, False, True, True, False, False, True, True, True, True, True, False, False, False, False, False, True, False, False, True, False, False, True, True, False, False, True, False, False, False, True, False, False, True, False, True, True, False, False, False], 'seeds': None, 'wall_clock_to_success': [84.02998258988373, 107.95678112190217, 82.43528355192393, nan, nan, 94.22150252806023, 92.43910654098727, nan, nan, 88.94802243704908, nan, nan, 78.09859702712856, 66.86335547291674, nan, nan, 87.11514165787958, 100.00087067903951, 86.91449982393533, 85.94818165805191, 79.69862588704564, nan, nan, nan, nan, nan, 72.41834885207936, nan, nan, 120.22189498809166, nan, nan, 85.93747912091203, 94.3375142479781, nan, nan, 74.37569289491512, nan, nan, nan, 105.33090444817208, nan, nan, 72.54090543906204, nan, 71.67706339503638, 76.96828078804538, nan, nan, nan], 'steps_to_success': [238.0, 297.0, 227.0, nan, nan, 252.0, 276.0, nan, nan, 238.0, nan, nan, 218.0, 179.0, nan, nan, 222.0, 265.0, 243.0, 218.0, 217.0, nan, nan, nan, nan, nan, 139.0, nan, nan, 266.0, nan, nan, 238.0, 252.0, nan, nan, 197.0, nan, nan, nan, 216.0, nan, nan, 206.0, nan, 190.0, 203.0, nan, nan, nan], 'loaded_eval_original_lengths': [68, 116, 80, 89, 104, 78, 113, 75, 70, 62, 70, 82, 62, 62, 71, 97, 73, 74, 97, 73, 65, 78, 101, 68, 65, 84, 77, 78, 70, 114, 92, 74, 99, 69, 85, 98, 68, 68, 116, 84, 91, 69, 73, 75, 94, 97, 79, 71, 77, 88], 'steps_to_success_success_only': 227.13636363636363, 'evaluation_time': 6277.222581148148, 'chunk_size': 1}
+rc=0 elapsed=6362s

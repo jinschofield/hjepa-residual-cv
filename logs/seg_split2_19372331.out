@@ -802,3 +802,2186 @@ Total FLOPs: 0
 [Epoch 0/5] step 2750/71875 (6.2 it/s)
 [Epoch 0/5] step 2800/71875 (6.2 it/s)
 [Epoch 0/5] step 2850/71875 (6.2 it/s)
+[Epoch 0/5] step 2900/71875 (6.2 it/s)
+[Epoch 0/5] step 2950/71875 (6.2 it/s)
+[Epoch 0/5] step 3000/71875 (6.2 it/s)
+[Epoch 0/5] step 3050/71875 (6.2 it/s)
+[Epoch 0/5] step 3100/71875 (6.2 it/s)
+[Epoch 0/5] step 3150/71875 (6.2 it/s)
+[Epoch 0/5] step 3200/71875 (6.2 it/s)
+[Epoch 0/5] step 3250/71875 (6.2 it/s)
+[Epoch 0/5] step 3300/71875 (6.2 it/s)
+[Epoch 0/5] step 3350/71875 (6.2 it/s)
+[Epoch 0/5] step 3400/71875 (6.2 it/s)
+[Epoch 0/5] step 3450/71875 (6.2 it/s)
+[Epoch 0/5] step 3500/71875 (6.2 it/s)
+[Epoch 0/5] step 3550/71875 (6.2 it/s)
+[Epoch 0/5] step 3600/71875 (6.2 it/s)
+[Epoch 0/5] step 3650/71875 (6.2 it/s)
+[Epoch 0/5] step 3700/71875 (6.2 it/s)
+[Epoch 0/5] step 3750/71875 (6.2 it/s)
+[Epoch 0/5] step 3800/71875 (6.2 it/s)
+[Epoch 0/5] step 3850/71875 (6.2 it/s)
+[Epoch 0/5] step 3900/71875 (6.2 it/s)
+[Epoch 0/5] step 3950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+17:19:53 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+17:19:53 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+17:19:54 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.40s write=0.40s rename=5.6ms)
+[2026-10-07 17:19:54,608][root][INFO] - Resume checkpoint after train batch 4000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 4000/71875 (6.2 it/s)
+[Epoch 0/5] step 4050/71875 (6.2 it/s)
+[Epoch 0/5] step 4100/71875 (6.2 it/s)
+[Epoch 0/5] step 4150/71875 (6.2 it/s)
+[Epoch 0/5] step 4200/71875 (6.2 it/s)
+[Epoch 0/5] step 4250/71875 (6.2 it/s)
+[Epoch 0/5] step 4300/71875 (6.2 it/s)
+[Epoch 0/5] step 4350/71875 (6.2 it/s)
+[Epoch 0/5] step 4400/71875 (6.2 it/s)
+[Epoch 0/5] step 4450/71875 (6.2 it/s)
+[Epoch 0/5] step 4500/71875 (6.2 it/s)
+[Epoch 0/5] step 4550/71875 (6.2 it/s)
+[Epoch 0/5] step 4600/71875 (6.2 it/s)
+[Epoch 0/5] step 4650/71875 (6.2 it/s)
+[Epoch 0/5] step 4700/71875 (6.2 it/s)
+[Epoch 0/5] step 4750/71875 (6.2 it/s)
+[Epoch 0/5] step 4800/71875 (6.2 it/s)
+[Epoch 0/5] step 4850/71875 (6.2 it/s)
+[Epoch 0/5] step 4900/71875 (6.2 it/s)
+[Epoch 0/5] step 4950/71875 (6.2 it/s)
+[Epoch 0/5] step 5000/71875 (6.2 it/s)
+[Epoch 0/5] step 5050/71875 (6.2 it/s)
+[Epoch 0/5] step 5100/71875 (6.2 it/s)
+[Epoch 0/5] step 5150/71875 (6.2 it/s)
+[Epoch 0/5] step 5200/71875 (6.2 it/s)
+[Epoch 0/5] step 5250/71875 (6.2 it/s)
+[Epoch 0/5] step 5300/71875 (6.2 it/s)
+[Epoch 0/5] step 5350/71875 (6.2 it/s)
+[Epoch 0/5] step 5400/71875 (6.2 it/s)
+[Epoch 0/5] step 5450/71875 (6.2 it/s)
+[Epoch 0/5] step 5500/71875 (6.2 it/s)
+[Epoch 0/5] step 5550/71875 (6.2 it/s)
+[Epoch 0/5] step 5600/71875 (6.2 it/s)
+[Epoch 0/5] step 5650/71875 (6.2 it/s)
+[Epoch 0/5] step 5700/71875 (6.2 it/s)
+[Epoch 0/5] step 5750/71875 (6.2 it/s)
+[Epoch 0/5] step 5800/71875 (6.2 it/s)
+[Epoch 0/5] step 5850/71875 (6.2 it/s)
+[Epoch 0/5] step 5900/71875 (6.2 it/s)
+[Epoch 0/5] step 5950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+17:25:13 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+17:25:13 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+17:25:14 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.39s write=0.20s rename=3.3ms)
+[2026-10-07 17:25:14,333][root][INFO] - Resume checkpoint after train batch 6000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 6000/71875 (6.2 it/s)
+[Epoch 0/5] step 6050/71875 (6.2 it/s)
+[Epoch 0/5] step 6100/71875 (6.2 it/s)
+[Epoch 0/5] step 6150/71875 (6.2 it/s)
+[Epoch 0/5] step 6200/71875 (6.2 it/s)
+[Epoch 0/5] step 6250/71875 (6.2 it/s)
+[Epoch 0/5] step 6300/71875 (6.2 it/s)
+[Epoch 0/5] step 6350/71875 (6.2 it/s)
+[Epoch 0/5] step 6400/71875 (6.2 it/s)
+[Epoch 0/5] step 6450/71875 (6.2 it/s)
+[Epoch 0/5] step 6500/71875 (6.2 it/s)
+[Epoch 0/5] step 6550/71875 (6.2 it/s)
+[Epoch 0/5] step 6600/71875 (6.2 it/s)
+[Epoch 0/5] step 6650/71875 (6.2 it/s)
+[Epoch 0/5] step 6700/71875 (6.2 it/s)
+[Epoch 0/5] step 6750/71875 (6.2 it/s)
+[Epoch 0/5] step 6800/71875 (6.2 it/s)
+[Epoch 0/5] step 6850/71875 (6.2 it/s)
+[Epoch 0/5] step 6900/71875 (6.2 it/s)
+[Epoch 0/5] step 6950/71875 (6.2 it/s)
+[Epoch 0/5] step 7000/71875 (6.2 it/s)
+[Epoch 0/5] step 7050/71875 (6.2 it/s)
+[Epoch 0/5] step 7100/71875 (6.2 it/s)
+[Epoch 0/5] step 7150/71875 (6.2 it/s)
+[Epoch 0/5] step 7200/71875 (6.2 it/s)
+[Epoch 0/5] step 7250/71875 (6.2 it/s)
+[Epoch 0/5] step 7300/71875 (6.2 it/s)
+[Epoch 0/5] step 7350/71875 (6.2 it/s)
+[Epoch 0/5] step 7400/71875 (6.2 it/s)
+[Epoch 0/5] step 7450/71875 (6.2 it/s)
+[Epoch 0/5] step 7500/71875 (6.2 it/s)
+[Epoch 0/5] step 7550/71875 (6.2 it/s)
+[Epoch 0/5] step 7600/71875 (6.2 it/s)
+[Epoch 0/5] step 7650/71875 (6.2 it/s)
+[Epoch 0/5] step 7700/71875 (6.2 it/s)
+[Epoch 0/5] step 7750/71875 (6.2 it/s)
+[Epoch 0/5] step 7800/71875 (6.2 it/s)
+[Epoch 0/5] step 7850/71875 (6.2 it/s)
+[Epoch 0/5] step 7900/71875 (6.2 it/s)
+[Epoch 0/5] step 7950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+17:30:33 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+17:30:33 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+17:30:34 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.40s write=0.18s rename=3.0ms)
+[2026-10-07 17:30:34,423][root][INFO] - Resume checkpoint after train batch 8000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 8000/71875 (6.2 it/s)
+[Epoch 0/5] step 8050/71875 (6.2 it/s)
+[Epoch 0/5] step 8100/71875 (6.2 it/s)
+[Epoch 0/5] step 8150/71875 (6.2 it/s)
+[Epoch 0/5] step 8200/71875 (6.2 it/s)
+[Epoch 0/5] step 8250/71875 (6.2 it/s)
+[Epoch 0/5] step 8300/71875 (6.2 it/s)
+[Epoch 0/5] step 8350/71875 (6.2 it/s)
+[Epoch 0/5] step 8400/71875 (6.2 it/s)
+[Epoch 0/5] step 8450/71875 (6.2 it/s)
+[Epoch 0/5] step 8500/71875 (6.2 it/s)
+[Epoch 0/5] step 8550/71875 (6.2 it/s)
+[Epoch 0/5] step 8600/71875 (6.2 it/s)
+[Epoch 0/5] step 8650/71875 (6.2 it/s)
+[Epoch 0/5] step 8700/71875 (6.2 it/s)
+[Epoch 0/5] step 8750/71875 (6.2 it/s)
+[Epoch 0/5] step 8800/71875 (6.2 it/s)
+[Epoch 0/5] step 8850/71875 (6.2 it/s)
+[Epoch 0/5] step 8900/71875 (6.2 it/s)
+[Epoch 0/5] step 8950/71875 (6.2 it/s)
+[Epoch 0/5] step 9000/71875 (6.2 it/s)
+[Epoch 0/5] step 9050/71875 (6.2 it/s)
+[Epoch 0/5] step 9100/71875 (6.2 it/s)
+[Epoch 0/5] step 9150/71875 (6.2 it/s)
+[Epoch 0/5] step 9200/71875 (6.2 it/s)
+[Epoch 0/5] step 9250/71875 (6.2 it/s)
+[Epoch 0/5] step 9300/71875 (6.2 it/s)
+[Epoch 0/5] step 9350/71875 (6.2 it/s)
+[Epoch 0/5] step 9400/71875 (6.2 it/s)
+[Epoch 0/5] step 9450/71875 (6.2 it/s)
+[Epoch 0/5] step 9500/71875 (6.2 it/s)
+[Epoch 0/5] step 9550/71875 (6.2 it/s)
+[Epoch 0/5] step 9600/71875 (6.2 it/s)
+[Epoch 0/5] step 9650/71875 (6.2 it/s)
+[Epoch 0/5] step 9700/71875 (6.2 it/s)
+[Epoch 0/5] step 9750/71875 (6.2 it/s)
+[Epoch 0/5] step 9800/71875 (6.2 it/s)
+[Epoch 0/5] step 9850/71875 (6.2 it/s)
+[Epoch 0/5] step 9900/71875 (6.2 it/s)
+[Epoch 0/5] step 9950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+17:35:54 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+17:35:54 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+17:35:55 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.40s write=0.18s rename=3.2ms)
+[2026-10-07 17:35:55,203][root][INFO] - Resume checkpoint after train batch 10000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 10000/71875 (6.2 it/s)
+[Epoch 0/5] step 10050/71875 (6.2 it/s)
+[Epoch 0/5] step 10100/71875 (6.2 it/s)
+[Epoch 0/5] step 10150/71875 (6.2 it/s)
+[Epoch 0/5] step 10200/71875 (6.2 it/s)
+[Epoch 0/5] step 10250/71875 (6.2 it/s)
+[Epoch 0/5] step 10300/71875 (6.2 it/s)
+[Epoch 0/5] step 10350/71875 (6.2 it/s)
+[Epoch 0/5] step 10400/71875 (6.2 it/s)
+[Epoch 0/5] step 10450/71875 (6.2 it/s)
+[Epoch 0/5] step 10500/71875 (6.2 it/s)
+[Epoch 0/5] step 10550/71875 (6.2 it/s)
+[Epoch 0/5] step 10600/71875 (6.2 it/s)
+[Epoch 0/5] step 10650/71875 (6.2 it/s)
+[Epoch 0/5] step 10700/71875 (6.2 it/s)
+[Epoch 0/5] step 10750/71875 (6.2 it/s)
+[Epoch 0/5] step 10800/71875 (6.2 it/s)
+[Epoch 0/5] step 10850/71875 (6.2 it/s)
+[Epoch 0/5] step 10900/71875 (6.2 it/s)
+[Epoch 0/5] step 10950/71875 (6.2 it/s)
+[Epoch 0/5] step 11000/71875 (6.2 it/s)
+[Epoch 0/5] step 11050/71875 (6.2 it/s)
+[Epoch 0/5] step 11100/71875 (6.2 it/s)
+[Epoch 0/5] step 11150/71875 (6.2 it/s)
+[Epoch 0/5] step 11200/71875 (6.2 it/s)
+[Epoch 0/5] step 11250/71875 (6.2 it/s)
+[Epoch 0/5] step 11300/71875 (6.2 it/s)
+[Epoch 0/5] step 11350/71875 (6.2 it/s)
+[Epoch 0/5] step 11400/71875 (6.2 it/s)
+[Epoch 0/5] step 11450/71875 (6.2 it/s)
+[Epoch 0/5] step 11500/71875 (6.2 it/s)
+[Epoch 0/5] step 11550/71875 (6.2 it/s)
+[Epoch 0/5] step 11600/71875 (6.2 it/s)
+[Epoch 0/5] step 11650/71875 (6.2 it/s)
+[Epoch 0/5] step 11700/71875 (6.2 it/s)
+[Epoch 0/5] step 11750/71875 (6.2 it/s)
+[Epoch 0/5] step 11800/71875 (6.2 it/s)
+[Epoch 0/5] step 11850/71875 (6.2 it/s)
+[Epoch 0/5] step 11900/71875 (6.2 it/s)
+[Epoch 0/5] step 11950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+17:41:15 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+17:41:15 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+17:41:16 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.42s write=0.20s rename=3.8ms)
+[2026-10-07 17:41:16,287][root][INFO] - Resume checkpoint after train batch 12000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 12000/71875 (6.2 it/s)
+[Epoch 0/5] step 12050/71875 (6.2 it/s)
+[Epoch 0/5] step 12100/71875 (6.2 it/s)
+[Epoch 0/5] step 12150/71875 (6.2 it/s)
+[Epoch 0/5] step 12200/71875 (6.2 it/s)
+[Epoch 0/5] step 12250/71875 (6.2 it/s)
+[Epoch 0/5] step 12300/71875 (6.2 it/s)
+[Epoch 0/5] step 12350/71875 (6.2 it/s)
+[Epoch 0/5] step 12400/71875 (6.2 it/s)
+[Epoch 0/5] step 12450/71875 (6.2 it/s)
+[Epoch 0/5] step 12500/71875 (6.2 it/s)
+[Epoch 0/5] step 12550/71875 (6.2 it/s)
+[Epoch 0/5] step 12600/71875 (6.2 it/s)
+[Epoch 0/5] step 12650/71875 (6.2 it/s)
+[Epoch 0/5] step 12700/71875 (6.2 it/s)
+[Epoch 0/5] step 12750/71875 (6.2 it/s)
+[Epoch 0/5] step 12800/71875 (6.2 it/s)
+[Epoch 0/5] step 12850/71875 (6.2 it/s)
+[Epoch 0/5] step 12900/71875 (6.2 it/s)
+[Epoch 0/5] step 12950/71875 (6.2 it/s)
+[Epoch 0/5] step 13000/71875 (6.2 it/s)
+[Epoch 0/5] step 13050/71875 (6.2 it/s)
+[Epoch 0/5] step 13100/71875 (6.2 it/s)
+[Epoch 0/5] step 13150/71875 (6.2 it/s)
+[Epoch 0/5] step 13200/71875 (6.2 it/s)
+[Epoch 0/5] step 13250/71875 (6.2 it/s)
+[Epoch 0/5] step 13300/71875 (6.2 it/s)
+[Epoch 0/5] step 13350/71875 (6.2 it/s)
+[Epoch 0/5] step 13400/71875 (6.2 it/s)
+[Epoch 0/5] step 13450/71875 (6.2 it/s)
+[Epoch 0/5] step 13500/71875 (6.2 it/s)
+[Epoch 0/5] step 13550/71875 (6.2 it/s)
+[Epoch 0/5] step 13600/71875 (6.2 it/s)
+[Epoch 0/5] step 13650/71875 (6.2 it/s)
+[Epoch 0/5] step 13700/71875 (6.2 it/s)
+[Epoch 0/5] step 13750/71875 (6.2 it/s)
+[Epoch 0/5] step 13800/71875 (6.2 it/s)
+[Epoch 0/5] step 13850/71875 (6.2 it/s)
+[Epoch 0/5] step 13900/71875 (6.2 it/s)
+[Epoch 0/5] step 13950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+17:46:36 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+17:46:36 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+17:46:37 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.41s write=0.23s rename=3.4ms)
+[2026-10-07 17:46:37,106][root][INFO] - Resume checkpoint after train batch 14000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 14000/71875 (6.2 it/s)
+[Epoch 0/5] step 14050/71875 (6.2 it/s)
+[Epoch 0/5] step 14100/71875 (6.2 it/s)
+[Epoch 0/5] step 14150/71875 (6.2 it/s)
+[Epoch 0/5] step 14200/71875 (6.2 it/s)
+[Epoch 0/5] step 14250/71875 (6.2 it/s)
+[Epoch 0/5] step 14300/71875 (6.2 it/s)
+[Epoch 0/5] step 14350/71875 (6.2 it/s)
+[Epoch 0/5] step 14400/71875 (6.2 it/s)
+[Epoch 0/5] step 14450/71875 (6.2 it/s)
+[Epoch 0/5] step 14500/71875 (6.2 it/s)
+[Epoch 0/5] step 14550/71875 (6.2 it/s)
+[Epoch 0/5] step 14600/71875 (6.2 it/s)
+[Epoch 0/5] step 14650/71875 (6.2 it/s)
+[Epoch 0/5] step 14700/71875 (6.2 it/s)
+[Epoch 0/5] step 14750/71875 (6.2 it/s)
+[Epoch 0/5] step 14800/71875 (6.2 it/s)
+[Epoch 0/5] step 14850/71875 (6.2 it/s)
+[Epoch 0/5] step 14900/71875 (6.2 it/s)
+[Epoch 0/5] step 14950/71875 (6.2 it/s)
+[Epoch 0/5] step 15000/71875 (6.2 it/s)
+[Epoch 0/5] step 15050/71875 (6.2 it/s)
+[Epoch 0/5] step 15100/71875 (6.2 it/s)
+[Epoch 0/5] step 15150/71875 (6.2 it/s)
+[Epoch 0/5] step 15200/71875 (6.2 it/s)
+[Epoch 0/5] step 15250/71875 (6.2 it/s)
+[Epoch 0/5] step 15300/71875 (6.2 it/s)
+[Epoch 0/5] step 15350/71875 (6.2 it/s)
+[Epoch 0/5] step 15400/71875 (6.2 it/s)
+[Epoch 0/5] step 15450/71875 (6.2 it/s)
+[Epoch 0/5] step 15500/71875 (6.2 it/s)
+[Epoch 0/5] step 15550/71875 (6.2 it/s)
+[Epoch 0/5] step 15600/71875 (6.2 it/s)
+[Epoch 0/5] step 15650/71875 (6.2 it/s)
+[Epoch 0/5] step 15700/71875 (6.2 it/s)
+[Epoch 0/5] step 15750/71875 (6.2 it/s)
+[Epoch 0/5] step 15800/71875 (6.2 it/s)
+[Epoch 0/5] step 15850/71875 (6.2 it/s)
+[Epoch 0/5] step 15900/71875 (6.2 it/s)
+[Epoch 0/5] step 15950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+17:51:57 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+17:51:57 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+17:51:57 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.40s write=0.18s rename=5.4ms)
+[2026-10-07 17:51:57,624][root][INFO] - Resume checkpoint after train batch 16000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 16000/71875 (6.2 it/s)
+[Epoch 0/5] step 16050/71875 (6.2 it/s)
+[Epoch 0/5] step 16100/71875 (6.2 it/s)
+[Epoch 0/5] step 16150/71875 (6.2 it/s)
+[Epoch 0/5] step 16200/71875 (6.2 it/s)
+[Epoch 0/5] step 16250/71875 (6.2 it/s)
+[Epoch 0/5] step 16300/71875 (6.2 it/s)
+[Epoch 0/5] step 16350/71875 (6.2 it/s)
+[Epoch 0/5] step 16400/71875 (6.2 it/s)
+[Epoch 0/5] step 16450/71875 (6.2 it/s)
+[Epoch 0/5] step 16500/71875 (6.2 it/s)
+[Epoch 0/5] step 16550/71875 (6.2 it/s)
+[Epoch 0/5] step 16600/71875 (6.2 it/s)
+[Epoch 0/5] step 16650/71875 (6.2 it/s)
+[Epoch 0/5] step 16700/71875 (6.2 it/s)
+[Epoch 0/5] step 16750/71875 (6.2 it/s)
+[Epoch 0/5] step 16800/71875 (6.2 it/s)
+[Epoch 0/5] step 16850/71875 (6.2 it/s)
+[Epoch 0/5] step 16900/71875 (6.2 it/s)
+[Epoch 0/5] step 16950/71875 (6.2 it/s)
+[Epoch 0/5] step 17000/71875 (6.2 it/s)
+[Epoch 0/5] step 17050/71875 (6.2 it/s)
+[Epoch 0/5] step 17100/71875 (6.2 it/s)
+[Epoch 0/5] step 17150/71875 (6.2 it/s)
+[Epoch 0/5] step 17200/71875 (6.2 it/s)
+[Epoch 0/5] step 17250/71875 (6.2 it/s)
+[Epoch 0/5] step 17300/71875 (6.2 it/s)
+[Epoch 0/5] step 17350/71875 (6.2 it/s)
+[Epoch 0/5] step 17400/71875 (6.2 it/s)
+[Epoch 0/5] step 17450/71875 (6.2 it/s)
+[Epoch 0/5] step 17500/71875 (6.2 it/s)
+[Epoch 0/5] step 17550/71875 (6.2 it/s)
+[Epoch 0/5] step 17600/71875 (6.2 it/s)
+[Epoch 0/5] step 17650/71875 (6.2 it/s)
+[Epoch 0/5] step 17700/71875 (6.2 it/s)
+[Epoch 0/5] step 17750/71875 (6.2 it/s)
+[Epoch 0/5] step 17800/71875 (6.2 it/s)
+[Epoch 0/5] step 17850/71875 (6.2 it/s)
+[Epoch 0/5] step 17900/71875 (6.2 it/s)
+[Epoch 0/5] step 17950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+17:57:16 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+17:57:16 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+17:57:16 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.35s write=0.17s rename=3.8ms)
+[2026-10-07 17:57:16,584][root][INFO] - Resume checkpoint after train batch 18000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 18000/71875 (6.2 it/s)
+[Epoch 0/5] step 18050/71875 (6.2 it/s)
+[Epoch 0/5] step 18100/71875 (6.2 it/s)
+[Epoch 0/5] step 18150/71875 (6.2 it/s)
+[Epoch 0/5] step 18200/71875 (6.2 it/s)
+[Epoch 0/5] step 18250/71875 (6.2 it/s)
+[Epoch 0/5] step 18300/71875 (6.2 it/s)
+[Epoch 0/5] step 18350/71875 (6.2 it/s)
+[Epoch 0/5] step 18400/71875 (6.2 it/s)
+[Epoch 0/5] step 18450/71875 (6.2 it/s)
+[Epoch 0/5] step 18500/71875 (6.2 it/s)
+[Epoch 0/5] step 18550/71875 (6.2 it/s)
+[Epoch 0/5] step 18600/71875 (6.2 it/s)
+[Epoch 0/5] step 18650/71875 (6.2 it/s)
+[Epoch 0/5] step 18700/71875 (6.2 it/s)
+[Epoch 0/5] step 18750/71875 (6.2 it/s)
+[Epoch 0/5] step 18800/71875 (6.2 it/s)
+[Epoch 0/5] step 18850/71875 (6.2 it/s)
+[Epoch 0/5] step 18900/71875 (6.2 it/s)
+[Epoch 0/5] step 18950/71875 (6.2 it/s)
+[Epoch 0/5] step 19000/71875 (6.2 it/s)
+[Epoch 0/5] step 19050/71875 (6.2 it/s)
+[Epoch 0/5] step 19100/71875 (6.2 it/s)
+[Epoch 0/5] step 19150/71875 (6.2 it/s)
+[Epoch 0/5] step 19200/71875 (6.2 it/s)
+[Epoch 0/5] step 19250/71875 (6.2 it/s)
+[Epoch 0/5] step 19300/71875 (6.2 it/s)
+[Epoch 0/5] step 19350/71875 (6.2 it/s)
+[Epoch 0/5] step 19400/71875 (6.2 it/s)
+[Epoch 0/5] step 19450/71875 (6.2 it/s)
+[Epoch 0/5] step 19500/71875 (6.2 it/s)
+[Epoch 0/5] step 19550/71875 (6.2 it/s)
+[Epoch 0/5] step 19600/71875 (6.2 it/s)
+[Epoch 0/5] step 19650/71875 (6.2 it/s)
+[Epoch 0/5] step 19700/71875 (6.2 it/s)
+[Epoch 0/5] step 19750/71875 (6.2 it/s)
+[Epoch 0/5] step 19800/71875 (6.2 it/s)
+[Epoch 0/5] step 19850/71875 (6.2 it/s)
+[Epoch 0/5] step 19900/71875 (6.2 it/s)
+[Epoch 0/5] step 19950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:02:36 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:02:36 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:02:36 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.39s write=0.16s rename=3.0ms)
+[2026-10-07 18:02:36,718][root][INFO] - Resume checkpoint after train batch 20000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 20000/71875 (6.2 it/s)
+[Epoch 0/5] step 20050/71875 (6.2 it/s)
+[Epoch 0/5] step 20100/71875 (6.2 it/s)
+[Epoch 0/5] step 20150/71875 (6.2 it/s)
+[Epoch 0/5] step 20200/71875 (6.2 it/s)
+[Epoch 0/5] step 20250/71875 (6.2 it/s)
+[Epoch 0/5] step 20300/71875 (6.2 it/s)
+[Epoch 0/5] step 20350/71875 (6.2 it/s)
+[Epoch 0/5] step 20400/71875 (6.2 it/s)
+[Epoch 0/5] step 20450/71875 (6.2 it/s)
+[Epoch 0/5] step 20500/71875 (6.2 it/s)
+[Epoch 0/5] step 20550/71875 (6.2 it/s)
+[Epoch 0/5] step 20600/71875 (6.2 it/s)
+[Epoch 0/5] step 20650/71875 (6.2 it/s)
+[Epoch 0/5] step 20700/71875 (6.2 it/s)
+[Epoch 0/5] step 20750/71875 (6.2 it/s)
+[Epoch 0/5] step 20800/71875 (6.2 it/s)
+[Epoch 0/5] step 20850/71875 (6.2 it/s)
+[Epoch 0/5] step 20900/71875 (6.2 it/s)
+[Epoch 0/5] step 20950/71875 (6.2 it/s)
+[Epoch 0/5] step 21000/71875 (6.2 it/s)
+[Epoch 0/5] step 21050/71875 (6.2 it/s)
+[Epoch 0/5] step 21100/71875 (6.2 it/s)
+[Epoch 0/5] step 21150/71875 (6.2 it/s)
+[Epoch 0/5] step 21200/71875 (6.2 it/s)
+[Epoch 0/5] step 21250/71875 (6.2 it/s)
+[Epoch 0/5] step 21300/71875 (6.2 it/s)
+[Epoch 0/5] step 21350/71875 (6.2 it/s)
+[Epoch 0/5] step 21400/71875 (6.2 it/s)
+[Epoch 0/5] step 21450/71875 (6.2 it/s)
+[Epoch 0/5] step 21500/71875 (6.2 it/s)
+[Epoch 0/5] step 21550/71875 (6.2 it/s)
+[Epoch 0/5] step 21600/71875 (6.2 it/s)
+[Epoch 0/5] step 21650/71875 (6.2 it/s)
+[Epoch 0/5] step 21700/71875 (6.2 it/s)
+[Epoch 0/5] step 21750/71875 (6.2 it/s)
+[Epoch 0/5] step 21800/71875 (6.2 it/s)
+[Epoch 0/5] step 21850/71875 (6.2 it/s)
+[Epoch 0/5] step 21900/71875 (6.2 it/s)
+[Epoch 0/5] step 21950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:07:57 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:07:57 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:07:57 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.40s write=0.17s rename=3.2ms)
+[2026-10-07 18:07:57,991][root][INFO] - Resume checkpoint after train batch 22000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 22000/71875 (6.2 it/s)
+[Epoch 0/5] step 22050/71875 (6.2 it/s)
+[Epoch 0/5] step 22100/71875 (6.2 it/s)
+[Epoch 0/5] step 22150/71875 (6.2 it/s)
+[Epoch 0/5] step 22200/71875 (6.2 it/s)
+[Epoch 0/5] step 22250/71875 (6.2 it/s)
+[Epoch 0/5] step 22300/71875 (6.2 it/s)
+[Epoch 0/5] step 22350/71875 (6.2 it/s)
+[Epoch 0/5] step 22400/71875 (6.2 it/s)
+[Epoch 0/5] step 22450/71875 (6.2 it/s)
+[Epoch 0/5] step 22500/71875 (6.2 it/s)
+[Epoch 0/5] step 22550/71875 (6.2 it/s)
+[Epoch 0/5] step 22600/71875 (6.2 it/s)
+[Epoch 0/5] step 22650/71875 (6.2 it/s)
+[Epoch 0/5] step 22700/71875 (6.2 it/s)
+[Epoch 0/5] step 22750/71875 (6.2 it/s)
+[Epoch 0/5] step 22800/71875 (6.2 it/s)
+[Epoch 0/5] step 22850/71875 (6.2 it/s)
+[Epoch 0/5] step 22900/71875 (6.2 it/s)
+[Epoch 0/5] step 22950/71875 (6.2 it/s)
+[Epoch 0/5] step 23000/71875 (6.2 it/s)
+[Epoch 0/5] step 23050/71875 (6.2 it/s)
+[Epoch 0/5] step 23100/71875 (6.2 it/s)
+[Epoch 0/5] step 23150/71875 (6.2 it/s)
+[Epoch 0/5] step 23200/71875 (6.2 it/s)
+[Epoch 0/5] step 23250/71875 (6.2 it/s)
+[Epoch 0/5] step 23300/71875 (6.2 it/s)
+[Epoch 0/5] step 23350/71875 (6.2 it/s)
+[Epoch 0/5] step 23400/71875 (6.2 it/s)
+[Epoch 0/5] step 23450/71875 (6.2 it/s)
+[Epoch 0/5] step 23500/71875 (6.2 it/s)
+[Epoch 0/5] step 23550/71875 (6.2 it/s)
+[Epoch 0/5] step 23600/71875 (6.2 it/s)
+[Epoch 0/5] step 23650/71875 (6.2 it/s)
+[Epoch 0/5] step 23700/71875 (6.2 it/s)
+[Epoch 0/5] step 23750/71875 (6.2 it/s)
+[Epoch 0/5] step 23800/71875 (6.2 it/s)
+[Epoch 0/5] step 23850/71875 (6.2 it/s)
+[Epoch 0/5] step 23900/71875 (6.2 it/s)
+[Epoch 0/5] step 23950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:13:17 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:13:17 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:13:18 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.21s rename=3.4ms)
+[2026-10-07 18:13:18,124][root][INFO] - Resume checkpoint after train batch 24000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 24000/71875 (6.2 it/s)
+[Epoch 0/5] step 24050/71875 (6.2 it/s)
+[Epoch 0/5] step 24100/71875 (6.2 it/s)
+[Epoch 0/5] step 24150/71875 (6.2 it/s)
+[Epoch 0/5] step 24200/71875 (6.2 it/s)
+[Epoch 0/5] step 24250/71875 (6.2 it/s)
+[Epoch 0/5] step 24300/71875 (6.2 it/s)
+[Epoch 0/5] step 24350/71875 (6.2 it/s)
+[Epoch 0/5] step 24400/71875 (6.2 it/s)
+[Epoch 0/5] step 24450/71875 (6.2 it/s)
+[Epoch 0/5] step 24500/71875 (6.2 it/s)
+[Epoch 0/5] step 24550/71875 (6.2 it/s)
+[Epoch 0/5] step 24600/71875 (6.2 it/s)
+[Epoch 0/5] step 24650/71875 (6.2 it/s)
+[Epoch 0/5] step 24700/71875 (6.2 it/s)
+[Epoch 0/5] step 24750/71875 (6.2 it/s)
+[Epoch 0/5] step 24800/71875 (6.2 it/s)
+[Epoch 0/5] step 24850/71875 (6.2 it/s)
+[Epoch 0/5] step 24900/71875 (6.2 it/s)
+[Epoch 0/5] step 24950/71875 (6.2 it/s)
+[Epoch 0/5] step 25000/71875 (6.2 it/s)
+[Epoch 0/5] step 25050/71875 (6.2 it/s)
+[Epoch 0/5] step 25100/71875 (6.2 it/s)
+[Epoch 0/5] step 25150/71875 (6.2 it/s)
+[Epoch 0/5] step 25200/71875 (6.2 it/s)
+[Epoch 0/5] step 25250/71875 (6.2 it/s)
+[Epoch 0/5] step 25300/71875 (6.2 it/s)
+[Epoch 0/5] step 25350/71875 (6.2 it/s)
+[Epoch 0/5] step 25400/71875 (6.2 it/s)
+[Epoch 0/5] step 25450/71875 (6.2 it/s)
+[Epoch 0/5] step 25500/71875 (6.2 it/s)
+[Epoch 0/5] step 25550/71875 (6.2 it/s)
+[Epoch 0/5] step 25600/71875 (6.2 it/s)
+[Epoch 0/5] step 25650/71875 (6.2 it/s)
+[Epoch 0/5] step 25700/71875 (6.2 it/s)
+[Epoch 0/5] step 25750/71875 (6.2 it/s)
+[Epoch 0/5] step 25800/71875 (6.2 it/s)
+[Epoch 0/5] step 25850/71875 (6.2 it/s)
+[Epoch 0/5] step 25900/71875 (6.2 it/s)
+[Epoch 0/5] step 25950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:18:37 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:18:37 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:18:38 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.30s rename=4.5ms)
+[2026-10-07 18:18:38,384][root][INFO] - Resume checkpoint after train batch 26000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 26000/71875 (6.2 it/s)
+[Epoch 0/5] step 26050/71875 (6.2 it/s)
+[Epoch 0/5] step 26100/71875 (6.2 it/s)
+[Epoch 0/5] step 26150/71875 (6.2 it/s)
+[Epoch 0/5] step 26200/71875 (6.2 it/s)
+[Epoch 0/5] step 26250/71875 (6.2 it/s)
+[Epoch 0/5] step 26300/71875 (6.2 it/s)
+[Epoch 0/5] step 26350/71875 (6.2 it/s)
+[Epoch 0/5] step 26400/71875 (6.2 it/s)
+[Epoch 0/5] step 26450/71875 (6.2 it/s)
+[Epoch 0/5] step 26500/71875 (6.2 it/s)
+[Epoch 0/5] step 26550/71875 (6.2 it/s)
+[Epoch 0/5] step 26600/71875 (6.2 it/s)
+[Epoch 0/5] step 26650/71875 (6.2 it/s)
+[Epoch 0/5] step 26700/71875 (6.2 it/s)
+[Epoch 0/5] step 26750/71875 (6.2 it/s)
+[Epoch 0/5] step 26800/71875 (6.2 it/s)
+[Epoch 0/5] step 26850/71875 (6.2 it/s)
+[Epoch 0/5] step 26900/71875 (6.2 it/s)
+[Epoch 0/5] step 26950/71875 (6.2 it/s)
+[Epoch 0/5] step 27000/71875 (6.2 it/s)
+[Epoch 0/5] step 27050/71875 (6.2 it/s)
+[Epoch 0/5] step 27100/71875 (6.2 it/s)
+[Epoch 0/5] step 27150/71875 (6.2 it/s)
+[Epoch 0/5] step 27200/71875 (6.2 it/s)
+[Epoch 0/5] step 27250/71875 (6.2 it/s)
+[Epoch 0/5] step 27300/71875 (6.2 it/s)
+[Epoch 0/5] step 27350/71875 (6.2 it/s)
+[Epoch 0/5] step 27400/71875 (6.2 it/s)
+[Epoch 0/5] step 27450/71875 (6.2 it/s)
+[Epoch 0/5] step 27500/71875 (6.2 it/s)
+[Epoch 0/5] step 27550/71875 (6.2 it/s)
+[Epoch 0/5] step 27600/71875 (6.2 it/s)
+[Epoch 0/5] step 27650/71875 (6.2 it/s)
+[Epoch 0/5] step 27700/71875 (6.2 it/s)
+[Epoch 0/5] step 27750/71875 (6.2 it/s)
+[Epoch 0/5] step 27800/71875 (6.2 it/s)
+[Epoch 0/5] step 27850/71875 (6.2 it/s)
+[Epoch 0/5] step 27900/71875 (6.2 it/s)
+[Epoch 0/5] step 27950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:23:57 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:23:57 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:23:58 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.36s write=0.19s rename=3.2ms)
+[2026-10-07 18:23:58,241][root][INFO] - Resume checkpoint after train batch 28000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 28000/71875 (6.2 it/s)
+[Epoch 0/5] step 28050/71875 (6.2 it/s)
+[Epoch 0/5] step 28100/71875 (6.2 it/s)
+[Epoch 0/5] step 28150/71875 (6.2 it/s)
+[Epoch 0/5] step 28200/71875 (6.2 it/s)
+[Epoch 0/5] step 28250/71875 (6.2 it/s)
+[Epoch 0/5] step 28300/71875 (6.2 it/s)
+[Epoch 0/5] step 28350/71875 (6.2 it/s)
+[Epoch 0/5] step 28400/71875 (6.2 it/s)
+[Epoch 0/5] step 28450/71875 (6.2 it/s)
+[Epoch 0/5] step 28500/71875 (6.2 it/s)
+[Epoch 0/5] step 28550/71875 (6.2 it/s)
+[Epoch 0/5] step 28600/71875 (6.2 it/s)
+[Epoch 0/5] step 28650/71875 (6.2 it/s)
+[Epoch 0/5] step 28700/71875 (6.2 it/s)
+[Epoch 0/5] step 28750/71875 (6.2 it/s)
+[Epoch 0/5] step 28800/71875 (6.2 it/s)
+[Epoch 0/5] step 28850/71875 (6.2 it/s)
+[Epoch 0/5] step 28900/71875 (6.2 it/s)
+[Epoch 0/5] step 28950/71875 (6.2 it/s)
+[Epoch 0/5] step 29000/71875 (6.2 it/s)
+[Epoch 0/5] step 29050/71875 (6.2 it/s)
+[Epoch 0/5] step 29100/71875 (6.2 it/s)
+[Epoch 0/5] step 29150/71875 (6.2 it/s)
+[Epoch 0/5] step 29200/71875 (6.2 it/s)
+[Epoch 0/5] step 29250/71875 (6.2 it/s)
+[Epoch 0/5] step 29300/71875 (6.2 it/s)
+[Epoch 0/5] step 29350/71875 (6.2 it/s)
+[Epoch 0/5] step 29400/71875 (6.2 it/s)
+[Epoch 0/5] step 29450/71875 (6.2 it/s)
+[Epoch 0/5] step 29500/71875 (6.2 it/s)
+[Epoch 0/5] step 29550/71875 (6.2 it/s)
+[Epoch 0/5] step 29600/71875 (6.2 it/s)
+[Epoch 0/5] step 29650/71875 (6.2 it/s)
+[Epoch 0/5] step 29700/71875 (6.2 it/s)
+[Epoch 0/5] step 29750/71875 (6.2 it/s)
+[Epoch 0/5] step 29800/71875 (6.2 it/s)
+[Epoch 0/5] step 29850/71875 (6.2 it/s)
+[Epoch 0/5] step 29900/71875 (6.2 it/s)
+[Epoch 0/5] step 29950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:29:17 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:29:17 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:29:18 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.40s write=0.18s rename=3.9ms)
+[2026-10-07 18:29:18,423][root][INFO] - Resume checkpoint after train batch 30000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 30000/71875 (6.2 it/s)
+[Epoch 0/5] step 30050/71875 (6.2 it/s)
+[Epoch 0/5] step 30100/71875 (6.2 it/s)
+[Epoch 0/5] step 30150/71875 (6.2 it/s)
+[Epoch 0/5] step 30200/71875 (6.2 it/s)
+[Epoch 0/5] step 30250/71875 (6.2 it/s)
+[Epoch 0/5] step 30300/71875 (6.2 it/s)
+[Epoch 0/5] step 30350/71875 (6.2 it/s)
+[Epoch 0/5] step 30400/71875 (6.2 it/s)
+[Epoch 0/5] step 30450/71875 (6.2 it/s)
+[Epoch 0/5] step 30500/71875 (6.2 it/s)
+[Epoch 0/5] step 30550/71875 (6.2 it/s)
+[Epoch 0/5] step 30600/71875 (6.2 it/s)
+[Epoch 0/5] step 30650/71875 (6.2 it/s)
+[Epoch 0/5] step 30700/71875 (6.2 it/s)
+[Epoch 0/5] step 30750/71875 (6.2 it/s)
+[Epoch 0/5] step 30800/71875 (6.2 it/s)
+[Epoch 0/5] step 30850/71875 (6.2 it/s)
+[Epoch 0/5] step 30900/71875 (6.2 it/s)
+[Epoch 0/5] step 30950/71875 (6.2 it/s)
+[Epoch 0/5] step 31000/71875 (6.2 it/s)
+[Epoch 0/5] step 31050/71875 (6.2 it/s)
+[Epoch 0/5] step 31100/71875 (6.2 it/s)
+[Epoch 0/5] step 31150/71875 (6.2 it/s)
+[Epoch 0/5] step 31200/71875 (6.2 it/s)
+[Epoch 0/5] step 31250/71875 (6.2 it/s)
+[Epoch 0/5] step 31300/71875 (6.2 it/s)
+[Epoch 0/5] step 31350/71875 (6.2 it/s)
+[Epoch 0/5] step 31400/71875 (6.2 it/s)
+[Epoch 0/5] step 31450/71875 (6.2 it/s)
+[Epoch 0/5] step 31500/71875 (6.2 it/s)
+[Epoch 0/5] step 31550/71875 (6.2 it/s)
+[Epoch 0/5] step 31600/71875 (6.2 it/s)
+[Epoch 0/5] step 31650/71875 (6.2 it/s)
+[Epoch 0/5] step 31700/71875 (6.2 it/s)
+[Epoch 0/5] step 31750/71875 (6.2 it/s)
+[Epoch 0/5] step 31800/71875 (6.2 it/s)
+[Epoch 0/5] step 31850/71875 (6.2 it/s)
+[Epoch 0/5] step 31900/71875 (6.2 it/s)
+[Epoch 0/5] step 31950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:34:38 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:34:38 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:34:39 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.39s write=0.19s rename=3.1ms)
+[2026-10-07 18:34:39,054][root][INFO] - Resume checkpoint after train batch 32000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 32000/71875 (6.2 it/s)
+[Epoch 0/5] step 32050/71875 (6.2 it/s)
+[Epoch 0/5] step 32100/71875 (6.2 it/s)
+[Epoch 0/5] step 32150/71875 (6.2 it/s)
+[Epoch 0/5] step 32200/71875 (6.2 it/s)
+[Epoch 0/5] step 32250/71875 (6.2 it/s)
+[Epoch 0/5] step 32300/71875 (6.2 it/s)
+[Epoch 0/5] step 32350/71875 (6.2 it/s)
+[Epoch 0/5] step 32400/71875 (6.2 it/s)
+[Epoch 0/5] step 32450/71875 (6.2 it/s)
+[Epoch 0/5] step 32500/71875 (6.2 it/s)
+[Epoch 0/5] step 32550/71875 (6.2 it/s)
+[Epoch 0/5] step 32600/71875 (6.2 it/s)
+[Epoch 0/5] step 32650/71875 (6.2 it/s)
+[Epoch 0/5] step 32700/71875 (6.2 it/s)
+[Epoch 0/5] step 32750/71875 (6.2 it/s)
+[Epoch 0/5] step 32800/71875 (6.2 it/s)
+[Epoch 0/5] step 32850/71875 (6.2 it/s)
+[Epoch 0/5] step 32900/71875 (6.2 it/s)
+[Epoch 0/5] step 32950/71875 (6.2 it/s)
+[Epoch 0/5] step 33000/71875 (6.2 it/s)
+[Epoch 0/5] step 33050/71875 (6.2 it/s)
+[Epoch 0/5] step 33100/71875 (6.2 it/s)
+[Epoch 0/5] step 33150/71875 (6.2 it/s)
+[Epoch 0/5] step 33200/71875 (6.2 it/s)
+[Epoch 0/5] step 33250/71875 (6.2 it/s)
+[Epoch 0/5] step 33300/71875 (6.2 it/s)
+[Epoch 0/5] step 33350/71875 (6.2 it/s)
+[Epoch 0/5] step 33400/71875 (6.2 it/s)
+[Epoch 0/5] step 33450/71875 (6.2 it/s)
+[Epoch 0/5] step 33500/71875 (6.2 it/s)
+[Epoch 0/5] step 33550/71875 (6.2 it/s)
+[Epoch 0/5] step 33600/71875 (6.2 it/s)
+[Epoch 0/5] step 33650/71875 (6.2 it/s)
+[Epoch 0/5] step 33700/71875 (6.2 it/s)
+[Epoch 0/5] step 33750/71875 (6.2 it/s)
+[Epoch 0/5] step 33800/71875 (6.2 it/s)
+[Epoch 0/5] step 33850/71875 (6.2 it/s)
+[Epoch 0/5] step 33900/71875 (6.2 it/s)
+[Epoch 0/5] step 33950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:39:58 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:39:58 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:39:59 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.40s write=0.19s rename=5.1ms)
+[2026-10-07 18:39:59,399][root][INFO] - Resume checkpoint after train batch 34000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 34000/71875 (6.2 it/s)
+[Epoch 0/5] step 34050/71875 (6.2 it/s)
+[Epoch 0/5] step 34100/71875 (6.2 it/s)
+[Epoch 0/5] step 34150/71875 (6.2 it/s)
+[Epoch 0/5] step 34200/71875 (6.2 it/s)
+[Epoch 0/5] step 34250/71875 (6.2 it/s)
+[Epoch 0/5] step 34300/71875 (6.2 it/s)
+[Epoch 0/5] step 34350/71875 (6.2 it/s)
+[Epoch 0/5] step 34400/71875 (6.2 it/s)
+[Epoch 0/5] step 34450/71875 (6.2 it/s)
+[Epoch 0/5] step 34500/71875 (6.2 it/s)
+[Epoch 0/5] step 34550/71875 (6.2 it/s)
+[Epoch 0/5] step 34600/71875 (6.2 it/s)
+[Epoch 0/5] step 34650/71875 (6.2 it/s)
+[Epoch 0/5] step 34700/71875 (6.2 it/s)
+[Epoch 0/5] step 34750/71875 (6.2 it/s)
+[Epoch 0/5] step 34800/71875 (6.2 it/s)
+[Epoch 0/5] step 34850/71875 (6.2 it/s)
+[Epoch 0/5] step 34900/71875 (6.2 it/s)
+[Epoch 0/5] step 34950/71875 (6.2 it/s)
+[Epoch 0/5] step 35000/71875 (6.2 it/s)
+[Epoch 0/5] step 35050/71875 (6.2 it/s)
+[Epoch 0/5] step 35100/71875 (6.2 it/s)
+[Epoch 0/5] step 35150/71875 (6.2 it/s)
+[Epoch 0/5] step 35200/71875 (6.2 it/s)
+[Epoch 0/5] step 35250/71875 (6.2 it/s)
+[Epoch 0/5] step 35300/71875 (6.2 it/s)
+[Epoch 0/5] step 35350/71875 (6.2 it/s)
+[Epoch 0/5] step 35400/71875 (6.2 it/s)
+[Epoch 0/5] step 35450/71875 (6.2 it/s)
+[Epoch 0/5] step 35500/71875 (6.2 it/s)
+[Epoch 0/5] step 35550/71875 (6.2 it/s)
+[Epoch 0/5] step 35600/71875 (6.2 it/s)
+[Epoch 0/5] step 35650/71875 (6.2 it/s)
+[Epoch 0/5] step 35700/71875 (6.2 it/s)
+[Epoch 0/5] step 35750/71875 (6.2 it/s)
+[Epoch 0/5] step 35800/71875 (6.2 it/s)
+[Epoch 0/5] step 35850/71875 (6.2 it/s)
+[Epoch 0/5] step 35900/71875 (6.2 it/s)
+[Epoch 0/5] step 35950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:45:20 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:45:20 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:45:20 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.39s write=0.21s rename=3.8ms)
+[2026-10-07 18:45:20,706][root][INFO] - Resume checkpoint after train batch 36000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 36000/71875 (6.2 it/s)
+[Epoch 0/5] step 36050/71875 (6.2 it/s)
+[Epoch 0/5] step 36100/71875 (6.2 it/s)
+[Epoch 0/5] step 36150/71875 (6.2 it/s)
+[Epoch 0/5] step 36200/71875 (6.2 it/s)
+[Epoch 0/5] step 36250/71875 (6.2 it/s)
+[Epoch 0/5] step 36300/71875 (6.2 it/s)
+[Epoch 0/5] step 36350/71875 (6.2 it/s)
+[Epoch 0/5] step 36400/71875 (6.2 it/s)
+[Epoch 0/5] step 36450/71875 (6.2 it/s)
+[Epoch 0/5] step 36500/71875 (6.2 it/s)
+[Epoch 0/5] step 36550/71875 (6.2 it/s)
+[Epoch 0/5] step 36600/71875 (6.2 it/s)
+[Epoch 0/5] step 36650/71875 (6.2 it/s)
+[Epoch 0/5] step 36700/71875 (6.2 it/s)
+[Epoch 0/5] step 36750/71875 (6.2 it/s)
+[Epoch 0/5] step 36800/71875 (6.2 it/s)
+[Epoch 0/5] step 36850/71875 (6.2 it/s)
+[Epoch 0/5] step 36900/71875 (6.2 it/s)
+[Epoch 0/5] step 36950/71875 (6.2 it/s)
+[Epoch 0/5] step 37000/71875 (6.2 it/s)
+[Epoch 0/5] step 37050/71875 (6.2 it/s)
+[Epoch 0/5] step 37100/71875 (6.2 it/s)
+[Epoch 0/5] step 37150/71875 (6.2 it/s)
+[Epoch 0/5] step 37200/71875 (6.2 it/s)
+[Epoch 0/5] step 37250/71875 (6.2 it/s)
+[Epoch 0/5] step 37300/71875 (6.2 it/s)
+[Epoch 0/5] step 37350/71875 (6.2 it/s)
+[Epoch 0/5] step 37400/71875 (6.2 it/s)
+[Epoch 0/5] step 37450/71875 (6.2 it/s)
+[Epoch 0/5] step 37500/71875 (6.2 it/s)
+[Epoch 0/5] step 37550/71875 (6.2 it/s)
+[Epoch 0/5] step 37600/71875 (6.2 it/s)
+[Epoch 0/5] step 37650/71875 (6.2 it/s)
+[Epoch 0/5] step 37700/71875 (6.2 it/s)
+[Epoch 0/5] step 37750/71875 (6.2 it/s)
+[Epoch 0/5] step 37800/71875 (6.2 it/s)
+[Epoch 0/5] step 37850/71875 (6.2 it/s)
+[Epoch 0/5] step 37900/71875 (6.2 it/s)
+[Epoch 0/5] step 37950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:50:43 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:50:43 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:50:43 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.17s rename=3.5ms)
+[2026-10-07 18:50:43,891][root][INFO] - Resume checkpoint after train batch 38000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 38000/71875 (6.2 it/s)
+[Epoch 0/5] step 38050/71875 (6.2 it/s)
+[Epoch 0/5] step 38100/71875 (6.2 it/s)
+[Epoch 0/5] step 38150/71875 (6.2 it/s)
+[Epoch 0/5] step 38200/71875 (6.2 it/s)
+[Epoch 0/5] step 38250/71875 (6.2 it/s)
+[Epoch 0/5] step 38300/71875 (6.2 it/s)
+[Epoch 0/5] step 38350/71875 (6.2 it/s)
+[Epoch 0/5] step 38400/71875 (6.2 it/s)
+[Epoch 0/5] step 38450/71875 (6.2 it/s)
+[Epoch 0/5] step 38500/71875 (6.2 it/s)
+[Epoch 0/5] step 38550/71875 (6.2 it/s)
+[Epoch 0/5] step 38600/71875 (6.2 it/s)
+[Epoch 0/5] step 38650/71875 (6.2 it/s)
+[Epoch 0/5] step 38700/71875 (6.2 it/s)
+[Epoch 0/5] step 38750/71875 (6.2 it/s)
+[Epoch 0/5] step 38800/71875 (6.2 it/s)
+[Epoch 0/5] step 38850/71875 (6.2 it/s)
+[Epoch 0/5] step 38900/71875 (6.2 it/s)
+[Epoch 0/5] step 38950/71875 (6.2 it/s)
+[Epoch 0/5] step 39000/71875 (6.2 it/s)
+[Epoch 0/5] step 39050/71875 (6.2 it/s)
+[Epoch 0/5] step 39100/71875 (6.2 it/s)
+[Epoch 0/5] step 39150/71875 (6.2 it/s)
+[Epoch 0/5] step 39200/71875 (6.2 it/s)
+[Epoch 0/5] step 39250/71875 (6.2 it/s)
+[Epoch 0/5] step 39300/71875 (6.2 it/s)
+[Epoch 0/5] step 39350/71875 (6.2 it/s)
+[Epoch 0/5] step 39400/71875 (6.2 it/s)
+[Epoch 0/5] step 39450/71875 (6.2 it/s)
+[Epoch 0/5] step 39500/71875 (6.2 it/s)
+[Epoch 0/5] step 39550/71875 (6.2 it/s)
+[Epoch 0/5] step 39600/71875 (6.2 it/s)
+[Epoch 0/5] step 39650/71875 (6.2 it/s)
+[Epoch 0/5] step 39700/71875 (6.2 it/s)
+[Epoch 0/5] step 39750/71875 (6.2 it/s)
+[Epoch 0/5] step 39800/71875 (6.2 it/s)
+[Epoch 0/5] step 39850/71875 (6.2 it/s)
+[Epoch 0/5] step 39900/71875 (6.2 it/s)
+[Epoch 0/5] step 39950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+18:56:05 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+18:56:05 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+18:56:05 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.20s rename=4.3ms)
+[2026-10-07 18:56:05,762][root][INFO] - Resume checkpoint after train batch 40000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 40000/71875 (6.2 it/s)
+[Epoch 0/5] step 40050/71875 (6.2 it/s)
+[Epoch 0/5] step 40100/71875 (6.2 it/s)
+[Epoch 0/5] step 40150/71875 (6.2 it/s)
+[Epoch 0/5] step 40200/71875 (6.2 it/s)
+[Epoch 0/5] step 40250/71875 (6.2 it/s)
+[Epoch 0/5] step 40300/71875 (6.2 it/s)
+[Epoch 0/5] step 40350/71875 (6.2 it/s)
+[Epoch 0/5] step 40400/71875 (6.2 it/s)
+[Epoch 0/5] step 40450/71875 (6.2 it/s)
+[Epoch 0/5] step 40500/71875 (6.2 it/s)
+[Epoch 0/5] step 40550/71875 (6.2 it/s)
+[Epoch 0/5] step 40600/71875 (6.2 it/s)
+[Epoch 0/5] step 40650/71875 (6.2 it/s)
+[Epoch 0/5] step 40700/71875 (6.2 it/s)
+[Epoch 0/5] step 40750/71875 (6.2 it/s)
+[Epoch 0/5] step 40800/71875 (6.2 it/s)
+[Epoch 0/5] step 40850/71875 (6.2 it/s)
+[Epoch 0/5] step 40900/71875 (6.2 it/s)
+[Epoch 0/5] step 40950/71875 (6.2 it/s)
+[Epoch 0/5] step 41000/71875 (6.2 it/s)
+[Epoch 0/5] step 41050/71875 (6.2 it/s)
+[Epoch 0/5] step 41100/71875 (6.2 it/s)
+[Epoch 0/5] step 41150/71875 (6.2 it/s)
+[Epoch 0/5] step 41200/71875 (6.2 it/s)
+[Epoch 0/5] step 41250/71875 (6.2 it/s)
+[Epoch 0/5] step 41300/71875 (6.2 it/s)
+[Epoch 0/5] step 41350/71875 (6.2 it/s)
+[Epoch 0/5] step 41400/71875 (6.2 it/s)
+[Epoch 0/5] step 41450/71875 (6.2 it/s)
+[Epoch 0/5] step 41500/71875 (6.2 it/s)
+[Epoch 0/5] step 41550/71875 (6.2 it/s)
+[Epoch 0/5] step 41600/71875 (6.2 it/s)
+[Epoch 0/5] step 41650/71875 (6.2 it/s)
+[Epoch 0/5] step 41700/71875 (6.2 it/s)
+[Epoch 0/5] step 41750/71875 (6.2 it/s)
+[Epoch 0/5] step 41800/71875 (6.2 it/s)
+[Epoch 0/5] step 41850/71875 (6.2 it/s)
+[Epoch 0/5] step 41900/71875 (6.2 it/s)
+[Epoch 0/5] step 41950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:01:27 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:01:27 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:01:27 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.36s write=0.16s rename=3.8ms)
+[2026-10-07 19:01:27,612][root][INFO] - Resume checkpoint after train batch 42000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 42000/71875 (6.2 it/s)
+[Epoch 0/5] step 42050/71875 (6.2 it/s)
+[Epoch 0/5] step 42100/71875 (6.2 it/s)
+[Epoch 0/5] step 42150/71875 (6.2 it/s)
+[Epoch 0/5] step 42200/71875 (6.2 it/s)
+[Epoch 0/5] step 42250/71875 (6.2 it/s)
+[Epoch 0/5] step 42300/71875 (6.2 it/s)
+[Epoch 0/5] step 42350/71875 (6.2 it/s)
+[Epoch 0/5] step 42400/71875 (6.2 it/s)
+[Epoch 0/5] step 42450/71875 (6.2 it/s)
+[Epoch 0/5] step 42500/71875 (6.2 it/s)
+[Epoch 0/5] step 42550/71875 (6.2 it/s)
+[Epoch 0/5] step 42600/71875 (6.2 it/s)
+[Epoch 0/5] step 42650/71875 (6.2 it/s)
+[Epoch 0/5] step 42700/71875 (6.2 it/s)
+[Epoch 0/5] step 42750/71875 (6.2 it/s)
+[Epoch 0/5] step 42800/71875 (6.2 it/s)
+[Epoch 0/5] step 42850/71875 (6.2 it/s)
+[Epoch 0/5] step 42900/71875 (6.2 it/s)
+[Epoch 0/5] step 42950/71875 (6.2 it/s)
+[Epoch 0/5] step 43000/71875 (6.2 it/s)
+[Epoch 0/5] step 43050/71875 (6.2 it/s)
+[Epoch 0/5] step 43100/71875 (6.2 it/s)
+[Epoch 0/5] step 43150/71875 (6.2 it/s)
+[Epoch 0/5] step 43200/71875 (6.2 it/s)
+[Epoch 0/5] step 43250/71875 (6.2 it/s)
+[Epoch 0/5] step 43300/71875 (6.2 it/s)
+[Epoch 0/5] step 43350/71875 (6.2 it/s)
+[Epoch 0/5] step 43400/71875 (6.2 it/s)
+[Epoch 0/5] step 43450/71875 (6.2 it/s)
+[Epoch 0/5] step 43500/71875 (6.2 it/s)
+[Epoch 0/5] step 43550/71875 (6.2 it/s)
+[Epoch 0/5] step 43600/71875 (6.2 it/s)
+[Epoch 0/5] step 43650/71875 (6.2 it/s)
+[Epoch 0/5] step 43700/71875 (6.2 it/s)
+[Epoch 0/5] step 43750/71875 (6.2 it/s)
+[Epoch 0/5] step 43800/71875 (6.2 it/s)
+[Epoch 0/5] step 43850/71875 (6.2 it/s)
+[Epoch 0/5] step 43900/71875 (6.2 it/s)
+[Epoch 0/5] step 43950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:06:48 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:06:48 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:06:49 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.36s write=0.17s rename=2.7ms)
+[2026-10-07 19:06:49,117][root][INFO] - Resume checkpoint after train batch 44000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 44000/71875 (6.2 it/s)
+[Epoch 0/5] step 44050/71875 (6.2 it/s)
+[Epoch 0/5] step 44100/71875 (6.2 it/s)
+[Epoch 0/5] step 44150/71875 (6.2 it/s)
+[Epoch 0/5] step 44200/71875 (6.2 it/s)
+[Epoch 0/5] step 44250/71875 (6.2 it/s)
+[Epoch 0/5] step 44300/71875 (6.2 it/s)
+[Epoch 0/5] step 44350/71875 (6.2 it/s)
+[Epoch 0/5] step 44400/71875 (6.2 it/s)
+[Epoch 0/5] step 44450/71875 (6.2 it/s)
+[Epoch 0/5] step 44500/71875 (6.2 it/s)
+[Epoch 0/5] step 44550/71875 (6.2 it/s)
+[Epoch 0/5] step 44600/71875 (6.2 it/s)
+[Epoch 0/5] step 44650/71875 (6.2 it/s)
+[Epoch 0/5] step 44700/71875 (6.2 it/s)
+[Epoch 0/5] step 44750/71875 (6.2 it/s)
+[Epoch 0/5] step 44800/71875 (6.2 it/s)
+[Epoch 0/5] step 44850/71875 (6.2 it/s)
+[Epoch 0/5] step 44900/71875 (6.2 it/s)
+[Epoch 0/5] step 44950/71875 (6.2 it/s)
+[Epoch 0/5] step 45000/71875 (6.2 it/s)
+[Epoch 0/5] step 45050/71875 (6.2 it/s)
+[Epoch 0/5] step 45100/71875 (6.2 it/s)
+[Epoch 0/5] step 45150/71875 (6.2 it/s)
+[Epoch 0/5] step 45200/71875 (6.2 it/s)
+[Epoch 0/5] step 45250/71875 (6.2 it/s)
+[Epoch 0/5] step 45300/71875 (6.2 it/s)
+[Epoch 0/5] step 45350/71875 (6.2 it/s)
+[Epoch 0/5] step 45400/71875 (6.2 it/s)
+[Epoch 0/5] step 45450/71875 (6.2 it/s)
+[Epoch 0/5] step 45500/71875 (6.2 it/s)
+[Epoch 0/5] step 45550/71875 (6.2 it/s)
+[Epoch 0/5] step 45600/71875 (6.2 it/s)
+[Epoch 0/5] step 45650/71875 (6.2 it/s)
+[Epoch 0/5] step 45700/71875 (6.2 it/s)
+[Epoch 0/5] step 45750/71875 (6.2 it/s)
+[Epoch 0/5] step 45800/71875 (6.2 it/s)
+[Epoch 0/5] step 45850/71875 (6.2 it/s)
+[Epoch 0/5] step 45900/71875 (6.2 it/s)
+[Epoch 0/5] step 45950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:12:10 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:12:10 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:12:11 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.36s write=0.18s rename=11.8ms)
+[2026-10-07 19:12:11,105][root][INFO] - Resume checkpoint after train batch 46000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 46000/71875 (6.2 it/s)
+[Epoch 0/5] step 46050/71875 (6.2 it/s)
+[Epoch 0/5] step 46100/71875 (6.2 it/s)
+[Epoch 0/5] step 46150/71875 (6.2 it/s)
+[Epoch 0/5] step 46200/71875 (6.2 it/s)
+[Epoch 0/5] step 46250/71875 (6.2 it/s)
+[Epoch 0/5] step 46300/71875 (6.2 it/s)
+[Epoch 0/5] step 46350/71875 (6.2 it/s)
+[Epoch 0/5] step 46400/71875 (6.2 it/s)
+[Epoch 0/5] step 46450/71875 (6.2 it/s)
+[Epoch 0/5] step 46500/71875 (6.2 it/s)
+[Epoch 0/5] step 46550/71875 (6.2 it/s)
+[Epoch 0/5] step 46600/71875 (6.2 it/s)
+[Epoch 0/5] step 46650/71875 (6.2 it/s)
+[Epoch 0/5] step 46700/71875 (6.2 it/s)
+[Epoch 0/5] step 46750/71875 (6.2 it/s)
+[Epoch 0/5] step 46800/71875 (6.2 it/s)
+[Epoch 0/5] step 46850/71875 (6.2 it/s)
+[Epoch 0/5] step 46900/71875 (6.2 it/s)
+[Epoch 0/5] step 46950/71875 (6.2 it/s)
+[Epoch 0/5] step 47000/71875 (6.2 it/s)
+[Epoch 0/5] step 47050/71875 (6.2 it/s)
+[Epoch 0/5] step 47100/71875 (6.2 it/s)
+[Epoch 0/5] step 47150/71875 (6.2 it/s)
+[Epoch 0/5] step 47200/71875 (6.2 it/s)
+[Epoch 0/5] step 47250/71875 (6.2 it/s)
+[Epoch 0/5] step 47300/71875 (6.2 it/s)
+[Epoch 0/5] step 47350/71875 (6.2 it/s)
+[Epoch 0/5] step 47400/71875 (6.2 it/s)
+[Epoch 0/5] step 47450/71875 (6.2 it/s)
+[Epoch 0/5] step 47500/71875 (6.2 it/s)
+[Epoch 0/5] step 47550/71875 (6.2 it/s)
+[Epoch 0/5] step 47600/71875 (6.2 it/s)
+[Epoch 0/5] step 47650/71875 (6.2 it/s)
+[Epoch 0/5] step 47700/71875 (6.2 it/s)
+[Epoch 0/5] step 47750/71875 (6.2 it/s)
+[Epoch 0/5] step 47800/71875 (6.2 it/s)
+[Epoch 0/5] step 47850/71875 (6.2 it/s)
+[Epoch 0/5] step 47900/71875 (6.2 it/s)
+[Epoch 0/5] step 47950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:17:31 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:17:31 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:17:32 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.17s rename=3.6ms)
+[2026-10-07 19:17:32,222][root][INFO] - Resume checkpoint after train batch 48000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 48000/71875 (6.2 it/s)
+[Epoch 0/5] step 48050/71875 (6.2 it/s)
+[Epoch 0/5] step 48100/71875 (6.2 it/s)
+[Epoch 0/5] step 48150/71875 (6.2 it/s)
+[Epoch 0/5] step 48200/71875 (6.2 it/s)
+[Epoch 0/5] step 48250/71875 (6.2 it/s)
+[Epoch 0/5] step 48300/71875 (6.2 it/s)
+[Epoch 0/5] step 48350/71875 (6.2 it/s)
+[Epoch 0/5] step 48400/71875 (6.2 it/s)
+[Epoch 0/5] step 48450/71875 (6.2 it/s)
+[Epoch 0/5] step 48500/71875 (6.2 it/s)
+[Epoch 0/5] step 48550/71875 (6.2 it/s)
+[Epoch 0/5] step 48600/71875 (6.2 it/s)
+[Epoch 0/5] step 48650/71875 (6.2 it/s)
+[Epoch 0/5] step 48700/71875 (6.2 it/s)
+[Epoch 0/5] step 48750/71875 (6.2 it/s)
+[Epoch 0/5] step 48800/71875 (6.2 it/s)
+[Epoch 0/5] step 48850/71875 (6.2 it/s)
+[Epoch 0/5] step 48900/71875 (6.2 it/s)
+[Epoch 0/5] step 48950/71875 (6.2 it/s)
+[Epoch 0/5] step 49000/71875 (6.2 it/s)
+[Epoch 0/5] step 49050/71875 (6.2 it/s)
+[Epoch 0/5] step 49100/71875 (6.2 it/s)
+[Epoch 0/5] step 49150/71875 (6.2 it/s)
+[Epoch 0/5] step 49200/71875 (6.2 it/s)
+[Epoch 0/5] step 49250/71875 (6.2 it/s)
+[Epoch 0/5] step 49300/71875 (6.2 it/s)
+[Epoch 0/5] step 49350/71875 (6.2 it/s)
+[Epoch 0/5] step 49400/71875 (6.2 it/s)
+[Epoch 0/5] step 49450/71875 (6.2 it/s)
+[Epoch 0/5] step 49500/71875 (6.2 it/s)
+[Epoch 0/5] step 49550/71875 (6.2 it/s)
+[Epoch 0/5] step 49600/71875 (6.2 it/s)
+[Epoch 0/5] step 49650/71875 (6.2 it/s)
+[Epoch 0/5] step 49700/71875 (6.2 it/s)
+[Epoch 0/5] step 49750/71875 (6.2 it/s)
+[Epoch 0/5] step 49800/71875 (6.2 it/s)
+[Epoch 0/5] step 49850/71875 (6.2 it/s)
+[Epoch 0/5] step 49900/71875 (6.2 it/s)
+[Epoch 0/5] step 49950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:22:54 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:22:54 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:22:54 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.16s rename=3.0ms)
+[2026-10-07 19:22:54,875][root][INFO] - Resume checkpoint after train batch 50000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 50000/71875 (6.2 it/s)
+[Epoch 0/5] step 50050/71875 (6.2 it/s)
+[Epoch 0/5] step 50100/71875 (6.2 it/s)
+[Epoch 0/5] step 50150/71875 (6.2 it/s)
+[Epoch 0/5] step 50200/71875 (6.2 it/s)
+[Epoch 0/5] step 50250/71875 (6.2 it/s)
+[Epoch 0/5] step 50300/71875 (6.2 it/s)
+[Epoch 0/5] step 50350/71875 (6.2 it/s)
+[Epoch 0/5] step 50400/71875 (6.2 it/s)
+[Epoch 0/5] step 50450/71875 (6.2 it/s)
+[Epoch 0/5] step 50500/71875 (6.2 it/s)
+[Epoch 0/5] step 50550/71875 (6.2 it/s)
+[Epoch 0/5] step 50600/71875 (6.2 it/s)
+[Epoch 0/5] step 50650/71875 (6.2 it/s)
+[Epoch 0/5] step 50700/71875 (6.2 it/s)
+[Epoch 0/5] step 50750/71875 (6.2 it/s)
+[Epoch 0/5] step 50800/71875 (6.2 it/s)
+[Epoch 0/5] step 50850/71875 (6.2 it/s)
+[Epoch 0/5] step 50900/71875 (6.2 it/s)
+[Epoch 0/5] step 50950/71875 (6.2 it/s)
+[Epoch 0/5] step 51000/71875 (6.2 it/s)
+[Epoch 0/5] step 51050/71875 (6.2 it/s)
+[Epoch 0/5] step 51100/71875 (6.2 it/s)
+[Epoch 0/5] step 51150/71875 (6.2 it/s)
+[Epoch 0/5] step 51200/71875 (6.2 it/s)
+[Epoch 0/5] step 51250/71875 (6.2 it/s)
+[Epoch 0/5] step 51300/71875 (6.2 it/s)
+[Epoch 0/5] step 51350/71875 (6.2 it/s)
+[Epoch 0/5] step 51400/71875 (6.2 it/s)
+[Epoch 0/5] step 51450/71875 (6.2 it/s)
+[Epoch 0/5] step 51500/71875 (6.2 it/s)
+[Epoch 0/5] step 51550/71875 (6.2 it/s)
+[Epoch 0/5] step 51600/71875 (6.2 it/s)
+[Epoch 0/5] step 51650/71875 (6.2 it/s)
+[Epoch 0/5] step 51700/71875 (6.2 it/s)
+[Epoch 0/5] step 51750/71875 (6.2 it/s)
+[Epoch 0/5] step 51800/71875 (6.2 it/s)
+[Epoch 0/5] step 51850/71875 (6.2 it/s)
+[Epoch 0/5] step 51900/71875 (6.2 it/s)
+[Epoch 0/5] step 51950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:28:16 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:28:16 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:28:17 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.19s rename=3.4ms)
+[2026-10-07 19:28:17,165][root][INFO] - Resume checkpoint after train batch 52000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 52000/71875 (6.2 it/s)
+[Epoch 0/5] step 52050/71875 (6.2 it/s)
+[Epoch 0/5] step 52100/71875 (6.2 it/s)
+[Epoch 0/5] step 52150/71875 (6.2 it/s)
+[Epoch 0/5] step 52200/71875 (6.2 it/s)
+[Epoch 0/5] step 52250/71875 (6.2 it/s)
+[Epoch 0/5] step 52300/71875 (6.2 it/s)
+[Epoch 0/5] step 52350/71875 (6.2 it/s)
+[Epoch 0/5] step 52400/71875 (6.2 it/s)
+[Epoch 0/5] step 52450/71875 (6.2 it/s)
+[Epoch 0/5] step 52500/71875 (6.2 it/s)
+[Epoch 0/5] step 52550/71875 (6.2 it/s)
+[Epoch 0/5] step 52600/71875 (6.2 it/s)
+[Epoch 0/5] step 52650/71875 (6.2 it/s)
+[Epoch 0/5] step 52700/71875 (6.2 it/s)
+[Epoch 0/5] step 52750/71875 (6.2 it/s)
+[Epoch 0/5] step 52800/71875 (6.2 it/s)
+[Epoch 0/5] step 52850/71875 (6.2 it/s)
+[Epoch 0/5] step 52900/71875 (6.2 it/s)
+[Epoch 0/5] step 52950/71875 (6.2 it/s)
+[Epoch 0/5] step 53000/71875 (6.2 it/s)
+[Epoch 0/5] step 53050/71875 (6.2 it/s)
+[Epoch 0/5] step 53100/71875 (6.2 it/s)
+[Epoch 0/5] step 53150/71875 (6.2 it/s)
+[Epoch 0/5] step 53200/71875 (6.2 it/s)
+[Epoch 0/5] step 53250/71875 (6.2 it/s)
+[Epoch 0/5] step 53300/71875 (6.2 it/s)
+[Epoch 0/5] step 53350/71875 (6.2 it/s)
+[Epoch 0/5] step 53400/71875 (6.2 it/s)
+[Epoch 0/5] step 53450/71875 (6.2 it/s)
+[Epoch 0/5] step 53500/71875 (6.2 it/s)
+[Epoch 0/5] step 53550/71875 (6.2 it/s)
+[Epoch 0/5] step 53600/71875 (6.2 it/s)
+[Epoch 0/5] step 53650/71875 (6.2 it/s)
+[Epoch 0/5] step 53700/71875 (6.2 it/s)
+[Epoch 0/5] step 53750/71875 (6.2 it/s)
+[Epoch 0/5] step 53800/71875 (6.2 it/s)
+[Epoch 0/5] step 53850/71875 (6.2 it/s)
+[Epoch 0/5] step 53900/71875 (6.2 it/s)
+[Epoch 0/5] step 53950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:33:38 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:33:38 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:33:38 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.36s write=0.18s rename=3.5ms)
+[2026-10-07 19:33:38,939][root][INFO] - Resume checkpoint after train batch 54000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 54000/71875 (6.2 it/s)
+[Epoch 0/5] step 54050/71875 (6.2 it/s)
+[Epoch 0/5] step 54100/71875 (6.2 it/s)
+[Epoch 0/5] step 54150/71875 (6.2 it/s)
+[Epoch 0/5] step 54200/71875 (6.2 it/s)
+[Epoch 0/5] step 54250/71875 (6.2 it/s)
+[Epoch 0/5] step 54300/71875 (6.2 it/s)
+[Epoch 0/5] step 54350/71875 (6.2 it/s)
+[Epoch 0/5] step 54400/71875 (6.2 it/s)
+[Epoch 0/5] step 54450/71875 (6.2 it/s)
+[Epoch 0/5] step 54500/71875 (6.2 it/s)
+[Epoch 0/5] step 54550/71875 (6.2 it/s)
+[Epoch 0/5] step 54600/71875 (6.2 it/s)
+[Epoch 0/5] step 54650/71875 (6.2 it/s)
+[Epoch 0/5] step 54700/71875 (6.2 it/s)
+[Epoch 0/5] step 54750/71875 (6.2 it/s)
+[Epoch 0/5] step 54800/71875 (6.2 it/s)
+[Epoch 0/5] step 54850/71875 (6.2 it/s)
+[Epoch 0/5] step 54900/71875 (6.2 it/s)
+[Epoch 0/5] step 54950/71875 (6.2 it/s)
+[Epoch 0/5] step 55000/71875 (6.2 it/s)
+[Epoch 0/5] step 55050/71875 (6.2 it/s)
+[Epoch 0/5] step 55100/71875 (6.2 it/s)
+[Epoch 0/5] step 55150/71875 (6.2 it/s)
+[Epoch 0/5] step 55200/71875 (6.2 it/s)
+[Epoch 0/5] step 55250/71875 (6.2 it/s)
+[Epoch 0/5] step 55300/71875 (6.2 it/s)
+[Epoch 0/5] step 55350/71875 (6.2 it/s)
+[Epoch 0/5] step 55400/71875 (6.2 it/s)
+[Epoch 0/5] step 55450/71875 (6.2 it/s)
+[Epoch 0/5] step 55500/71875 (6.2 it/s)
+[Epoch 0/5] step 55550/71875 (6.2 it/s)
+[Epoch 0/5] step 55600/71875 (6.2 it/s)
+[Epoch 0/5] step 55650/71875 (6.2 it/s)
+[Epoch 0/5] step 55700/71875 (6.2 it/s)
+[Epoch 0/5] step 55750/71875 (6.2 it/s)
+[Epoch 0/5] step 55800/71875 (6.2 it/s)
+[Epoch 0/5] step 55850/71875 (6.2 it/s)
+[Epoch 0/5] step 55900/71875 (6.2 it/s)
+[Epoch 0/5] step 55950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:38:59 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:38:59 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:39:00 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.36s write=0.16s rename=5.3ms)
+[2026-10-07 19:39:00,459][root][INFO] - Resume checkpoint after train batch 56000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 56000/71875 (6.2 it/s)
+[Epoch 0/5] step 56050/71875 (6.2 it/s)
+[Epoch 0/5] step 56100/71875 (6.2 it/s)
+[Epoch 0/5] step 56150/71875 (6.2 it/s)
+[Epoch 0/5] step 56200/71875 (6.2 it/s)
+[Epoch 0/5] step 56250/71875 (6.2 it/s)
+[Epoch 0/5] step 56300/71875 (6.2 it/s)
+[Epoch 0/5] step 56350/71875 (6.2 it/s)
+[Epoch 0/5] step 56400/71875 (6.2 it/s)
+[Epoch 0/5] step 56450/71875 (6.2 it/s)
+[Epoch 0/5] step 56500/71875 (6.2 it/s)
+[Epoch 0/5] step 56550/71875 (6.2 it/s)
+[Epoch 0/5] step 56600/71875 (6.2 it/s)
+[Epoch 0/5] step 56650/71875 (6.2 it/s)
+[Epoch 0/5] step 56700/71875 (6.2 it/s)
+[Epoch 0/5] step 56750/71875 (6.2 it/s)
+[Epoch 0/5] step 56800/71875 (6.2 it/s)
+[Epoch 0/5] step 56850/71875 (6.2 it/s)
+[Epoch 0/5] step 56900/71875 (6.2 it/s)
+[Epoch 0/5] step 56950/71875 (6.2 it/s)
+[Epoch 0/5] step 57000/71875 (6.2 it/s)
+[Epoch 0/5] step 57050/71875 (6.2 it/s)
+[Epoch 0/5] step 57100/71875 (6.2 it/s)
+[Epoch 0/5] step 57150/71875 (6.2 it/s)
+[Epoch 0/5] step 57200/71875 (6.2 it/s)
+[Epoch 0/5] step 57250/71875 (6.2 it/s)
+[Epoch 0/5] step 57300/71875 (6.2 it/s)
+[Epoch 0/5] step 57350/71875 (6.2 it/s)
+[Epoch 0/5] step 57400/71875 (6.2 it/s)
+[Epoch 0/5] step 57450/71875 (6.2 it/s)
+[Epoch 0/5] step 57500/71875 (6.2 it/s)
+[Epoch 0/5] step 57550/71875 (6.2 it/s)
+[Epoch 0/5] step 57600/71875 (6.2 it/s)
+[Epoch 0/5] step 57650/71875 (6.2 it/s)
+[Epoch 0/5] step 57700/71875 (6.2 it/s)
+[Epoch 0/5] step 57750/71875 (6.2 it/s)
+[Epoch 0/5] step 57800/71875 (6.2 it/s)
+[Epoch 0/5] step 57850/71875 (6.2 it/s)
+[Epoch 0/5] step 57900/71875 (6.2 it/s)
+[Epoch 0/5] step 57950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:44:21 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:44:21 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:44:22 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.15s rename=3.7ms)
+[2026-10-07 19:44:22,444][root][INFO] - Resume checkpoint after train batch 58000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 58000/71875 (6.2 it/s)
+[Epoch 0/5] step 58050/71875 (6.2 it/s)
+[Epoch 0/5] step 58100/71875 (6.2 it/s)
+[Epoch 0/5] step 58150/71875 (6.2 it/s)
+[Epoch 0/5] step 58200/71875 (6.2 it/s)
+[Epoch 0/5] step 58250/71875 (6.2 it/s)
+[Epoch 0/5] step 58300/71875 (6.2 it/s)
+[Epoch 0/5] step 58350/71875 (6.2 it/s)
+[Epoch 0/5] step 58400/71875 (6.2 it/s)
+[Epoch 0/5] step 58450/71875 (6.2 it/s)
+[Epoch 0/5] step 58500/71875 (6.2 it/s)
+[Epoch 0/5] step 58550/71875 (6.2 it/s)
+[Epoch 0/5] step 58600/71875 (6.2 it/s)
+[Epoch 0/5] step 58650/71875 (6.2 it/s)
+[Epoch 0/5] step 58700/71875 (6.2 it/s)
+[Epoch 0/5] step 58750/71875 (6.2 it/s)
+[Epoch 0/5] step 58800/71875 (6.2 it/s)
+[Epoch 0/5] step 58850/71875 (6.2 it/s)
+[Epoch 0/5] step 58900/71875 (6.2 it/s)
+[Epoch 0/5] step 58950/71875 (6.2 it/s)
+[Epoch 0/5] step 59000/71875 (6.2 it/s)
+[Epoch 0/5] step 59050/71875 (6.2 it/s)
+[Epoch 0/5] step 59100/71875 (6.2 it/s)
+[Epoch 0/5] step 59150/71875 (6.2 it/s)
+[Epoch 0/5] step 59200/71875 (6.2 it/s)
+[Epoch 0/5] step 59250/71875 (6.2 it/s)
+[Epoch 0/5] step 59300/71875 (6.2 it/s)
+[Epoch 0/5] step 59350/71875 (6.2 it/s)
+[Epoch 0/5] step 59400/71875 (6.2 it/s)
+[Epoch 0/5] step 59450/71875 (6.2 it/s)
+[Epoch 0/5] step 59500/71875 (6.2 it/s)
+[Epoch 0/5] step 59550/71875 (6.2 it/s)
+[Epoch 0/5] step 59600/71875 (6.2 it/s)
+[Epoch 0/5] step 59650/71875 (6.2 it/s)
+[Epoch 0/5] step 59700/71875 (6.2 it/s)
+[Epoch 0/5] step 59750/71875 (6.2 it/s)
+[Epoch 0/5] step 59800/71875 (6.2 it/s)
+[Epoch 0/5] step 59850/71875 (6.2 it/s)
+[Epoch 0/5] step 59900/71875 (6.2 it/s)
+[Epoch 0/5] step 59950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:49:43 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:49:43 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:49:43 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.36s write=0.18s rename=3.2ms)
+[2026-10-07 19:49:43,861][root][INFO] - Resume checkpoint after train batch 60000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 60000/71875 (6.2 it/s)
+[Epoch 0/5] step 60050/71875 (6.2 it/s)
+[Epoch 0/5] step 60100/71875 (6.2 it/s)
+[Epoch 0/5] step 60150/71875 (6.2 it/s)
+[Epoch 0/5] step 60200/71875 (6.2 it/s)
+[Epoch 0/5] step 60250/71875 (6.2 it/s)
+[Epoch 0/5] step 60300/71875 (6.2 it/s)
+[Epoch 0/5] step 60350/71875 (6.2 it/s)
+[Epoch 0/5] step 60400/71875 (6.2 it/s)
+[Epoch 0/5] step 60450/71875 (6.2 it/s)
+[Epoch 0/5] step 60500/71875 (6.2 it/s)
+[Epoch 0/5] step 60550/71875 (6.2 it/s)
+[Epoch 0/5] step 60600/71875 (6.2 it/s)
+[Epoch 0/5] step 60650/71875 (6.2 it/s)
+[Epoch 0/5] step 60700/71875 (6.2 it/s)
+[Epoch 0/5] step 60750/71875 (6.2 it/s)
+[Epoch 0/5] step 60800/71875 (6.2 it/s)
+[Epoch 0/5] step 60850/71875 (6.2 it/s)
+[Epoch 0/5] step 60900/71875 (6.2 it/s)
+[Epoch 0/5] step 60950/71875 (6.2 it/s)
+[Epoch 0/5] step 61000/71875 (6.2 it/s)
+[Epoch 0/5] step 61050/71875 (6.2 it/s)
+[Epoch 0/5] step 61100/71875 (6.2 it/s)
+[Epoch 0/5] step 61150/71875 (6.2 it/s)
+[Epoch 0/5] step 61200/71875 (6.2 it/s)
+[Epoch 0/5] step 61250/71875 (6.2 it/s)
+[Epoch 0/5] step 61300/71875 (6.2 it/s)
+[Epoch 0/5] step 61350/71875 (6.2 it/s)
+[Epoch 0/5] step 61400/71875 (6.2 it/s)
+[Epoch 0/5] step 61450/71875 (6.2 it/s)
+[Epoch 0/5] step 61500/71875 (6.2 it/s)
+[Epoch 0/5] step 61550/71875 (6.2 it/s)
+[Epoch 0/5] step 61600/71875 (6.2 it/s)
+[Epoch 0/5] step 61650/71875 (6.2 it/s)
+[Epoch 0/5] step 61700/71875 (6.2 it/s)
+[Epoch 0/5] step 61750/71875 (6.2 it/s)
+[Epoch 0/5] step 61800/71875 (6.2 it/s)
+[Epoch 0/5] step 61850/71875 (6.2 it/s)
+[Epoch 0/5] step 61900/71875 (6.2 it/s)
+[Epoch 0/5] step 61950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+19:55:04 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+19:55:04 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+19:55:05 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.36s write=0.20s rename=3.3ms)
+[2026-10-07 19:55:05,529][root][INFO] - Resume checkpoint after train batch 62000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 62000/71875 (6.2 it/s)
+[Epoch 0/5] step 62050/71875 (6.2 it/s)
+[Epoch 0/5] step 62100/71875 (6.2 it/s)
+[Epoch 0/5] step 62150/71875 (6.2 it/s)
+[Epoch 0/5] step 62200/71875 (6.2 it/s)
+[Epoch 0/5] step 62250/71875 (6.2 it/s)
+[Epoch 0/5] step 62300/71875 (6.2 it/s)
+[Epoch 0/5] step 62350/71875 (6.2 it/s)
+[Epoch 0/5] step 62400/71875 (6.2 it/s)
+[Epoch 0/5] step 62450/71875 (6.2 it/s)
+[Epoch 0/5] step 62500/71875 (6.2 it/s)
+[Epoch 0/5] step 62550/71875 (6.2 it/s)
+[Epoch 0/5] step 62600/71875 (6.2 it/s)
+[Epoch 0/5] step 62650/71875 (6.2 it/s)
+[Epoch 0/5] step 62700/71875 (6.2 it/s)
+[Epoch 0/5] step 62750/71875 (6.2 it/s)
+[Epoch 0/5] step 62800/71875 (6.2 it/s)
+[Epoch 0/5] step 62850/71875 (6.2 it/s)
+[Epoch 0/5] step 62900/71875 (6.2 it/s)
+[Epoch 0/5] step 62950/71875 (6.2 it/s)
+[Epoch 0/5] step 63000/71875 (6.2 it/s)
+[Epoch 0/5] step 63050/71875 (6.2 it/s)
+[Epoch 0/5] step 63100/71875 (6.2 it/s)
+[Epoch 0/5] step 63150/71875 (6.2 it/s)
+[Epoch 0/5] step 63200/71875 (6.2 it/s)
+[Epoch 0/5] step 63250/71875 (6.2 it/s)
+[Epoch 0/5] step 63300/71875 (6.2 it/s)
+[Epoch 0/5] step 63350/71875 (6.2 it/s)
+[Epoch 0/5] step 63400/71875 (6.2 it/s)
+[Epoch 0/5] step 63450/71875 (6.2 it/s)
+[Epoch 0/5] step 63500/71875 (6.2 it/s)
+[Epoch 0/5] step 63550/71875 (6.2 it/s)
+[Epoch 0/5] step 63600/71875 (6.2 it/s)
+[Epoch 0/5] step 63650/71875 (6.2 it/s)
+[Epoch 0/5] step 63700/71875 (6.2 it/s)
+[Epoch 0/5] step 63750/71875 (6.2 it/s)
+[Epoch 0/5] step 63800/71875 (6.2 it/s)
+[Epoch 0/5] step 63850/71875 (6.2 it/s)
+[Epoch 0/5] step 63900/71875 (6.2 it/s)
+[Epoch 0/5] step 63950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+20:00:25 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+20:00:25 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+20:00:26 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.18s rename=3.6ms)
+[2026-10-07 20:00:26,456][root][INFO] - Resume checkpoint after train batch 64000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 64000/71875 (6.2 it/s)
+[Epoch 0/5] step 64050/71875 (6.2 it/s)
+[Epoch 0/5] step 64100/71875 (6.2 it/s)
+[Epoch 0/5] step 64150/71875 (6.2 it/s)
+[Epoch 0/5] step 64200/71875 (6.2 it/s)
+[Epoch 0/5] step 64250/71875 (6.2 it/s)
+[Epoch 0/5] step 64300/71875 (6.2 it/s)
+[Epoch 0/5] step 64350/71875 (6.2 it/s)
+[Epoch 0/5] step 64400/71875 (6.2 it/s)
+[Epoch 0/5] step 64450/71875 (6.2 it/s)
+[Epoch 0/5] step 64500/71875 (6.2 it/s)
+[Epoch 0/5] step 64550/71875 (6.2 it/s)
+[Epoch 0/5] step 64600/71875 (6.2 it/s)
+[Epoch 0/5] step 64650/71875 (6.2 it/s)
+[Epoch 0/5] step 64700/71875 (6.2 it/s)
+[Epoch 0/5] step 64750/71875 (6.2 it/s)
+[Epoch 0/5] step 64800/71875 (6.2 it/s)
+[Epoch 0/5] step 64850/71875 (6.2 it/s)
+[Epoch 0/5] step 64900/71875 (6.2 it/s)
+[Epoch 0/5] step 64950/71875 (6.2 it/s)
+[Epoch 0/5] step 65000/71875 (6.2 it/s)
+[Epoch 0/5] step 65050/71875 (6.2 it/s)
+[Epoch 0/5] step 65100/71875 (6.2 it/s)
+[Epoch 0/5] step 65150/71875 (6.2 it/s)
+[Epoch 0/5] step 65200/71875 (6.2 it/s)
+[Epoch 0/5] step 65250/71875 (6.2 it/s)
+[Epoch 0/5] step 65300/71875 (6.2 it/s)
+[Epoch 0/5] step 65350/71875 (6.2 it/s)
+[Epoch 0/5] step 65400/71875 (6.2 it/s)
+[Epoch 0/5] step 65450/71875 (6.2 it/s)
+[Epoch 0/5] step 65500/71875 (6.2 it/s)
+[Epoch 0/5] step 65550/71875 (6.2 it/s)
+[Epoch 0/5] step 65600/71875 (6.2 it/s)
+[Epoch 0/5] step 65650/71875 (6.2 it/s)
+[Epoch 0/5] step 65700/71875 (6.2 it/s)
+[Epoch 0/5] step 65750/71875 (6.2 it/s)
+[Epoch 0/5] step 65800/71875 (6.2 it/s)
+[Epoch 0/5] step 65850/71875 (6.2 it/s)
+[Epoch 0/5] step 65900/71875 (6.2 it/s)
+[Epoch 0/5] step 65950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+20:05:46 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+20:05:46 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+20:05:46 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.20s rename=4.0ms)
+[2026-10-07 20:05:46,755][root][INFO] - Resume checkpoint after train batch 66000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 66000/71875 (6.2 it/s)
+[Epoch 0/5] step 66050/71875 (6.2 it/s)
+[Epoch 0/5] step 66100/71875 (6.2 it/s)
+[Epoch 0/5] step 66150/71875 (6.2 it/s)
+[Epoch 0/5] step 66200/71875 (6.2 it/s)
+[Epoch 0/5] step 66250/71875 (6.2 it/s)
+[Epoch 0/5] step 66300/71875 (6.2 it/s)
+[Epoch 0/5] step 66350/71875 (6.2 it/s)
+[Epoch 0/5] step 66400/71875 (6.2 it/s)
+[Epoch 0/5] step 66450/71875 (6.2 it/s)
+[Epoch 0/5] step 66500/71875 (6.2 it/s)
+[Epoch 0/5] step 66550/71875 (6.2 it/s)
+[Epoch 0/5] step 66600/71875 (6.2 it/s)
+[Epoch 0/5] step 66650/71875 (6.2 it/s)
+[Epoch 0/5] step 66700/71875 (6.2 it/s)
+[Epoch 0/5] step 66750/71875 (6.2 it/s)
+[Epoch 0/5] step 66800/71875 (6.2 it/s)
+[Epoch 0/5] step 66850/71875 (6.2 it/s)
+[Epoch 0/5] step 66900/71875 (6.2 it/s)
+[Epoch 0/5] step 66950/71875 (6.2 it/s)
+[Epoch 0/5] step 67000/71875 (6.2 it/s)
+[Epoch 0/5] step 67050/71875 (6.2 it/s)
+[Epoch 0/5] step 67100/71875 (6.2 it/s)
+[Epoch 0/5] step 67150/71875 (6.2 it/s)
+[Epoch 0/5] step 67200/71875 (6.2 it/s)
+[Epoch 0/5] step 67250/71875 (6.2 it/s)
+[Epoch 0/5] step 67300/71875 (6.2 it/s)
+[Epoch 0/5] step 67350/71875 (6.2 it/s)
+[Epoch 0/5] step 67400/71875 (6.2 it/s)
+[Epoch 0/5] step 67450/71875 (6.2 it/s)
+[Epoch 0/5] step 67500/71875 (6.2 it/s)
+[Epoch 0/5] step 67550/71875 (6.2 it/s)
+[Epoch 0/5] step 67600/71875 (6.2 it/s)
+[Epoch 0/5] step 67650/71875 (6.2 it/s)
+[Epoch 0/5] step 67700/71875 (6.2 it/s)
+[Epoch 0/5] step 67750/71875 (6.2 it/s)
+[Epoch 0/5] step 67800/71875 (6.2 it/s)
+[Epoch 0/5] step 67850/71875 (6.2 it/s)
+[Epoch 0/5] step 67900/71875 (6.2 it/s)
+[Epoch 0/5] step 67950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+20:11:06 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+20:11:06 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+20:11:07 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.16s rename=2.9ms)
+[2026-10-07 20:11:07,368][root][INFO] - Resume checkpoint after train batch 68000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 68000/71875 (6.2 it/s)
+[Epoch 0/5] step 68050/71875 (6.2 it/s)
+[Epoch 0/5] step 68100/71875 (6.2 it/s)
+[Epoch 0/5] step 68150/71875 (6.2 it/s)
+[Epoch 0/5] step 68200/71875 (6.2 it/s)
+[Epoch 0/5] step 68250/71875 (6.2 it/s)
+[Epoch 0/5] step 68300/71875 (6.2 it/s)
+[Epoch 0/5] step 68350/71875 (6.2 it/s)
+[Epoch 0/5] step 68400/71875 (6.2 it/s)
+[Epoch 0/5] step 68450/71875 (6.2 it/s)
+[Epoch 0/5] step 68500/71875 (6.2 it/s)
+[Epoch 0/5] step 68550/71875 (6.2 it/s)
+[Epoch 0/5] step 68600/71875 (6.2 it/s)
+[Epoch 0/5] step 68650/71875 (6.2 it/s)
+[Epoch 0/5] step 68700/71875 (6.2 it/s)
+[Epoch 0/5] step 68750/71875 (6.2 it/s)
+[Epoch 0/5] step 68800/71875 (6.2 it/s)
+[Epoch 0/5] step 68850/71875 (6.2 it/s)
+[Epoch 0/5] step 68900/71875 (6.2 it/s)
+[Epoch 0/5] step 68950/71875 (6.2 it/s)
+[Epoch 0/5] step 69000/71875 (6.2 it/s)
+[Epoch 0/5] step 69050/71875 (6.2 it/s)
+[Epoch 0/5] step 69100/71875 (6.2 it/s)
+[Epoch 0/5] step 69150/71875 (6.2 it/s)
+[Epoch 0/5] step 69200/71875 (6.2 it/s)
+[Epoch 0/5] step 69250/71875 (6.2 it/s)
+[Epoch 0/5] step 69300/71875 (6.2 it/s)
+[Epoch 0/5] step 69350/71875 (6.2 it/s)
+[Epoch 0/5] step 69400/71875 (6.2 it/s)
+[Epoch 0/5] step 69450/71875 (6.2 it/s)
+[Epoch 0/5] step 69500/71875 (6.2 it/s)
+[Epoch 0/5] step 69550/71875 (6.2 it/s)
+[Epoch 0/5] step 69600/71875 (6.2 it/s)
+[Epoch 0/5] step 69650/71875 (6.2 it/s)
+[Epoch 0/5] step 69700/71875 (6.2 it/s)
+[Epoch 0/5] step 69750/71875 (6.2 it/s)
+[Epoch 0/5] step 69800/71875 (6.2 it/s)
+[Epoch 0/5] step 69850/71875 (6.2 it/s)
+[Epoch 0/5] step 69900/71875 (6.2 it/s)
+[Epoch 0/5] step 69950/71875 (6.2 it/s)
+`weights_only` was not set, defaulting to `False`.
+20:16:26 | INFO  | checkpoint_~|   Checking for non PyTorch modules to save
+20:16:26 | INFO  | atomic_chec~| [atomic_save] → /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt.tmp
+20:16:27 | INFO  | atomic_chec~| [atomic_save] ✓ last.ckpt.tmp saved (272.7 MiB, serialise=0.37s write=0.16s rename=3.5ms)
+[2026-10-07 20:16:27,449][root][INFO] - Resume checkpoint after train batch 70000 -> /scratch/js16012/hjepa_home/ckpts/ant/seg_split2/seed42/lightning_resume/last.ckpt
+[Epoch 0/5] step 70000/71875 (6.2 it/s)
+[Epoch 0/5] step 70050/71875 (6.2 it/s)
+[Epoch 0/5] step 70100/71875 (6.2 it/s)
+[Epoch 0/5] step 70150/71875 (6.2 it/s)
+[Epoch 0/5] step 70200/71875 (6.2 it/s)
+[Epoch 0/5] step 70250/71875 (6.2 it/s)
+[Epoch 0/5] step 70300/71875 (6.2 it/s)
+[Epoch 0/5] step 70350/71875 (6.2 it/s)
+[Epoch 0/5] step 70400/71875 (6.2 it/s)
+[Epoch 0/5] step 70450/71875 (6.2 it/s)
+[Epoch 0/5] step 70500/71875 (6.2 it/s)
+[Epoch 0/5] step 70550/71875 (6.2 it/s)
+[Epoch 0/5] step 70600/71875 (6.2 it/s)
+[Epoch 0/5] step 70650/71875 (6.2 it/s)
+[Epoch 0/5] step 70700/71875 (6.2 it/s)
+[Epoch 0/5] step 70750/71875 (6.2 it/s)
+[Epoch 0/5] step 70800/71875 (6.2 it/s)
+[Epoch 0/5] step 70850/71875 (6.2 it/s)
+[Epoch 0/5] step 70900/71875 (6.2 it/s)
+[Epoch 0/5] step 70950/71875 (6.2 it/s)
+[Epoch 0/5] step 71000/71875 (6.2 it/s)
+[Epoch 0/5] step 71050/71875 (6.2 it/s)
+[Epoch 0/5] step 71100/71875 (6.2 it/s)
+[Epoch 0/5] step 71150/71875 (6.2 it/s)
+[Epoch 0/5] step 71200/71875 (6.2 it/s)
+[Epoch 0/5] step 71250/71875 (6.2 it/s)
+[Epoch 0/5] step 71300/71875 (6.2 it/s)
+[Epoch 0/5] step 71350/71875 (6.2 it/s)
+[Epoch 0/5] step 71400/71875 (6.2 it/s)
+[Epoch 0/5] step 71450/71875 (6.2 it/s)
+[Epoch 0/5] step 71500/71875 (6.2 it/s)
+[Epoch 0/5] step 71550/71875 (6.2 it/s)
+[Epoch 0/5] step 71600/71875 (6.2 it/s)
+[Epoch 0/5] step 71650/71875 (6.2 it/s)
+[Epoch 0/5] step 71700/71875 (6.2 it/s)
+[Epoch 0/5] step 71750/71875 (6.2 it/s)
+[Epoch 0/5] step 71800/71875 (6.2 it/s)
+[Epoch 0/5] step 71850/71875 (6.2 it/s)
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs0493c7bc22f2fda800005a90'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs012f0fcaba320d8400005a91'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfsc4f402c8a28437dd00005a94'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs38b6071aa9d2650e00005a92'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs888a0aa19b999ae500005a8f'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs0fd7034286338a6e00005a93'
+/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/utilities/data.py:79: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 68. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+20:21:43 | INFO  | trainer_inf~| \n+--------------------------------------------+------------------------+
+|                   Metric                   |         Value          |
++--------------------------------------------+------------------------+
+|          [0;34;40mfit/dim_max_loss_level1[0m           |         [0;32;40m6.125[0m          |
+|          [0;34;40mfit/dim_max_loss_level2[0m           |         [0;32;40m4.625[0m          |
+|          [0;34;40mfit/dim_mean_loss_level1[0m          |  [0;32;40m0.00060272216796875[0m   |
+|          [0;34;40mfit/dim_mean_loss_level2[0m          |   [0;32;40m0.0023956298828125[0m   |
+|          [0;34;40mfit/dim_min_loss_level1[0m           |        [0;32;40m-4.78125[0m        |
+|          [0;34;40mfit/dim_min_loss_level2[0m           |        [0;32;40m-4.28125[0m        |
+|          [0;34;40mfit/dim_std_loss_level1[0m           |       [0;32;40m1.0078125[0m        |
+|          [0;34;40mfit/dim_std_loss_level2[0m           |       [0;32;40m0.9921875[0m        |
+|            [0;34;40mfit/dur_loss_level2[0m             |          [0;32;40m0.0[0m           |
+|           [0;34;40mfit/embed_loss_level1[0m            |  [0;32;40m0.13472658395767212[0m   |
+|           [0;34;40mfit/embed_loss_level2[0m            |  [0;32;40m0.19823427498340607[0m   |
+|             [0;34;40mfit/l1_loss_level1[0m             |  [0;32;40m0.011210563592612743[0m  |
+|             [0;34;40mfit/l1_loss_level2[0m             |  [0;32;40m0.022893330082297325[0m  |
+|                  [0;34;40mfit/loss[0m                  |   [0;32;40m0.332960844039917[0m    |
+|              [0;34;40mfit/loss_level1[0m               |  [0;32;40m0.13472658395767212[0m   |
+|              [0;34;40mfit/loss_level2[0m               |  [0;32;40m0.19823427498340607[0m   |
+|            [0;34;40mfit/mse_loss_level1[0m             |  [0;32;40m0.02242189086973667[0m   |
+|            [0;34;40mfit/mse_loss_level2[0m             |  [0;32;40m0.045890528708696365[0m  |
+|            [0;34;40mfit/pred_loss_level1[0m            |  [0;32;40m0.02242189086973667[0m   |
+|            [0;34;40mfit/pred_loss_level2[0m            |  [0;32;40m0.045890528708696365[0m  |
+|           [0;34;40mfit/sigreg_loss_level1[0m           |          [0;32;40m1.25[0m          |
+|           [0;34;40mfit/sigreg_loss_level2[0m           |       [0;32;40m1.6953125[0m        |
+|      [0;34;40mfit/teacher_forcing_loss_level1[0m       |  [0;32;40m0.02242189086973667[0m   |
+|      [0;34;40mfit/teacher_forcing_loss_level2[0m       |  [0;32;40m0.045890528708696365[0m  |
+|            [0;34;40mhardware/cpu_percent[0m            |   [0;32;40m14.699999809265137[0m   |
+|          [0;34;40mhardware/disk_read_mb_s[0m           |          [0;32;40m0.0[0m           |
+|          [0;34;40mhardware/disk_write_mb_s[0m          |  [0;32;40m0.009764052927494049[0m  |
+|           [0;34;40mhardware/net_recv_mb_s[0m           |  [0;32;40m0.006362939719110727[0m  |
+|           [0;34;40mhardware/net_sent_mb_s[0m           |  [0;32;40m0.05172507092356682[0m   |
+|            [0;34;40mhardware/ram_used_gb[0m            |   [0;32;40m144.83807373046875[0m   |
+|           [0;34;40mhardware/ram_used_pct[0m            |   [0;32;40m7.199999809265137[0m    |
+|            [0;34;40mhparams/lr_default_0[0m            | [0;32;40m4.559183798846789e-05[0m  |
+|              [0;34;40mmodel_opt/level1[0m              | [0;32;40m4.5595093979500234e-05[0m |
+|              [0;34;40mmodel_opt/level2[0m              | [0;32;40m9.119018614001106e-06[0m  |
+|        [0;34;40mvalidate/dim_max_loss_level1[0m        |   [0;32;40m5.252364635467529[0m    |
+|     [0;34;40mvalidate/dim_max_loss_level1_epoch[0m     |   [0;32;40m5.252364635467529[0m    |
+|        [0;34;40mvalidate/dim_max_loss_level2[0m        |   [0;32;40m4.3120808601379395[0m   |
+|     [0;34;40mvalidate/dim_max_loss_level2_epoch[0m     |   [0;32;40m4.3120808601379395[0m   |
+|       [0;34;40mvalidate/dim_mean_loss_level1[0m        | [0;32;40m0.0017890954622998834[0m  |
+|    [0;34;40mvalidate/dim_mean_loss_level1_epoch[0m     | [0;32;40m0.0017890954622998834[0m  |
+|       [0;34;40mvalidate/dim_mean_loss_level2[0m        | [0;32;40m0.0031169243156909943[0m  |
+|    [0;34;40mvalidate/dim_mean_loss_level2_epoch[0m     | [0;32;40m0.0031169243156909943[0m  |
+|        [0;34;40mvalidate/dim_min_loss_level1[0m        |   [0;32;40m-4.658033847808838[0m   |
+|     [0;34;40mvalidate/dim_min_loss_level1_epoch[0m     |   [0;32;40m-4.658033847808838[0m   |
+|        [0;34;40mvalidate/dim_min_loss_level2[0m        |   [0;32;40m-4.416668891906738[0m   |
+|     [0;34;40mvalidate/dim_min_loss_level2_epoch[0m     |   [0;32;40m-4.416668891906738[0m   |
+|        [0;34;40mvalidate/dim_std_loss_level1[0m        |   [0;32;40m0.9620709419250488[0m   |
+|     [0;34;40mvalidate/dim_std_loss_level1_epoch[0m     |   [0;32;40m0.9620709419250488[0m   |
+|        [0;34;40mvalidate/dim_std_loss_level2[0m        |   [0;32;40m0.9302390217781067[0m   |
+|     [0;34;40mvalidate/dim_std_loss_level2_epoch[0m     |   [0;32;40m0.9302390217781067[0m   |
+|          [0;34;40mvalidate/dur_loss_level2[0m          | [0;32;40m3.2218727685773274e-11[0m |
+|       [0;34;40mvalidate/dur_loss_level2_epoch[0m       | [0;32;40m3.2218727685773274e-11[0m |
+|         [0;34;40mvalidate/embed_loss_level1[0m         |   [0;32;40m0.231475830078125[0m    |
+|      [0;34;40mvalidate/embed_loss_level1_epoch[0m      |   [0;32;40m0.231475830078125[0m    |
+|         [0;34;40mvalidate/embed_loss_level2[0m         |  [0;32;40m0.32181236147880554[0m   |
+|      [0;34;40mvalidate/embed_loss_level2_epoch[0m      |  [0;32;40m0.32181236147880554[0m   |
+|          [0;34;40mvalidate/l1_loss_level1[0m           |  [0;32;40m0.009748835116624832[0m  |
+|       [0;34;40mvalidate/l1_loss_level1_epoch[0m        |  [0;32;40m0.009748835116624832[0m  |
+|          [0;34;40mvalidate/l1_loss_level2[0m           |  [0;32;40m0.020045340061187744[0m  |
+|       [0;34;40mvalidate/l1_loss_level2_epoch[0m        |  [0;32;40m0.020045340061187744[0m  |
+|               [0;34;40mvalidate/loss[0m                |   [0;32;40m0.5532882213592529[0m   |
+|            [0;34;40mvalidate/loss_epoch[0m             |   [0;32;40m0.5532882213592529[0m   |
+|            [0;34;40mvalidate/loss_level1[0m            |   [0;32;40m0.231475830078125[0m    |
+|         [0;34;40mvalidate/loss_level1_epoch[0m         |   [0;32;40m0.231475830078125[0m    |
+|            [0;34;40mvalidate/loss_level2[0m            |  [0;32;40m0.32181236147880554[0m   |
+|         [0;34;40mvalidate/loss_level2_epoch[0m         |  [0;32;40m0.32181236147880554[0m   |
+|          [0;34;40mvalidate/mse_loss_level1[0m          |  [0;32;40m0.01950111985206604[0m   |
+|       [0;34;40mvalidate/mse_loss_level1_epoch[0m       |  [0;32;40m0.01950111985206604[0m   |
+|          [0;34;40mvalidate/mse_loss_level2[0m          |  [0;32;40m0.04026932641863823[0m   |
+|       [0;34;40mvalidate/mse_loss_level2_epoch[0m       |  [0;32;40m0.04026932641863823[0m   |
+|         [0;34;40mvalidate/pred_loss_level1[0m          |  [0;32;40m0.01950111985206604[0m   |
+|      [0;34;40mvalidate/pred_loss_level1_epoch[0m       |  [0;32;40m0.01950111985206604[0m   |
+|         [0;34;40mvalidate/pred_loss_level2[0m          |  [0;32;40m0.04026932641863823[0m   |
+|      [0;34;40mvalidate/pred_loss_level2_epoch[0m       |  [0;32;40m0.04026932641863823[0m   |
+|        [0;34;40mvalidate/sigreg_loss_level1[0m         |   [0;32;40m2.3549611568450928[0m   |
+|     [0;34;40mvalidate/sigreg_loss_level1_epoch[0m      |   [0;32;40m2.3549611568450928[0m   |
+|        [0;34;40mvalidate/sigreg_loss_level2[0m         |   [0;32;40m3.1285877227783203[0m   |
+|     [0;34;40mvalidate/sigreg_loss_level2_epoch[0m      |   [0;32;40m3.1285877227783203[0m   |
+|    [0;34;40mvalidate/teacher_forcing_loss_level1[0m    |  [0;32;40m0.01950111985206604[0m   |
+| [0;34;40mvalidate/teacher_forcing_loss_level1_epoch[0m |  [0;32;40m0.01950111985206604[0m   |
+|    [0;34;40mvalidate/teacher_forcing_loss_level2[0m    |  [0;32;40m0.04026932641863823[0m   |
+| [0;34;40mvalidate/teacher_forcing_loss_level2_epoch[0m |  [0;32;40m0.04026932641863823[0m   |
++--------------------------------------------+------------------------+
+Epoch 0/4  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 71875/71875 3:12:15 • 0:00:00 6.19it/s 
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs86ca42118fc9fa3900005a96'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs00f8c683155e22d700005a95'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs15b47735de1e7a9700005a97'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfse27bcfe2d99c9c9200005a9a'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs988a7c826cfa78e500005a99'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs23940f61d9d78ae700005a98'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs35bd36134e07906300005a9d'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs32286b4048242f6b00005a9c'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs42d27e31813bb03400005a9b'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs924b847ccf1f48e900005a9e'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfs04169cb85ce805a500005aa0'
+Traceback (most recent call last):
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 303, in _run_finalizers
+    finalizer()
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/multiprocessing/util.py", line 136, in _remove_temp_dir
+    rmtree(tempdir, onerror=onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 752, in rmtree
+    _rmtree_safe_fd(fd, path, onerror)
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 703, in _rmtree_safe_fd
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "/scratch/js16012/uv_python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/shutil.py", line 701, in _rmtree_safe_fd
+    os.unlink(entry.name, dir_fd=topfd)
+OSError: [Errno 16] Device or resource busy: '.nfse779c7ecf84d881e00005a9f'
+!!! TRAINER FIT FAILED — ValueError: too many values to unpack (expected 2)
+    epoch=0/5, global_step=71875
+Traceback (most recent call last):
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/stable_pretraining/manager.py", line 1761, in __call__
+    self._trainer.fit(
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 584, in fit
+    call._call_and_handle_interrupt(
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/call.py", line 49, in _call_and_handle_interrupt
+    return trainer_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 630, in _fit_impl
+    self._run(model, ckpt_path=ckpt_path, weights_only=weights_only)
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 1079, in _run
+    results = self._run_stage()
+              ^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 1123, in _run_stage
+    self.fit_loop.run()
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/loops/fit_loop.py", line 218, in run
+    self.on_advance_end()
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/loops/fit_loop.py", line 482, in on_advance_end
+    call._call_callback_hooks(trainer, "on_train_epoch_end", monitoring_callbacks=False)
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/call.py", line 228, in _call_callback_hooks
+    fn(trainer, trainer.lightning_module, *args, **kwargs)
+  File "/scratch/js16012/H-JEPA_official/h_jepa/main_hjepa.py", line 154, in on_train_epoch_end
+    table = build_table(self.seg_cfg, model, self.ds.base, self.eps, device=pl_module.device, normalize=_normalize_uint8_images_on_device, prev=self.ds.table)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/H-JEPA_official/h_jepa/segmentation.py", line 212, in build_table
+    delta = level2_split_pass(model, dataset, base, device=device, normalize=normalize, d_max=int(cfg_seg.d_max))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/H-JEPA_official/h_jepa/segmentation.py", line 187, in level2_split_pass
+    h, c = segment_states_and_actions(jepa2, info1["embed_0"], info1["action_0"], seg_len, d_max)              # (B, 3, D), (B, 2, D)
+    ^^^^
+ValueError: too many values to unpack (expected 2)
+!!! TRAINER FIT FAILED — ValueError: too many values to unpack (expected 2)
+    epoch=0/5, global_step=71875
+Traceback (most recent call last):
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/stable_pretraining/manager.py", line 1761, in __call__
+    self._trainer.fit(
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 584, in fit
+    call._call_and_handle_interrupt(
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/call.py", line 49, in _call_and_handle_interrupt
+    return trainer_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 630, in _fit_impl
+    self._run(model, ckpt_path=ckpt_path, weights_only=weights_only)
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 1079, in _run
+    results = self._run_stage()
+              ^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 1123, in _run_stage
+    self.fit_loop.run()
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/loops/fit_loop.py", line 218, in run
+    self.on_advance_end()
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/loops/fit_loop.py", line 482, in on_advance_end
+    call._call_callback_hooks(trainer, "on_train_epoch_end", monitoring_callbacks=False)
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/call.py", line 228, in _call_callback_hooks
+    fn(trainer, trainer.lightning_module, *args, **kwargs)
+  File "/scratch/js16012/H-JEPA_official/h_jepa/main_hjepa.py", line 154, in on_train_epoch_end
+    table = build_table(self.seg_cfg, model, self.ds.base, self.eps, device=pl_module.device, normalize=_normalize_uint8_images_on_device, prev=self.ds.table)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/H-JEPA_official/h_jepa/segmentation.py", line 212, in build_table
+    delta = level2_split_pass(model, dataset, base, device=device, normalize=normalize, d_max=int(cfg_seg.d_max))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/H-JEPA_official/h_jepa/segmentation.py", line 187, in level2_split_pass
+    h, c = segment_states_and_actions(jepa2, info1["embed_0"], info1["action_0"], seg_len, d_max)              # (B, 3, D), (B, 2, D)
+    ^^^^
+ValueError: too many values to unpack (expected 2)
+20:21:45 | ERROR | manager.py  | Trainer.fit raised — re-raising after loud log
+Traceback (most recent call last):
+  File "/scratch/js16012/H-JEPA_official/h_jepa/main_hjepa.py", line 409, in <module>
+    run()
+    └ <function run at 0x147bf8d60f40>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/hydra/main.py", line 94, in decorated_main
+    _run_hydra(
+    └ <function _run_hydra at 0x147da44dd620>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/hydra/_internal/utils.py", line 394, in _run_hydra
+    _run_app(
+    └ <function _run_app at 0x147da44dd6c0>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/hydra/_internal/utils.py", line 457, in _run_app
+    run_and_report(
+    └ <function run_and_report at 0x147da44dd580>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/hydra/_internal/utils.py", line 220, in run_and_report
+    return func()
+           └ <function _run_app.<locals>.<lambda> at 0x147bf8d9dc60>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/hydra/_internal/utils.py", line 458, in <lambda>
+    lambda: hydra.run(
+            │     └ <function Hydra.run at 0x147da440c2c0>
+            └ <hydra._internal.hydra.Hydra object at 0x147bf8db3950>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/hydra/_internal/hydra.py", line 119, in run
+    ret = run_job(
+          └ <function run_job at 0x147da44dc5e0>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/hydra/core/utils.py", line 189, in run_job
+    ret.return_value = task_function(task_cfg)
+    │   │              │             └ {'data': {'dataset': {'name': 'visual_antmaze_medium_explore_stitch_train', 'subset_seed': '${seed}', 'val_name': 'visual_ant...
+    │   │              └ <function run at 0x147bf8d60ea0>
+    │   └ <property object at 0x147da4649c10>
+    └ JobReturn(overrides=['output_model_name=seg_split2', 'seed=42', 'planning_eval.enabled=false', 'final_probing_decoding_eval.e...
+  File "/scratch/js16012/H-JEPA_official/h_jepa/main_hjepa.py", line 404, in run
+    manager()
+    └ <__main__.ResumableManager object at 0x147bf8d7a950>
+> File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/stable_pretraining/manager.py", line 1761, in __call__
+    self._trainer.fit(
+    │    │        └ <function Trainer.fit at 0x147c4bbd49a0>
+    │    └ <lightning.pytorch.trainer.trainer.Trainer object at 0x147a20dcb850>
+    └ <__main__.ResumableManager object at 0x147bf8d7a950>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 584, in fit
+    call._call_and_handle_interrupt(
+    │    └ <function _call_and_handle_interrupt at 0x147c4bc91440>
+    └ <module 'lightning.pytorch.trainer.call' from '/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/tra...
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/call.py", line 49, in _call_and_handle_interrupt
+    return trainer_fn(*args, **kwargs)
+           │           │       └ {}
+           │           └ (GradClipModule(
+           │               (callbacks_modules): ModuleDict()
+           │               (callbacks_metrics): ModuleDict()
+           │               (model): HJEPA(
+           │                 (jepas): Modul...
+           └ <bound method Trainer._fit_impl of <lightning.pytorch.trainer.trainer.Trainer object at 0x147a20dcb850>>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 630, in _fit_impl
+    self._run(model, ckpt_path=ckpt_path, weights_only=weights_only)
+    │    │    │                │                       └ None
+    │    │    │                └ None
+    │    │    └ GradClipModule(
+    │    │        (callbacks_modules): ModuleDict()
+    │    │        (callbacks_metrics): ModuleDict()
+    │    │        (model): HJEPA(
+    │    │          (jepas): Module...
+    │    └ <function Trainer._run at 0x147c4bbd5300>
+    └ <lightning.pytorch.trainer.trainer.Trainer object at 0x147a20dcb850>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 1079, in _run
+    results = self._run_stage()
+              │    └ <function Trainer._run_stage at 0x147c4bbd5440>
+              └ <lightning.pytorch.trainer.trainer.Trainer object at 0x147a20dcb850>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 1123, in _run_stage
+    self.fit_loop.run()
+    │    │        └ <function _FitLoop.run at 0x147c4bb83060>
+    │    └ <lightning.pytorch.loops.fit_loop._FitLoop object at 0x147a20dd8410>
+    └ <lightning.pytorch.trainer.trainer.Trainer object at 0x147a20dcb850>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/loops/fit_loop.py", line 218, in run
+    self.on_advance_end()
+    │    └ <function _FitLoop.on_advance_end at 0x147c4bb837e0>
+    └ <lightning.pytorch.loops.fit_loop._FitLoop object at 0x147a20dd8410>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/loops/fit_loop.py", line 482, in on_advance_end
+    call._call_callback_hooks(trainer, "on_train_epoch_end", monitoring_callbacks=False)
+    │    │                    └ <lightning.pytorch.trainer.trainer.Trainer object at 0x147a20dcb850>
+    │    └ <function _call_callback_hooks at 0x147c4bcc42c0>
+    └ <module 'lightning.pytorch.trainer.call' from '/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/tra...
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/call.py", line 228, in _call_callback_hooks
+    fn(trainer, trainer.lightning_module, *args, **kwargs)
+    │  │        │       │                  │       └ {}
+    │  │        │       │                  └ ()
+    │  │        │       └ <property object at 0x147c4bbcd210>
+    │  │        └ <lightning.pytorch.trainer.trainer.Trainer object at 0x147a20dcb850>
+    │  └ <lightning.pytorch.trainer.trainer.Trainer object at 0x147a20dcb850>
+    └ <bound method SegmentRefresh.on_train_epoch_end of <__main__.SegmentRefresh object at 0x147a20f73e50>>
+  File "/scratch/js16012/H-JEPA_official/h_jepa/main_hjepa.py", line 154, in on_train_epoch_end
+    table = build_table(self.seg_cfg, model, self.ds.base, self.eps, device=pl_module.device, normalize=_normalize_uint8_images_on_device, prev=self.ds.table)
+            │           │    │        │      │    │  │     │    │           │         │                 │                                       │    │  └ <segmentation.BoundaryTable object at 0x147abb629010>
+            │           │    │        │      │    │  │     │    │           │         │                 │                                       │    └ <seg_data.SegmentClipDataset object at 0x147abb629750>
+            │           │    │        │      │    │  │     │    │           │         │                 │                                       └ <__main__.SegmentRefresh object at 0x147a20f73e50>
+            │           │    │        │      │    │  │     │    │           │         │                 └ <function _normalize_uint8_images_on_device at 0x147bf8d53100>
+            │           │    │        │      │    │  │     │    │           │         └ <property object at 0x147c4be84e50>
+            │           │    │        │      │    │  │     │    │           └ GradClipModule(
+            │           │    │        │      │    │  │     │    │               (callbacks_modules): ModuleDict()
+            │           │    │        │      │    │  │     │    │               (callbacks_metrics): ModuleDict()
+            │           │    │        │      │    │  │     │    │               (model): HJEPA(
+            │           │    │        │      │    │  │     │    │                 (jepas): Module...
+            │           │    │        │      │    │  │     │    └ [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33...
+            │           │    │        │      │    │  │     └ <__main__.SegmentRefresh object at 0x147a20f73e50>
+            │           │    │        │      │    │  └ <stable_worldmodel.data.dataset.HDF5Dataset object at 0x147bf8dfa990>
+            │           │    │        │      │    └ <seg_data.SegmentClipDataset object at 0x147abb629750>
+            │           │    │        │      └ <__main__.SegmentRefresh object at 0x147a20f73e50>
+            │           │    │        └ HJEPA(
+            │           │    │            (jepas): ModuleList(
+            │           │    │              (0): JEPA(
+            │           │    │                (encoder): FusionEncoder(
+            │           │    │                  (pixel_encoder): ProjectedEncoder(
+            │           │    │               ...
+            │           │    └ {'mode': 'split', 'stride': 2, 'd_min': 1, 'd_max': 2, 'target_mean': None, 'quantile': 0.75, 'ema_decay': 0.8, 'hist': {'1':...
+            │           └ <__main__.SegmentRefresh object at 0x147a20f73e50>
+            └ <function build_table at 0x147abb62c900>
+  File "/scratch/js16012/H-JEPA_official/h_jepa/segmentation.py", line 212, in build_table
+    delta = level2_split_pass(model, dataset, base, device=device, normalize=normalize, d_max=int(cfg_seg.d_max))
+            │                 │      │        │            │                 │                    └ {'mode': 'split', 'stride': 2, 'd_min': 1, 'd_max': 2, 'target_mean': None, 'quantile': 0.75, 'ema_decay': 0.8, 'hist': {'1':...
+            │                 │      │        │            │                 └ <function _normalize_uint8_images_on_device at 0x147bf8d53100>
+            │                 │      │        │            └ device(type='cuda', index=0)
+            │                 │      │        └ <segmentation.BoundaryTable object at 0x147a20b24dd0>
+            │                 │      └ <stable_worldmodel.data.dataset.HDF5Dataset object at 0x147bf8dfa990>
+            │                 └ HJEPA(
+            │                     (jepas): ModuleList(
+            │                       (0): JEPA(
+            │                         (encoder): FusionEncoder(
+            │                           (pixel_encoder): ProjectedEncoder(
+            │                        ...
+            └ <function level2_split_pass at 0x147abb62c860>
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {'device': device(type='cuda', index=0), 'normalize': <function _normalize_uint8_images_on_device at 0x147bf8d53100>, 'd_max'...
+           │     └ (HJEPA(
+           │         (jepas): ModuleList(
+           │           (0): JEPA(
+           │             (encoder): FusionEncoder(
+           │               (pixel_encoder): ProjectedEncoder(
+           │           ...
+           └ <function level2_split_pass at 0x147abb62c7c0>
+  File "/scratch/js16012/H-JEPA_official/h_jepa/segmentation.py", line 187, in level2_split_pass
+    h, c = segment_states_and_actions(jepa2, info1["embed_0"], info1["action_0"], seg_len, d_max)              # (B, 3, D), (B, 2, D)
+           │                          │      │                 │                  │        └ 2
+           │                          │      │                 │                  └ tensor([[2, 2],
+           │                          │      │                 │                            [2, 2],
+           │                          │      │                 │                            [2, 2],
+           │                          │      │                 │                            [2, 2],
+           │                          │      │                 │                            [2, 2],
+           │                          │      │                 │                            [2, 2],
+           │                          │      │                 │                            [2, 2],
+           │                          │      │                 │                            [2, 2...
+           │                          │      │                 └ {'pixels': tensor([[[[[-1.8610, -1.8610, -1.8610,  ...,  1.7009,  1.7009,  1.7009],
+           │                          │      │                              [-1.8610, -1.8610, -1.8610,  ....
+           │                          │      └ {'pixels': tensor([[[[[-1.8610, -1.8610, -1.8610,  ...,  1.7009,  1.7009,  1.7009],
+           │                          │                   [-1.8610, -1.8610, -1.8610,  ....
+           │                          └ JEPA(
+           │                              (encoder): ProjectedEncoder(
+           │                                (encoder): ResidualLatentMLP(
+           │                                  (input_norm): LayerNorm((384,), eps=1e-05, eleme...
+           └ <function segment_states_and_actions at 0x147c49875440>
+ValueError: too many values to unpack (expected 2)
+20:21:45 | INFO  | utils.py    | ── SignalHandlers (after Trainer.fit() raised) ───
+20:21:45 | INFO  | manager.py  |   SIGUSR1  → SIG_DFL (default OS action — terminate process)
+20:21:45 | INFO  | manager.py  |   SIGUSR2  → SIG_DFL (default OS action — terminate process)
+20:21:45 | INFO  | manager.py  |   SIGCONT  → SIG_DFL (default OS action — terminate process)
+20:21:45 | INFO  | manager.py  |   SIGTERM  → <stable_pretraining.manager._install_sigterm_preempt_handler.<locals>._handler> [spt]
+Error executing job with overrides: ['output_model_name=seg_split2', 'seed=42', 'planning_eval.enabled=false', 'final_probing_decoding_eval.enabled=false', 'level2.segmentation.mode=split', 'level2.segmentation.stride=2', 'level2.segmentation.d_min=1', 'level2.segmentation.d_max=2', 'level2.segmentation.target_mean=null', 'level2.segmentation.quantile=0.75']
+Traceback (most recent call last):
+  File "/scratch/js16012/H-JEPA_official/h_jepa/main_hjepa.py", line 404, in run
+    manager()
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/stable_pretraining/manager.py", line 1761, in __call__
+    self._trainer.fit(
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 584, in fit
+    call._call_and_handle_interrupt(
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/call.py", line 49, in _call_and_handle_interrupt
+    return trainer_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 630, in _fit_impl
+    self._run(model, ckpt_path=ckpt_path, weights_only=weights_only)
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 1079, in _run
+    results = self._run_stage()
+              ^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/trainer.py", line 1123, in _run_stage
+    self.fit_loop.run()
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/loops/fit_loop.py", line 218, in run
+    self.on_advance_end()
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/loops/fit_loop.py", line 482, in on_advance_end
+    call._call_callback_hooks(trainer, "on_train_epoch_end", monitoring_callbacks=False)
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/lightning/pytorch/trainer/call.py", line 228, in _call_callback_hooks
+    fn(trainer, trainer.lightning_module, *args, **kwargs)
+  File "/scratch/js16012/H-JEPA_official/h_jepa/main_hjepa.py", line 154, in on_train_epoch_end
+    table = build_table(self.seg_cfg, model, self.ds.base, self.eps, device=pl_module.device, normalize=_normalize_uint8_images_on_device, prev=self.ds.table)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/H-JEPA_official/h_jepa/segmentation.py", line 212, in build_table
+    delta = level2_split_pass(model, dataset, base, device=device, normalize=normalize, d_max=int(cfg_seg.d_max))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/envs/hjepa/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/js16012/H-JEPA_official/h_jepa/segmentation.py", line 187, in level2_split_pass
+    h, c = segment_states_and_actions(jepa2, info1["embed_0"], info1["action_0"], seg_len, d_max)              # (B, 3, D), (B, 2, D)
+    ^^^^
+ValueError: too many values to unpack (expected 2)
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
+rc=1 elapsed=12076s
