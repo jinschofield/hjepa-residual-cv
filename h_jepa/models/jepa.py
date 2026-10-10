@@ -458,6 +458,7 @@ class JEPA(nn.Module):
                 return ae
             T_ = ae.shape[1]
             d = self.predict_duration(emb[:, :T_], ae)                                                # (BS, T_)
+            if getattr(self, "force_dur", None): d = torch.full_like(d, int(self.force_dur))                # control: plan as a fixed stride
             durs.append(d[:, -1]) if len(durs) < T_ else None
             return ae + self.dur_embed((d.to(ae.dtype) / self.seg_d_max)[..., None])
 
@@ -483,6 +484,7 @@ class JEPA(nn.Module):
         if segmented:
             with torch.no_grad():
                 d_all = self.predict_duration(emb[:, :-1], self.action_embed(act))                    # (BS, T) length of every planned segment
+                if getattr(self, "force_dur", None): d_all = torch.full_like(d_all, int(self.force_dur))
             info["predicted_dur_0"] = rearrange(d_all, "(b s) t -> b s t", b=B, s=S)
 
         return info

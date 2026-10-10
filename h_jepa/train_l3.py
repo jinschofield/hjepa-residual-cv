@@ -101,6 +101,12 @@ def build_table(a, model, cache, prev=None):
         if model is None: return base
         delta = cached_split_pass(model.get_level(3), cache, base, a.d_max)
         return split_boundaries(base, delta, a.quantile, a.target_mean, a.d_min)
+    if a.mode == "split_random":                                 # control: the split rule's histogram with random cut positions
+        base = BoundaryTable.fixed(n_steps, a.stride)
+        if model is None: return base
+        rng = np.random.default_rng(getattr(a, "_refresh_seed", 0)); a._refresh_seed = getattr(a, "_refresh_seed", 0) + 1
+        delta = {ep: rng.random(max(0, len(b) - 2)) for ep, b in base.bounds.items()}
+        return split_boundaries(base, delta, a.quantile, a.target_mean, a.d_min)
     raise ValueError(a.mode)
 
 
@@ -145,7 +151,7 @@ def validate(jepa3, sigreg, cache, a, span, batch=1024, max_items=50000):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--name", required=True); ap.add_argument("--mode", choices=["fixed", "rule", "split"], required=True)
+    ap.add_argument("--name", required=True); ap.add_argument("--mode", choices=["fixed", "rule", "split", "split_random"], required=True)
     ap.add_argument("--stride", type=int, default=2); ap.add_argument("--d_min", type=int, default=None); ap.add_argument("--d_max", type=int, default=None)
     ap.add_argument("--target_mean", type=float, default=None); ap.add_argument("--quantile", type=float, default=0.75); ap.add_argument("--ema_decay", type=float, default=0.8)
     ap.add_argument("--epochs", type=int, default=5); ap.add_argument("--steps_per_epoch", type=int, default=71875); ap.add_argument("--batch", type=int, default=128)
@@ -224,7 +230,7 @@ def main():
         print(f"epoch {epoch + 1}: val " + " ".join(f"{k} {v:.4f}" for k, v in val.items()), flush=True)
         json.dump(val, open(os.path.join(run_dir, "segments", f"val_ep{epoch + 1}.json"), "w"))
         torch.save(model, os.path.join(run_dir, f"{a.name}_epoch_{epoch + 1}_object.ckpt"))
-        if a.mode in ("rule", "split") and not a.no_refresh and epoch + 1 < a.epochs:
+        if a.mode in ("rule", "split", "split_random") and not a.no_refresh and epoch + 1 < a.epochs:
             table = build_table(a, model, cache, prev=table); starts, lens = table_items(table, cache, span)
             table.save(os.path.join(run_dir, "segments", f"train_ep{epoch + 1}.npz")); stats = table.stats(); stats["meta"] = table.meta
             json.dump(stats, open(os.path.join(run_dir, "segments", f"stats_ep{epoch + 1}.json"), "w"), indent=1)
