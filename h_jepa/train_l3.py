@@ -126,7 +126,7 @@ def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
     pred = jepa3.predict(h[:, :history], c[:, :history])
     pred_loss = F.mse_loss(pred, h[:, 1 : history + 1])
     sig = sigreg(h.flatten(2).transpose(0, 1))
-    logits = jepa3.dur_head(torch.cat([h[:, :-1], c], -1).reshape(-1, 2 * h.shape[-1]))
+    logits = jepa3.dur_head(torch.cat([h[:, :-1], jepa3.action_embed(latent)], -1).reshape(-1, 2 * h.shape[-1]))   # planning-time input: no duration embedding (c leaks the true length)
     target = (seg_len - a.d_min).reshape(-1).clamp(0, logits.shape[-1] - 1)
     dur_loss = F.cross_entropy(logits, target); dur_acc = (logits.argmax(-1) == target).float().mean()
     loss = pred_loss + a.sigreg_weight * sig + a.dur_loss_weight * dur_loss

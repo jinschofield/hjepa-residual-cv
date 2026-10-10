@@ -400,7 +400,7 @@ class JEPA(nn.Module):
             if not k.startswith("action"):
                 out[k] = torch.gather(v, 1, cum.view(B, n + 1, *([1] * (v.ndim - 2))).expand(B, n + 1, *v.shape[2:]))
         out["embed_0"] = h; out["action_0"] = c; out["seg_latent_0"] = latent; out["seg_len_0"] = seg_len
-        out["dur_logits_0"] = self.dur_head(torch.cat([h[:, :-1], c], -1).reshape(B * n, -1)).view(B, n, -1)
+        out["dur_logits_0"] = self.dur_head(torch.cat([h[:, :-1], self.action_embed(latent)], -1).reshape(B * n, -1)).view(B, n, -1)   # planning-time input: no duration embedding
         self._update_latent_action_queue(latent)
         return out
 
