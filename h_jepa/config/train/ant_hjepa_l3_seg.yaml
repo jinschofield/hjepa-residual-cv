@@ -1,0 +1,22 @@
+# Visual AntMaze: H-JEPA with 3 levels trained end-to-end and a SEGMENTED level 3 (variable-length segments of level-2 steps).
+# level3.segmentation.mode: fixed (stride 2 through the segment pipeline = the matched control) | rule | split | random.
+defaults:
+- ant_hjepa_l3
+- _self_
+output_model_name: ant_hjepa_l3_seg
+planning_eval:
+  config_name: ant_l3
+level3:
+  action_encoder:
+    max_chunk: ${eval:'${level3.segmentation.d_max} + 1'}
+  segmentation:
+    mode: split
+    stride: 2            # fixed mode, and the initial grid of rule/split (level-2 steps)
+    d_min: 1
+    d_max: 2
+    target_mean: null
+    quantile: 0.75
+    ema_decay: 0.8
+    hist: {"1": 0.25, "2": 0.5, "3": 0.25}
+    refresh: true
+    dur_loss_weight: 0.1

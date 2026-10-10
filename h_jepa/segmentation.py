@@ -135,80 +135,115 @@ def split_boundaries(base: BoundaryTable, delta: dict, quantile=None, target_mea
 
 
 # ------------------------------------------------------------------------------------------------ model passes
+def _batch_episodes(dataset, eps, Ts, device, normalize):
+    """Whole episodes (pixels / proprio / action at level-1 steps), padded to the longest by repeating the last step."""
+    fs = dataset.level1["frameskip"]; Tm = max(Ts)
+    items = [dataset.load_chunk(np.array([e]), np.array([0]), np.array([T * fs]))[0] for e, T in zip(eps, Ts)]
+    batch = {}
+    for k in ("pixels", "proprio", "action"):
+        if k not in items[0]: continue
+        xs = []
+        for it, T in zip(items, Ts):
+            x = torch.as_tensor(it[k]); x = x.reshape(T, -1) if k == "action" else x
+            xs.append(torch.cat([x, x[-1:].expand(Tm - T, *x.shape[1:])], 0) if T < Tm else x)
+        batch[k] = torch.stack(xs).to(device)
+    if normalize is not None: normalize(batch)
+    return batch
+
+
+def _batch_spans(dataset, spans, device, normalize):
+    """spans: list of (episode, first level-1 step, number of level-1 steps); padded to the longest by repeating the last step."""
+    fs = dataset.level1["frameskip"]; Tm = max(n for _, _, n in spans); batch = {}
+    items = [dataset.load_chunk(np.array([ep]), np.array([s * fs]), np.array([(s + n) * fs]))[0] for ep, s, n in spans]
+    for key in ("pixels", "proprio", "action"):
+        if key not in items[0]: continue
+        xs = []
+        for it, (_, _, n) in zip(items, spans):
+            x = torch.as_tensor(it[key]); x = x.reshape(n, -1) if key == "action" else x
+            xs.append(torch.cat([x, x[-1:].expand(Tm - n, *x.shape[1:])], 0) if n < Tm else x)
+        batch[key] = torch.stack(xs).to(device)
+    if normalize is not None: normalize(batch)
+    return batch
+
+
 @torch.no_grad()
-def level1_error_pass(model, dataset, episodes, device="cuda", history=3, batch_eps=8, normalize=None):
-    """{episode: e (T,)}: teacher-forced one-step error of level 1 along each episode (e[t] = error of state t predicted from the
-    previous min(t, history) states; e[0] = nan).  `dataset` is the training HDF5Dataset (level-1 frameskip); episodes are padded
-    to the longest in a batch and masked."""
-    jepa = model.get_level(1); fs = dataset.level1["frameskip"]; out = {}
+def encode_to_level(model, batch, level):
+    """(states, action embeddings) at the resolution of `level` through the official chunking of the levels in between."""
+    info = model.get_level(1).encode(dict(batch)); emb, act = info["embed_0"], info["action_0"]
+    for L in range(2, level + 1):
+        jepa = model.get_level(L)
+        info = jepa.encode({f"embed_{L-1}": emb, "action": act}, key=f"embed_{L-1}", chunk_temporal_inputs=True); emb, act = info["embed_0"], info["action_0"]
+    return emb, act
+
+
+def level_length(T1, model, level):
+    """Length at `level` of an episode with T1 level-1 steps (window 1 at every level)."""
+    T = int(T1)
+    for L in range(2, level + 1): T = (T - 1) // int(model.get_level(L).temporal_stride) + 1
+    return T
+
+
+@torch.no_grad()
+def level_error_pass(model, dataset, episodes, level=1, device="cuda", history=3, batch_eps=8, normalize=None):
+    """{episode: e (T_level,)}: teacher-forced one-step error of `level` along each episode (e[0] = nan)."""
+    jepa = model.get_level(level); fs = dataset.level1["frameskip"]; out = {}
     for i in range(0, len(episodes), batch_eps):
-        eps = episodes[i : i + batch_eps]; Ts = [int(dataset.lengths[e]) // fs for e in eps]; Tm = max(Ts)
-        items = [dataset.load_chunk(np.array([e]), np.array([0]), np.array([T * fs]))[0] for e, T in zip(eps, Ts)]
-        batch = {}
-        for k in ("pixels", "proprio", "action"):
-            if k not in items[0]: continue
-            xs = []
-            for it, T in zip(items, Ts):
-                x = torch.as_tensor(it[k]); x = x.reshape(T, -1) if k == "action" else x
-                xs.append(torch.cat([x, x[-1:].expand(Tm - T, *x.shape[1:])], 0) if T < Tm else x)
-            batch[k] = torch.stack(xs).to(device)
-        if normalize is not None: normalize(batch)
-        info = jepa.encode(dict(batch)); emb, act = info["embed_0"], info["action_0"]
+        eps = episodes[i : i + batch_eps]; Ts = [int(dataset.lengths[e]) // fs for e in eps]
+        emb, act = encode_to_level(model, _batch_episodes(dataset, eps, Ts, device, normalize), level); Tm = emb.shape[1]
         err = torch.full((len(eps), Tm), float("nan"), device=device)
         for t in range(1, Tm):
             s = max(0, t - history); pred = jepa.predict(emb[:, s:t], act[:, s:t])[:, -1]
             err[:, t] = ((pred - emb[:, t]) ** 2).mean(-1)
-        for e, T, row in zip(eps, Ts, err.cpu().numpy()): out[int(e)] = row[:T]
+        for e, T, row in zip(eps, Ts, err.cpu().numpy()): out[int(e)] = row[: level_length(T, model, level)]
     return out
 
 
+def level1_error_pass(model, dataset, episodes, device="cuda", history=3, batch_eps=8, normalize=None):
+    return level_error_pass(model, dataset, episodes, 1, device, history, batch_eps, normalize)
+
+
 @torch.no_grad()
-def level2_split_pass(model, dataset, table: BoundaryTable, device="cuda", batch=64, normalize=None, d_max=None):
-    """For every boundary b_k with b_{k+2} inside the episode: one-step level-2 error at b_{k+1} (e2) and chained two-step error at
-    b_{k+2} (e4, the second prediction fed with the first), both in level-2 latent space; returns {ep: (e4 - e2) / e2 per k}."""
+def split_pass(model, dataset, table: BoundaryTable, level=2, level_stride=1, device="cuda", batch=64, normalize=None, d_max=None):
+    """For every boundary b_k with b_{k+2} inside the episode: one-step error of the segmented `level` at b_{k+1} (e2) and chained
+    two-step error at b_{k+2} (e4); returns {ep: (e4 - e2) / e2 per k}.  Table units = steps of level-1 below; level_stride = level-1
+    steps per unit."""
     from models.jepa import segment_states_and_actions
-    jepa1, jepa2 = model.get_level(1), model.get_level(2); fs = dataset.level1["frameskip"]; d_max = d_max or int(jepa2.seg_d_max)
+    jepa = model.get_level(level); d_max = d_max or int(jepa.seg_d_max)
     triples = [(ep, k) for ep, b in table.bounds.items() for k in range(len(b) - 2)]
     delta = {ep: np.zeros(max(0, len(b) - 2)) for ep, b in table.bounds.items()}
     for i in range(0, len(triples), batch):
-        tr = triples[i : i + batch]; items, lens = [], []
-        for ep, k in tr:
-            b = table.bounds[ep]; s, e = int(b[k]), int(b[k + 2]); items.append(dataset.load_chunk(np.array([ep]), np.array([s * fs]), np.array([(e + 1) * fs]))[0]); lens.append((int(b[k + 1] - b[k]), int(b[k + 2] - b[k + 1])))
-        Tm = max(l1 + l2 + 1 for l1, l2 in lens); bt = {}
-        for key in ("pixels", "proprio", "action"):
-            if key not in items[0]: continue
-            xs = []
-            for it, (l1, l2) in zip(items, lens):
-                x = torch.as_tensor(it[key]); T = l1 + l2 + 1; x = x.reshape(T, -1) if key == "action" else x
-                xs.append(torch.cat([x, x[-1:].expand(Tm - T, *x.shape[1:])], 0) if T < Tm else x)
-            bt[key] = torch.stack(xs).to(device)
-        if normalize is not None: normalize(bt)
-        info1 = jepa1.encode(dict(bt)); seg_len = torch.tensor(lens, device=device)                             # (B, 2)
-        h, c, _ = segment_states_and_actions(jepa2, info1["embed_0"], info1["action_0"], seg_len, d_max)           # (B, 3, D), (B, 2, D)
-        p1 = jepa2.predict(h[:, :1], c[:, :1])[:, -1]
-        e2 = ((p1 - h[:, 1]) ** 2).mean(-1)
-        p2 = jepa2.predict(torch.stack([h[:, 0], p1], 1), c[:, :2])[:, -1]
-        e4 = ((p2 - h[:, 2]) ** 2).mean(-1)
+        tr = triples[i : i + batch]
+        spans = [(ep, int(table.bounds[ep][k]) * level_stride, (int(table.bounds[ep][k + 2]) - int(table.bounds[ep][k])) * level_stride + 1) for ep, k in tr]
+        lens = torch.tensor([(int(table.bounds[ep][k + 1] - table.bounds[ep][k]), int(table.bounds[ep][k + 2] - table.bounds[ep][k + 1])) for ep, k in tr], device=device)
+        emb, act = encode_to_level(model, _batch_spans(dataset, spans, device, normalize), level - 1)
+        h, c, _ = segment_states_and_actions(jepa, emb, act, lens, d_max)
+        p1 = jepa.predict(h[:, :1], c[:, :1])[:, -1]; e2 = ((p1 - h[:, 1]) ** 2).mean(-1)
+        p2 = jepa.predict(torch.stack([h[:, 0], p1], 1), c[:, :2])[:, -1]; e4 = ((p2 - h[:, 2]) ** 2).mean(-1)
         d = ((e4 - e2) / e2.clamp(min=1e-8)).cpu().numpy()
         for (ep, k), v in zip(tr, d): delta[ep][k] = v
     return delta
 
 
-def build_table(cfg_seg, model, dataset, episodes, device="cuda", normalize=None, prev: BoundaryTable | None = None):
-    """Make the table for the current weights according to cfg_seg.mode."""
-    fs = dataset.level1["frameskip"]; n_steps = {int(e): int(dataset.lengths[e]) // fs for e in episodes}
+def level2_split_pass(model, dataset, table, device="cuda", batch=64, normalize=None, d_max=None):
+    return split_pass(model, dataset, table, 2, 1, device, batch, normalize, d_max)
+
+
+def build_table(cfg_seg, model, dataset, episodes, device="cuda", normalize=None, prev: BoundaryTable | None = None, level=2, level_stride=1):
+    """Make the table for the current weights according to cfg_seg.mode.  `level` is the segmented level; table units are steps
+    of the level below it (level_stride level-1 steps each)."""
+    fs = dataset.level1["frameskip"]; n_steps = {int(e): (int(dataset.lengths[e]) // fs - 1) // int(level_stride) + 1 for e in episodes}
     mode = cfg_seg.mode
     if mode == "fixed":
         return BoundaryTable.fixed(n_steps, int(cfg_seg.stride))
     if mode == "random":
         return BoundaryTable.random_lengths(n_steps, dict(cfg_seg.hist), int(cfg_seg.get("seed", 0)))
-    if mode == "rule":
-        err = level1_error_pass(model, dataset, episodes, device=device, normalize=normalize)
+    if mode == "rule":                                             # cut where the level below's one-step error rises above its EMA
+        err = level_error_pass(model, dataset, episodes, level - 1, device=device, normalize=normalize)
         return rule_boundaries(err, n_steps, cfg_seg.get("ema_decay", 0.8), cfg_seg.get("quantile", 0.75), int(cfg_seg.d_min), int(cfg_seg.d_max), cfg_seg.get("target_mean"))
     if mode == "split":
         base = BoundaryTable.fixed(n_steps, int(cfg_seg.stride)) if prev is None or not cfg_seg.get("cumulative", False) else prev
-        if model is None or not hasattr(model.get_level(2), "dur_head"):
+        if model is None or not hasattr(model.get_level(level), "dur_head"):
             return base
-        delta = level2_split_pass(model, dataset, base, device=device, normalize=normalize, d_max=int(cfg_seg.d_max))
+        delta = split_pass(model, dataset, base, level, level_stride, device=device, normalize=normalize, d_max=int(cfg_seg.d_max))
         return split_boundaries(base, delta, cfg_seg.get("quantile"), cfg_seg.get("target_mean"), int(cfg_seg.d_min))
     raise ValueError(mode)

@@ -9,6 +9,7 @@ import hydra
 import lightning as pl
 import stable_pretraining as spt
 import stable_worldmodel as swm
+import numpy as np
 import torch
 from loguru import logger as logging
 from omegaconf import OmegaConf
@@ -142,16 +143,16 @@ class SegmentRefresh(pl.Callback):
     """At the end of every epoch, recompute the segment table with the current weights and hand it to the training dataset
     (the loaders are rebuilt each epoch, so the next epoch samples from the new table); stats go to <run_dir>/segments."""
 
-    def __init__(self, seg_cfg, train_dataset, episodes):
+    def __init__(self, seg_cfg, train_dataset, episodes, level=2, level_stride=1):
         super().__init__()
-        self.seg_cfg, self.ds, self.eps = seg_cfg, train_dataset, episodes
+        self.seg_cfg, self.ds, self.eps, self.level, self.level_stride = seg_cfg, train_dataset, episodes, int(level), int(level_stride)
 
     def on_train_epoch_end(self, trainer, pl_module):
         from segmentation import build_table
         if not trainer.is_global_zero:
             return
         model = pl_module.model; was_training = model.training; model.eval()
-        table = build_table(self.seg_cfg, model, self.ds.base, self.eps, device=pl_module.device, normalize=_normalize_uint8_images_on_device, prev=self.ds.table)
+        table = build_table(self.seg_cfg, model, self.ds.base, self.eps, device=pl_module.device, normalize=_normalize_uint8_images_on_device, prev=self.ds.table, level=self.level, level_stride=self.level_stride)
         model.train(was_training)
         self.ds.set_table(table)
         d = Path(getattr(self, "run_dir", ".")) / "segments"; d.mkdir(parents=True, exist_ok=True)
@@ -205,7 +206,9 @@ def run(cfg):
     train_dataset.transform = transform
     val_dataset.transform = transform
 
-    seg_cfg = cfg.get("level2", {}).get("segmentation", None)
+    seg_level = next((L for L in range(2, int(cfg.num_levels) + 1) if "segmentation" in cfg.get(f"level{L}", {})), None)
+    seg_cfg = None if seg_level is None else cfg[f"level{seg_level}"].segmentation
+    seg_stride = 1 if seg_level is None else int(np.prod([int(cfg[f"level{L}"].stride) for L in range(2, seg_level)]))   # level-1 steps per table unit
     seg_callbacks = []
     if seg_cfg is not None:
         # Variable-length segments: level 2 trains on boundary quadruples from a table that model-based rules refresh
@@ -218,14 +221,14 @@ def run(cfg):
             train_eps = train_eps[: int(seg_cfg.max_episodes)]; val_eps = val_eps[: int(seg_cfg.max_episodes)]
         init_mode = "fixed" if seg_cfg.mode in ("rule", "split") else seg_cfg.mode
         init_cfg = OmegaConf.create({**OmegaConf.to_container(seg_cfg, resolve=True), "mode": init_mode, "stride": int(seg_cfg.get("stride", 2))})
-        train_table = build_table(init_cfg, None, train_dataset, train_eps)
-        val_table = BoundaryTable.fixed({int(e): int(val_dataset.lengths[e]) // fs for e in val_eps}, 2)
-        train_dataset = SegmentClipDataset(train_dataset, train_table, int(seg_cfg.d_max))
-        val_dataset = SegmentClipDataset(val_dataset, val_table, int(seg_cfg.d_max))
+        train_table = build_table(init_cfg, None, train_dataset, train_eps, level=seg_level, level_stride=seg_stride)
+        val_table = BoundaryTable.fixed({int(e): (int(val_dataset.lengths[e]) // fs - 1) // seg_stride + 1 for e in val_eps}, 2)
+        train_dataset = SegmentClipDataset(train_dataset, train_table, int(seg_cfg.d_max), level_stride=seg_stride)
+        val_dataset = SegmentClipDataset(val_dataset, val_table, int(seg_cfg.d_max), level_stride=seg_stride)
         train_dataset.transform = transform; val_dataset.transform = transform
-        logging.info(f"segmentation {seg_cfg.mode}: initial table {train_table.stats()}; {len(train_dataset)} training samples")
+        logging.info(f"segmentation {seg_cfg.mode} at level {seg_level} (table unit = {seg_stride} level-1 steps): initial table {train_table.stats()}; {len(train_dataset)} training samples")
         if seg_cfg.mode in ("rule", "split", "random") and seg_cfg.get("refresh", True):
-            seg_callbacks.append(SegmentRefresh(seg_cfg, train_dataset, train_eps))
+            seg_callbacks.append(SegmentRefresh(seg_cfg, train_dataset, train_eps, level=seg_level, level_stride=seg_stride))
     loader_cfg = OmegaConf.to_container(cfg.loader, resolve=True)
     if seg_cfg is not None:
         loader_cfg["persistent_workers"] = False                   # workers re-fork each epoch and see the refreshed table

@@ -13,8 +13,8 @@ from segmentation import BoundaryTable
 
 
 class SegmentClipDataset:
-    def __init__(self, base, table: BoundaryTable, d_max: int, n_segments: int = 3):
-        self.base, self.d_max, self.n_segments = base, int(d_max), int(n_segments)
+    def __init__(self, base, table: BoundaryTable, d_max: int, n_segments: int = 3, level_stride: int = 1):
+        self.base, self.d_max, self.n_segments, self.level_stride = base, int(d_max), int(n_segments), int(level_stride)   # table units -> level-1 steps
         self.span = 1 + self.n_segments * self.d_max
         self.transform = None
         self.set_table(table)
@@ -22,7 +22,7 @@ class SegmentClipDataset:
     def set_table(self, table: BoundaryTable):
         self.table = table; fs = self.base.level1["frameskip"]; items = []
         for ep, b in table.bounds.items():
-            T = int(self.base.lengths[ep]) // fs
+            T = (int(self.base.lengths[ep]) // fs - 1) // self.level_stride + 1                       # episode length in table units
             for k in range(len(b) - self.n_segments):
                 if b[k] + self.span <= T:
                     items.append((int(ep), int(k)))
@@ -40,12 +40,13 @@ class SegmentClipDataset:
     def __len__(self): return len(self.items)
 
     def __getitem__(self, idx):
-        ep, k = self.items[idx]; b = self.table.bounds[ep]; fs = self.base.level1["frameskip"]; start = int(b[k])
+        ep, k = self.items[idx]; b = self.table.bounds[ep]; fs = self.base.level1["frameskip"]; ls = self.level_stride
+        start = int(b[k]) * ls; n1 = (self.span - 1) * ls + 1                                            # level-1 steps covering span table units
         self.base.transform = self.transform
-        steps = self.base._load_slice(ep, start * fs, (start + self.span) * fs, frameskip=fs, apply_transform=False)
-        steps["action"] = steps["action"].reshape(self.span, fs, -1)
+        steps = self.base._load_slice(ep, start * fs, (start + n1) * fs, frameskip=fs, apply_transform=False)
+        steps["action"] = steps["action"].reshape(n1, fs, -1)
         if self.transform: steps = self.transform(steps)
-        steps["action"] = steps["action"].reshape(self.span, -1)
+        steps["action"] = steps["action"].reshape(n1, -1)
         out = {f"{col}_level1": v for col, v in steps.items()}
         out["seg_len"] = torch.tensor([int(b[k + j + 1] - b[k + j]) for j in range(self.n_segments)], dtype=torch.long)
         return out
