@@ -33,7 +33,7 @@ def build_datasets(cfg, cache_dir):
 
 
 @torch.no_grad()
-def encode_level2_episodes(model, dataset, episodes, device, batch_eps=8, normalize=None, log_every=50):
+def encode_level2_episodes(model, dataset, episodes, device, batch_eps=8, normalize=None, log_every=50, level=2):
     """{episode: (embed2 (T2, D) fp16, action2 (T2, Da) fp16)} with the official level-2 chunking (stride s2, window w2)."""
     jepa1, jepa2 = model.get_level(1), model.get_level(2); fs = dataset.level1["frameskip"]
     s2, w2 = int(jepa2.temporal_stride), int(jepa2.temporal_window_size); out = {}; t0 = time.time()
@@ -50,6 +50,9 @@ def encode_level2_episodes(model, dataset, episodes, device, batch_eps=8, normal
             batch[k] = torch.stack(xs).to(device)
         if normalize is not None: normalize(batch)
         info1 = jepa1.encode(dict(batch))
+        if level == 1:                                              # level-1 streams (for refitting a segmented level 2)
+            for j, (e, T) in enumerate(zip(eps, Ts)): out[int(e)] = (info1["embed_0"][j, :T].half().cpu(), info1["action_0"][j, :T].half().cpu())
+            continue
         info2 = jepa2.encode({"embed_1": info1["embed_0"], "action": info1["action_0"]}, key="embed_1", chunk_temporal_inputs=True)
         emb2, act2 = info2["embed_0"], info2["action_0"]
         for j, (e, T) in enumerate(zip(eps, Ts)):
@@ -73,7 +76,7 @@ if __name__ == "__main__":
     ap.add_argument("--config", default="ant_hjepa_l2", help="config/train name, or a config.yaml path")
     ap.add_argument("--out", default=None, help="default $HJEPA_HOME/l3cache/<split>.pt")
     ap.add_argument("--max_episodes", type=int, default=0)
-    ap.add_argument("--batch_eps", type=int, default=8)
+    ap.add_argument("--batch_eps", type=int, default=8); ap.add_argument("--level", type=int, default=2, help="2: level-2 streams (default); 1: level-1 streams")
     a = ap.parse_args()
     home = os.environ["HJEPA_HOME"]; ck = a.pretrained
     cfg = load_train_config(a.config)
@@ -82,8 +85,8 @@ if __name__ == "__main__":
     if a.max_episodes: eps = eps[: a.max_episodes]
     model = torch.load(ck, map_location="cpu", weights_only=False).cuda().eval()
     print(f"{a.split}: {len(eps)} episodes; levels {model.num_levels}; frameskip {ds.level1['frameskip']}", flush=True)
-    per_ep = encode_level2_episodes(model, ds, eps, "cuda", a.batch_eps, M._normalize_uint8_images_on_device)
-    out = a.out or os.path.join(home, "l3cache", f"{a.split}{'_' + str(a.max_episodes) if a.max_episodes else ''}.pt")
+    per_ep = encode_level2_episodes(model, ds, eps, "cuda", a.batch_eps, M._normalize_uint8_images_on_device, level=a.level)
+    out = a.out or os.path.join(home, "l3cache", f"{'l1_' if a.level == 1 else ''}{a.split}{'_' + str(a.max_episodes) if a.max_episodes else ''}.pt")
     os.makedirs(os.path.dirname(out), exist_ok=True); packed = pack(per_ep); torch.save(packed, out)
     print(f"saved {out}: {len(packed['eps'])} episodes, {packed['emb'].shape} states, {packed['act'].shape} actions, "
           f"T2 mean {packed['T2'].mean():.1f}", flush=True)
