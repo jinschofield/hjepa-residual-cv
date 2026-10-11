@@ -121,6 +121,8 @@ class HierarchicalSolver:
         obs_embeddings = self._encode_all_levels(info_dict=info_dict, key='pixels')
         goal_embeddings = self._encode_all_levels(info_dict=info_dict, key='goal')
 
+        for m in self.level_models:                                   # control: random planning duration, one draw per call
+            if getattr(m, 'force_dur', None) == 'random': m._call_dur = int(torch.randint(int(m.seg_d_min), int(m.seg_d_max) + 1, (1,)).item())
         top_log = None
         if os.environ.get('HJEPA_DIAG'):                      # ambition diagnostics at the top level (per planning call)
             Lt = len(self.level_models); o = obs_embeddings[f'embed_{Lt}'][:, -1]; gg = goal_embeddings[f'embed_{Lt}'][:, -1]
