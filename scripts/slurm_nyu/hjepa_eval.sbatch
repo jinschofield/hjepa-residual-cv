@@ -2,6 +2,7 @@
 #SBATCH --account=torch_pr_236_cds
 #SBATCH --partition=h200_cds,h200_public,a100_cds,l40s_public
 #SBATCH --gres=gpu:1
+#SBATCH --exclude=gh101,gh102,gh107,gh109,gh111,gh113,gh118,gh120,gh121,gh131,gh132   # 2026-10-11: 50 of 56 eval failures (the rc-134 abort) came from these H200 nodes; none from gl/ga nodes
 #SBATCH --job-name=hjepa_official_eval
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=48G
