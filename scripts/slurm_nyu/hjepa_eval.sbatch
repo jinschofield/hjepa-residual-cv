@@ -3,9 +3,9 @@
 #SBATCH --partition=h200_cds,h200_public,a100_cds,l40s_public
 #SBATCH --gres=gpu:1
 #SBATCH --job-name=hjepa_official_eval
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=64G
-#SBATCH --time=03:59:00
+#SBATCH --cpus-per-task=6
+#SBATCH --mem=48G
+#SBATCH --time=03:30:00
 #SBATCH --output=/scratch/js16012/H-JEPA_official/logs/%x_%j.out
 # Official planning evaluation.  POLICY=<ckpt path or run dir>  EVALCFG=<config/eval name>  OUTDIR=<results dir>  SEED=<planner seed>
 export HJEPA_HOME=/scratch/js16012/hjepa_home TMPDIR=/scratch/js16012/tmp MUJOCO_GL=egl PYOPENGL_PLATFORM=egl PYTHONUNBUFFERED=1
