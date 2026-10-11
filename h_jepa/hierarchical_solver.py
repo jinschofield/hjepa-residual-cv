@@ -4,6 +4,8 @@
 from collections.abc import Mapping
 from typing import Any
 
+import json
+import os
 import gymnasium as gym
 import hydra
 import numpy as np
@@ -119,6 +121,13 @@ class HierarchicalSolver:
         obs_embeddings = self._encode_all_levels(info_dict=info_dict, key='pixels')
         goal_embeddings = self._encode_all_levels(info_dict=info_dict, key='goal')
 
+        top_log = None
+        if os.environ.get('HJEPA_DIAG'):                      # ambition diagnostics at the top level (per planning call)
+            Lt = len(self.level_models); o = obs_embeddings[f'embed_{Lt}'][:, -1]; gg = goal_embeddings[f'embed_{Lt}'][:, -1]
+            prev = getattr(self, '_diag_prev_subgoal', None)
+            top_log = {'steps_taken': int(steps_taken), 'call_idx': int(call_idx), 'obs_goal_dist': float(((o - gg) ** 2).mean()),
+                       'realised_prev_subgoal_dist': (float(((o - prev) ** 2).mean()) if (prev is not None and steps_taken > 0) else None)}
+            self._diag_prev_subgoal = None
         for level in range(len(self.level_models), 0, -1):
             level_cfg = self._level_plan_config(level)
             planning_horizon = horizon_schedules[level][call_idx]
@@ -223,9 +232,17 @@ class HierarchicalSolver:
             upper_anchored = this_level_anchored
             skipped_goal_level = None
             subgoal_latents = result['predictions']['predicted_embed_0']
+            if top_log is not None and level == len(self.level_models):
+                sg = subgoal_latents[:, 0, 1] if subgoal_latents.ndim == 4 else subgoal_latents[:, 1]       # first predicted waypoint
+                o = obs_embeddings[f'embed_{level}'][:, -1]; gg = goal_embeddings[f'embed_{level}'][:, -1]
+                top_log.update(top_horizon=int(planning_horizon), subgoal_from_obs=float(((sg - o) ** 2).mean()), subgoal_to_goal=float(((sg - gg) ** 2).mean()),
+                               planned_final_to_goal=float(((subgoal_latents[:, 0, -1] if subgoal_latents.ndim == 4 else subgoal_latents[:, -1]) - gg) ** 2).mean()))
+                self._diag_prev_subgoal = sg.detach()
             subgoal_actions = result['actions']
             subgoal_durs = result['predictions'].get('predicted_dur_0', None)
 
+        if os.environ.get('HJEPA_DIAG') and top_log is not None:
+            with open(os.environ['HJEPA_DIAG'], 'a') as fh: fh.write(json.dumps(top_log) + '\n')
         actions = result['actions']
         if getattr(self, '_exec_blocks', None):
             actions = actions[:, :self._exec_blocks]         # the policy executes the first predicted segment, then replans
