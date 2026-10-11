@@ -102,7 +102,7 @@ def build_table(a, model, cache, prev=None):
         delta = cached_split_pass(model.get_level(3), cache, base, a.d_max)
         return split_boundaries(base, delta, a.quantile, a.target_mean, a.d_min)
     if a.mode == "random":                                       # HWM-style: i.i.d. random lengths from a chosen histogram, redrawn every epoch
-        hist = {int(k): float(v) for k, v in (kv.split(":") for kv in a.hist.split(","))}
+        hist = {int(k): float(v) for k, v in (kv.split(":") for kv in a.hist.replace(";", ",").split(","))}      # ";" separators survive Slurm --export
         seed = getattr(a, "_refresh_seed", 0); a._refresh_seed = seed + 1
         return BoundaryTable.random_lengths(n_steps, hist, seed)
     if a.mode == "split_random":                                 # control: the split rule's histogram with random cut positions
@@ -155,7 +155,7 @@ def validate(jepa3, sigreg, cache, a, span, batch=1024, max_items=50000):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--name", required=True); ap.add_argument("--mode", choices=["fixed", "rule", "split", "split_random", "random"], required=True); ap.add_argument("--hist", default="1:0.34,2:0.33,3:0.33", help="random mode: length histogram")
+    ap.add_argument("--name", required=True); ap.add_argument("--mode", choices=["fixed", "rule", "split", "split_random", "random"], required=True); ap.add_argument("--hist", default="1:0.34;2:0.33;3:0.33", help="random mode: length histogram (use ; between entries when passed through sbatch --export)")
     ap.add_argument("--stride", type=int, default=2); ap.add_argument("--d_min", type=int, default=None); ap.add_argument("--d_max", type=int, default=None)
     ap.add_argument("--target_mean", type=float, default=None); ap.add_argument("--quantile", type=float, default=0.75); ap.add_argument("--ema_decay", type=float, default=0.8)
     ap.add_argument("--epochs", type=int, default=5); ap.add_argument("--steps_per_epoch", type=int, default=71875); ap.add_argument("--batch", type=int, default=128)

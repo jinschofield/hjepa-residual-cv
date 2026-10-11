@@ -15,7 +15,7 @@ for arm in sys.argv[1:]:
         err = ((j3.predict(h[:, :3], c[:, :3]) - h[:, 1:4]) ** 2).mean(-1)
     tr = {}
     st = f"{H}/ckpts/ant/{arm}/seed42/segments"
-    tabs = sorted(f for f in os.listdir(st) if f.startswith("stats_ep") or f == "stats_init.json")
+    tabs = sorted(f for f in os.listdir(st) if f.startswith("stats_ep")) or ["stats_init.json"]
     if tabs: hs = json.load(open(f"{st}/{tabs[-1]}"))["hist"]; tot = sum(hs.values()); tr = {int(k): round(v / tot, 3) for k, v in hs.items()}
     rep[arm] = {"train_hist": tr, "val_err_by_len": {int(L): float(err[lens == L].mean()) for L in range(1, d_max + 1) if (lens == L).any()}, "n": int(lens.numel())}
     print(arm, json.dumps(rep[arm]), flush=True)
