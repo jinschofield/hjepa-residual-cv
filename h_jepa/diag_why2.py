@@ -12,7 +12,7 @@ def starts_with_phase(phase):
     return torch.tensor([vc.off[e] + t for e in vc.eps for t in range(phase, vc.T2[e] - span + 1, 2)], device=dev)
 S = {"even": starts_with_phase(0), "odd": starts_with_phase(1)}; lens = None
 with torch.no_grad():
-    for arm in ["l3_fixed2", "l3_rule13", "l3_split2", "l3_split_rand", "l3_fixed1"]:
+    for arm in ["l3_fixed2", "l3_rule13", "l3_split2", "l3_split_rand"]:
         j3 = torch.load(f"{H}/ckpts/ant/{arm}/seed42/{arm}_object.ckpt", map_location="cpu", weights_only=False).to(dev).eval().get_level(3)
         d = max(2, int(j3.seg_d_max)) if int(j3.seg_d_max) >= 2 else 1
         out = {}
