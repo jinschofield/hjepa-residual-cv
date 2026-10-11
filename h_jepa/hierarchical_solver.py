@@ -125,7 +125,7 @@ class HierarchicalSolver:
             if getattr(m, 'force_dur', None) == 'random': m._call_dur = int(torch.randint(int(m.seg_d_min), int(m.seg_d_max) + 1, (1,)).item())
         top_log = None
         if os.environ.get('HJEPA_DIAG'):                      # ambition diagnostics at the top level (per planning call)
-            Lt = len(self.level_models); o = obs_embeddings[f'embed_{Lt}'][:, -1]; gg = goal_embeddings[f'embed_{Lt}'][:, -1]
+            Lt = len(self.level_models); o = obs_embeddings[f'embed_{Lt}'][:, -1].cpu(); gg = goal_embeddings[f'embed_{Lt}'][:, -1].cpu()   # solver predictions are returned on the cpu
             prev = getattr(self, '_diag_prev_subgoal', None)
             top_log = {'steps_taken': int(steps_taken), 'call_idx': int(call_idx), 'obs_goal_dist': float(((o - gg) ** 2).mean()),
                        'realised_prev_subgoal_dist': (float(((o - prev) ** 2).mean()) if (prev is not None and steps_taken > 0) else None)}
@@ -240,7 +240,7 @@ class HierarchicalSolver:
             subgoal_latents = result['predictions']['predicted_embed_0']
             if top_log is not None and level == len(self.level_models):
                 sg = subgoal_latents[:, 0, 1] if subgoal_latents.ndim == 4 else subgoal_latents[:, 1]       # first predicted waypoint
-                o = obs_embeddings[f'embed_{level}'][:, -1]; gg = goal_embeddings[f'embed_{level}'][:, -1]
+                o = obs_embeddings[f'embed_{level}'][:, -1].cpu(); gg = goal_embeddings[f'embed_{level}'][:, -1].cpu()
                 fin = subgoal_latents[:, 0, -1] if subgoal_latents.ndim == 4 else subgoal_latents[:, -1]
                 top_log.update(top_horizon=int(planning_horizon), subgoal_from_obs=float(((sg - o) ** 2).mean()), subgoal_to_goal=float(((sg - gg) ** 2).mean()),
                                planned_final_to_goal=float(((fin - gg) ** 2).mean()))
