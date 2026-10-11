@@ -460,6 +460,7 @@ class JEPA(nn.Module):
             d = self.predict_duration(emb[:, :T_], ae)                                                # (BS, T_)
             fd = getattr(self, "force_dur", None); fd = getattr(self, "_call_dur", None) if fd == "random" else fd
             if fd: d = torch.full_like(d, int(fd))                                                          # control: plan at a chosen duration
+            if getattr(self, "min_dur", None): d = d.clamp(min=int(self.min_dur))                           # control: floor on head-chosen durations
             durs.append(d[:, -1]) if len(durs) < T_ else None
             return ae + self.dur_embed((d.to(ae.dtype) / self.seg_d_max)[..., None])
 
@@ -487,6 +488,7 @@ class JEPA(nn.Module):
                 d_all = self.predict_duration(emb[:, :-1], self.action_embed(act))                    # (BS, T) length of every planned segment
                 fd = getattr(self, "force_dur", None); fd = getattr(self, "_call_dur", None) if fd == "random" else fd
                 if fd: d_all = torch.full_like(d_all, int(fd))
+                if getattr(self, "min_dur", None): d_all = d_all.clamp(min=int(self.min_dur))
             info["predicted_dur_0"] = rearrange(d_all, "(b s) t -> b s t", b=B, s=S)
 
         return info
