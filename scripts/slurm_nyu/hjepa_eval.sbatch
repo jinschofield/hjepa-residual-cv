@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --account=torch_pr_236_cds
-#SBATCH --partition=a100_cds,l40s_public   # 2026-10-11: all 56 eval aborts (rc 134) came from H200 nodes (gh120 11/14, gh121 5/5, gh107 8/11); 0 of ~50 on ga/gl nodes; --exclude is rejected here
+#SBATCH --partition=h200_cds,h200_public,a100_cds,l40s_public   # H200 nodes cause the rc-134 abort (requeue watcher handles it); dropping them pushed the test-only start estimate from 2 h to 2 days
 #SBATCH --gres=gpu:1
 #SBATCH --job-name=hjepa_official_eval
 #SBATCH --cpus-per-task=6
