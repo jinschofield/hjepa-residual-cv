@@ -235,8 +235,9 @@ class HierarchicalSolver:
             if top_log is not None and level == len(self.level_models):
                 sg = subgoal_latents[:, 0, 1] if subgoal_latents.ndim == 4 else subgoal_latents[:, 1]       # first predicted waypoint
                 o = obs_embeddings[f'embed_{level}'][:, -1]; gg = goal_embeddings[f'embed_{level}'][:, -1]
+                fin = subgoal_latents[:, 0, -1] if subgoal_latents.ndim == 4 else subgoal_latents[:, -1]
                 top_log.update(top_horizon=int(planning_horizon), subgoal_from_obs=float(((sg - o) ** 2).mean()), subgoal_to_goal=float(((sg - gg) ** 2).mean()),
-                               planned_final_to_goal=float(((subgoal_latents[:, 0, -1] if subgoal_latents.ndim == 4 else subgoal_latents[:, -1]) - gg) ** 2).mean()))
+                               planned_final_to_goal=float(((fin - gg) ** 2).mean()))
                 self._diag_prev_subgoal = sg.detach()
             subgoal_actions = result['actions']
             subgoal_durs = result['predictions'].get('predicted_dur_0', None)
