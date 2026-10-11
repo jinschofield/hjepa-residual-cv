@@ -4,7 +4,7 @@ import json, os, sys, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from train_l3 import Cache, table_items, BoundaryTable
 from models.jepa import segment_states_and_actions
-H = os.environ["HJEPA_HOME"]; dev = "cuda"; cache = Cache(f"{H}/l3cache/train.pt", dev)
+H = os.environ["HJEPA_HOME"]; dev = "cuda"; cache = Cache(os.environ.get("HJEPA_L3CACHE") or f"{H}/l3cache/train.pt", dev)   # HJEPA_L3CACHE: e.g. l3cache/ours_train.pt for the row-2 (own base) arms
 for arm in sys.argv[1:]:
     m = torch.load(f"{H}/ckpts/ant/{arm}/seed42/{arm}_object.ckpt", map_location="cpu", weights_only=False).to(dev).eval(); j3 = m.get_level(3); d_max = int(j3.seg_d_max)
     tabs = sorted(f for f in os.listdir(f"{H}/ckpts/ant/{arm}/seed42/segments") if f.startswith("train_ep") and f.endswith(".npz"))
