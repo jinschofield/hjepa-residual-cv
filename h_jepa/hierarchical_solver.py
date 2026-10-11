@@ -193,7 +193,8 @@ class HierarchicalSolver:
                     this_level_anchored = True
                 amb = float(os.environ.get('HJEPA_AMBITION', '0') or 0)
                 if amb and level == len(self.level_models) - 1:                 # intervention: move the top level's waypoint toward the goal
-                    o_here = obs_embeddings[f'embed_{level + 1}'][:, -1]; next_goal = o_here[:, None] + amb * (next_goal - o_here[:, None])
+                    o_here = obs_embeddings[f'embed_{level + 1}'][:, -1].to(next_goal.device, next_goal.dtype).view(next_goal.shape[0], *([1] * (next_goal.ndim - 2)), -1)
+                    next_goal = o_here + amb * (next_goal - o_here)                                      # same device/dtype; broadcasts over sample and subgoal axes
                 level_info['goal_embed_0'] = next_goal
                 level_info['goal_action'] = next_action
                 level_info['goal_embed_0_in_upper_space'] = True
