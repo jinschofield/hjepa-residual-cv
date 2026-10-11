@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --account=torch_pr_236_cds
-#SBATCH --partition=h200_cds,h200_public,a100_cds,l40s_public
+#SBATCH --partition=h200_cds,h200_public,a100_cds   # 44 GB L40S nodes OOM on the 3-level joint resume (seg3_fixed2 lost 10 chunks on 2026-10-11)
 #SBATCH --gres=gpu:1
 #SBATCH --job-name=hjepa_official_train
 #SBATCH --cpus-per-task=12
