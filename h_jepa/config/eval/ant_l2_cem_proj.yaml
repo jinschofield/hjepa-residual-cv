@@ -1,0 +1,8 @@
+# CEM at both levels, with every level-2 sample snapped to its nearest training macro-action (on-manifold CEM).
+defaults:
+- ant_l2_cem
+- _self_
+solver:
+  solvers:
+    level2:
+      project_to_queue: true

@@ -1,0 +1,16 @@
+# Gradient descent pushed hard: 300 steps, triple learning rate, no early stop. Does over-optimising the same cost break GD too?
+defaults:
+- ant_l2
+- _self_
+solver:
+  solvers:
+    level1:
+      n_steps: 300
+      early_stop_patience: 0
+      optimizer_kwargs:
+        lr: 0.18
+    level2:
+      n_steps: 300
+      early_stop_patience: 0
+      optimizer_kwargs:
+        lr: 0.3

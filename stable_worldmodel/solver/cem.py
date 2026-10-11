@@ -15,9 +15,19 @@ class CEMSolver(GradientSolver):
     `n_steps` is the number of CEM rounds; `num_samples` the population; the initial Gaussian is the prior (mean, var_scale * std)
     exactly as the GD solver's initial population; clip bounds apply to every sample."""
 
-    def __init__(self, *args, elite_frac: float = 0.1, momentum: float = 0.5, **kwargs):
+    def __init__(self, *args, elite_frac: float = 0.1, momentum: float = 0.5, project_to_queue: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
-        self.elite_frac, self.momentum = float(elite_frac), float(momentum)
+        self.elite_frac, self.momentum, self.project_to_queue = float(elite_frac), float(momentum), bool(project_to_queue)
+
+    def _project(self, x: torch.Tensor) -> torch.Tensor:
+        """Replace every sampled action vector by its nearest queued (training) latent action: keeps the population on the manifold
+        the predictor was trained on instead of merely inside its per-dimension box."""
+        queue = getattr(self.model, "get_latent_action_queue", lambda: None)()
+        if not (torch.is_tensor(queue) and queue.numel() > 0): return x
+        q = queue.detach().to(x.device, x.dtype); flat = x.reshape(-1, x.shape[-1]); out = torch.empty_like(flat)
+        for i in range(0, flat.shape[0], 8192):
+            out[i:i + 8192] = q[torch.cdist(flat[i:i + 8192], q).argmin(1)]
+        return out.view_as(x)
 
     def solve(self, info_dict: dict, init_action: torch.Tensor | None = None, planning_horizon: int | None = None, steps_taken: int | None = None, eval_budget: int | None = None) -> dict:
         from .solver import get_planning_horizon
@@ -48,6 +58,7 @@ class CEMSolver(GradientSolver):
                     x = mean + std * torch.randn(x.shape, generator=self.torch_gen, device=x.device); x[:, :k] = elites
                     if clip_bounds is not None:
                         lo, hi = clip_bounds; x = x.clamp(min=lo.view(1, 1, 1, -1), max=hi.view(1, 1, 1, -1))
+                    if self.project_to_queue: x = self._project(x)
                     score = float(best_cost.mean())
                     if self._has_significant_improvement(score, best_score, self.early_stop_rel_delta): best_score, stalled = score, 0
                     else:

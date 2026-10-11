@@ -247,6 +247,19 @@ class HierarchicalSolver:
                 self._diag_prev_subgoal = sg.detach()
             subgoal_actions = result['actions']
             subgoal_durs = result['predictions'].get('predicted_dur_0', None)
+            if top_log is not None:                                                      # action statistics of the chosen plan
+                acts = result['actions'].detach().float(); A = acts.reshape(-1, acts.shape[-1]).to('cuda')
+                st = {}
+                q = self.level_models[level - 1].get_latent_action_queue()
+                if torch.is_tensor(q) and q.numel() > 0:
+                    q = q.detach().float().to(A.device); mu, sd = q.mean(0), q.std(0).clamp(min=1e-6)
+                    if not hasattr(self, '_diag_qnn'): self._diag_qnn = {}
+                    if level not in self._diag_qnn:                                                # typical queue-to-queue nearest-neighbour distance (reference)
+                        sub = q[torch.randperm(q.shape[0], device=q.device)[:2048]]; d = torch.cdist(sub, q); d[d == 0] = float('inf'); self._diag_qnn[level] = float(d.min(1).values.mean())
+                    nn = torch.cdist(A, q).min(1).values
+                    st = {'nn_dist': float(nn.mean()), 'nn_dist_over_queue_nn': float(nn.mean() / self._diag_qnn[level]), 'z_norm': float((((A - mu) / sd) ** 2).mean(1).sqrt().mean()), 'dist_to_mean_over_std': float(((A - mu).norm(dim=1) / sd.norm()).mean())}
+                st.update(abs_mean=float(A.abs().mean()), sat_frac=float((A.abs() > 0.95).float().mean()), step_change=float((acts[:, 1:] - acts[:, :-1]).abs().mean()) if acts.shape[1] > 1 else None)
+                top_log[f'l{level}_actions'] = st
 
         if os.environ.get('HJEPA_DIAG') and top_log is not None:
             with open(os.environ['HJEPA_DIAG'], 'a') as fh: fh.write(json.dumps(top_log) + '\n')
