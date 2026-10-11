@@ -18,7 +18,7 @@ for arm in ["l3_fixed2", "l3_rule13", "l3_split2", "l3_split_rand"]:
     for p in j3.parameters(): p.requires_grad_(False)
     with torch.no_grad():
         h, c_true, a_true = segment_states_and_actions(j3, emb, act, lens, int(j3.seg_d_max)); dur = j3.dur_embed((lens.float() / j3.seg_d_max)[..., None]); goal = h[:, -1]
-        bank = j3.encoder.encode_info({"x": vc.emb[bank_idx].float()}, key="x")["embed"]                   # real level-3 states (manifold)
+        bank = j3.encoder.encode_info({"x": vc.emb[bank_idx].float()[:, None]}, key="x")["embed"].reshape(len(bank_idx), -1)   # real level-3 states (manifold)
     def rollout(a):
         c = j3.action_embed(a) + dur; hist = h[:, :1]
         for k in range(K): p = j3.predict(hist[:, -3:], c[:, max(0, k - 2):k + 1])[:, -1:]; hist = torch.cat([hist, p], 1)
