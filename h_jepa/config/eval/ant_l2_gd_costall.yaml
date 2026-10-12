@@ -1,0 +1,7 @@
+# Gradient descent, level 2 scores both predicted steps against the goal (control for the deferral test).
+defaults:
+- ant_l2
+- _self_
+hierarchical_plan_config:
+  level2:
+    cost_last_n: 2

@@ -1,0 +1,7 @@
+# CEM at both levels, but level 2 scores BOTH predicted steps against the goal (no reward for deferring motion to the unexecuted second step).
+defaults:
+- ant_l2_cem
+- _self_
+hierarchical_plan_config:
+  level2:
+    cost_last_n: 2
