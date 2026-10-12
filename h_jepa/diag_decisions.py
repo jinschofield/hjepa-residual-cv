@@ -13,7 +13,8 @@ starts_all = torch.tensor([vc.off[ep] + int(b) for ep, bb in BoundaryTable.fixed
 g = torch.Generator(device=dev); g.manual_seed(1); starts = starts_all[torch.randperm(len(starts_all), device=dev, generator=g)[:N]]
 lens = torch.full((N, K), D, device=dev, dtype=torch.long); emb, act = vc.span(starts, span); rep = {}
 bank_idx = torch.randperm(vc.emb.shape[0], device=dev, generator=g)[:60000]
-for arm in ["l3_fixed2", "l3_rule13", "l3_split2", "l3_split_rand"]:
+ARMS = sys.argv[1:] or ["l3_fixed2", "l3_rule13", "l3_split2", "l3_split_rand"]
+for arm in ARMS:
     j3 = torch.load(f"{H}/ckpts/ant/{arm}/seed42/{arm}_object.ckpt", map_location="cpu", weights_only=False).to(dev).eval().get_level(3)
     for p in j3.parameters(): p.requires_grad_(False)
     with torch.no_grad():
@@ -35,4 +36,4 @@ for arm in ["l3_fixed2", "l3_rule13", "l3_split2", "l3_split_rand"]:
                         waypoint_manifold_dist=float(dm.mean()), real_state_manifold_dist=float(dm_real.mean()), manifold_ratio=float(dm.mean() / dm_real.mean()),
                         norm_scale_start_to_goal=float(((h[:, 0] - goal) ** 2).mean(-1).mean()))
     print(arm, json.dumps(rep[arm]), flush=True)
-json.dump(rep, open(f"{H}/results/diag/decisions.json", "w"), indent=1); print("saved")
+_f = f"{H}/results/diag/decisions.json"; _old = json.load(open(_f)) if os.path.exists(_f) else {}; _old.update(rep); json.dump(_old, open(_f, "w"), indent=1); print("saved (merged)")
