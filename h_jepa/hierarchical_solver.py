@@ -20,6 +20,17 @@ from stable_worldmodel.solver.solver import (
 )
 
 
+
+_ADAPT_HIST = {}                                                            # Nov 3: the adaptive-length rule's running error history, per process
+
+
+def _l1_noise(z):
+    """M2 (Nov 2): z + sigma * std(z over features) * N(0, 1), sigma = env HJEPA_L1_NOISE (default 0 = unchanged)."""
+    import os as _os
+    sig = float(_os.environ.get("HJEPA_L1_NOISE", "0") or 0)
+    if sig <= 0 or not torch.is_tensor(z): return z
+    return z + sig * z.float().std(dim=-1, keepdim=True).to(z.dtype) * torch.randn_like(z)
+
 def build_hierarchical_solver(cfg: Any, model: Any) -> "HierarchicalSolver":
     """Build one GradientSolver per level from cfg.solver.solvers.levelN."""
     level_models = [model.get_level(level) for level in range(1, model.num_levels + 1)]
@@ -108,6 +119,8 @@ class HierarchicalSolver:
         subgoal_latents = None
         subgoal_actions = None
         subgoal_durs = None          # segmented upper level: predicted length (level-1 blocks) of each planned segment
+        self._dense_exec = False
+        self._event_trigger = True
         skipped_goal_level = None
         # Tracks whether the level above was anchored to the true goal at its last step.
         # True for the top level (trivially), and propagates down only when the substitution
@@ -121,8 +134,20 @@ class HierarchicalSolver:
         obs_embeddings = self._encode_all_levels(info_dict=info_dict, key='pixels')
         goal_embeddings = self._encode_all_levels(info_dict=info_dict, key='goal')
 
-        for m in self.level_models:                                   # control: random planning duration, one draw per call
-            if getattr(m, 'force_dur', None) == 'random': m._call_dur = int(torch.randint(int(m.seg_d_min), int(m.seg_d_max) + 1, (1,)).item())
+        for m in self.level_models:                                   # control: random planning duration, one draw per call ('random' = every trained length; 'random:2,3' = from that set)
+            _fd = getattr(m, 'force_dur', None)
+            if isinstance(_fd, str) and _fd.startswith('random'):
+                _ch = [int(x) for x in _fd.split(':')[1].split(',')] if ':' in _fd else list(range(int(m.seg_d_min), int(m.seg_d_max) + 1))
+                m._call_dur = _ch[int(torch.randint(len(_ch), (1,)).item())]
+            elif _fd in ('adapt', 'adaptdown'):                           # Nov 3/4: uncertainty-adaptive length, per env, from level 1's realised prediction error
+                m._call_dur = self._adaptive_length(obs_embeddings, int(m.seg_d_min), int(m.seg_d_max), steps_taken, down=(_fd == 'adaptdown'))
+            elif _fd == 'adaptup':                                        # Nov 5: looking up: the TOP level's realised error decides the segment length below it (high error -> shortest)
+                m._call_dur = self._adaptive_length_up(obs_embeddings, int(m.seg_d_min), int(m.seg_d_max), steps_taken)
+            elif _fd == 'event':                                          # Nov 4: held middle length; the top level re-plans only when level 1's realised error is high
+                mid = (int(m.seg_d_min) + int(m.seg_d_max)) // 2; m._call_dur = mid
+                self._event_mode = True
+                d = self._adaptive_length(obs_embeddings, int(m.seg_d_min), int(m.seg_d_max), steps_taken, down=True, count=False)
+                self._event_trigger = bool((d < mid).any()) or steps_taken == 0
         top_log = None
         if os.environ.get('HJEPA_DIAG'):                      # ambition diagnostics at the top level (per planning call)
             Lt = len(self.level_models); o = obs_embeddings[f'embed_{Lt}'][:, -1].cpu(); gg = goal_embeddings[f'embed_{Lt}'][:, -1].cpu()   # solver predictions are returned on the cpu
@@ -130,9 +155,23 @@ class HierarchicalSolver:
             top_log = {'steps_taken': int(steps_taken), 'call_idx': int(call_idx), 'obs_goal_dist': float(((o - gg) ** 2).mean()),
                        'realised_prev_subgoal_dist': (float(((o - prev) ** 2).mean()) if (prev is not None and steps_taken > 0) else None)}
             self._diag_prev_subgoal = None
-        for level in range(len(self.level_models), 0, -1):
+        top = len(self.level_models)
+        for level in range(top, 0, -1):
             level_cfg = self._level_plan_config(level)
             planning_horizon = horizon_schedules[level][call_idx]
+            if level == top and top > 1 and getattr(self, '_event_mode', False):
+                st = _ADAPT_HIST.setdefault('event', {'calls': 0, 'top': 0}); st['calls'] += 1
+                cache = getattr(self, '_top_cache', None)
+                if cache is not None and not self._event_trigger and cache[0].shape[-2] > 2 and cache[1].shape[1] > 1:
+                    # keep the previous top-level plan: drop the segment that was executed, hand the next waypoint down (time axis: -2 for latents, 1 for actions and lengths)
+                    lat, act, dur = cache
+                    lat = torch.cat([lat.narrow(-2, 0, 1), lat.narrow(-2, 2, lat.shape[-2] - 2)], -2); act = act[:, 1:]; dur = None if dur is None else dur[:, 1:]
+                    self._top_cache = (lat, act, dur); subgoal_latents, subgoal_actions, subgoal_durs = lat, act, dur
+                    upper_anchored = False; skipped_goal_level = None
+                    if st['calls'] % 50 == 0: print(f"metrics event replans: top solved {st['top']} of {st['calls']} calls", flush=True)
+                    continue
+                st['top'] += 1
+                if st['calls'] % 50 == 0: print(f"metrics event replans: top solved {st['top']} of {st['calls']} calls", flush=True)
 
             if level > 1 and planning_horizon == 1:
                 # A one-step upper plan produces no useful subgoal for the lower
@@ -149,6 +188,7 @@ class HierarchicalSolver:
 
             level_info = dict(info_dict)
             level_info['embed_0'] = obs_embeddings[f'embed_{level}']
+            if level > 1: level_info['lower_embed_0'] = obs_embeddings[f'embed_{level - 1}']     # explicit-lower-action (residual) levels compose the level below from here
             level_info['action_cost_weight'] = level_cfg.action_cost_weight
 
             if subgoal_latents is None:
@@ -191,10 +231,17 @@ class HierarchicalSolver:
                     # upper level was not optimizing toward goal_embeddings[level+1].
                     next_goal[:, -1] = goal_embeddings[f'embed_{level + 1}'].squeeze(1)
                     this_level_anchored = True
-                amb = float(os.environ.get('HJEPA_AMBITION', '0') or 0)
-                if amb and level == len(self.level_models) - 1:                 # intervention: move the top level's waypoint toward the goal
-                    o_here = obs_embeddings[f'embed_{level + 1}'][:, -1].to(next_goal.device, next_goal.dtype).view(next_goal.shape[0], *([1] * (next_goal.ndim - 2)), -1)
-                    next_goal = o_here + amb * (next_goal - o_here)                                      # same device/dtype; broadcasts over sample and subgoal axes
+                amb = float(os.environ.get('HJEPA_AMBITION', '0') or 0)                       # stretch factor k: waypoint moved to o + k (w - o) along the planner's own direction
+                mix = float(os.environ.get('HJEPA_GOALMIX', '0') or 0)                         # goal mix m: the direction (w - o) is rotated toward (g - o); m = 1 points straight at the goal, the distance from o is kept
+                if (amb or mix) and level == len(self.level_models) - 1:
+                    shp = (next_goal.shape[0], *([1] * (next_goal.ndim - 2)), -1)
+                    o_here = obs_embeddings[f'embed_{level + 1}'][:, -1].to(next_goal.device, next_goal.dtype).view(*shp)
+                    u = next_goal - o_here                                                           # same device/dtype; broadcasts over sample and subgoal axes
+                    if mix:
+                        g_here = goal_embeddings[f'embed_{level + 1}'][:, -1].to(next_goal.device, next_goal.dtype).view(*shp)
+                        un = u.norm(dim=-1, keepdim=True).clamp_min(1e-8); gd = g_here - o_here; gd = gd / gd.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+                        d = (1 - mix) * (u / un) + mix * gd; u = un * d / d.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+                    next_goal = o_here + (amb or 1.0) * u
                 level_info['goal_embed_0'] = next_goal
                 level_info['goal_action'] = next_action
                 level_info['goal_embed_0_in_upper_space'] = True
@@ -202,10 +249,34 @@ class HierarchicalSolver:
                     # Variable-length segments: level 1 plans exactly the predicted lengths of the next num_subgoals
                     # segments and is scored at their ends (dense projection, gathered at those steps).
                     d = subgoal_durs[:, first_action_idx:first_action_idx + num_subgoals].clamp(min=1)   # (B, k)
-                    steps = d.cumsum(1)
-                    level_info['subgoal_steps'] = steps
-                    planning_horizon = int(steps[:, -1].max().item())
-                    self._exec_blocks = int(d[:, 0].min().item())
+                    _replans = eval_budget is None or int(self._config.receding_horizon) < int(eval_budget)
+                    this_m = self.level_models[level - 1]
+                    if getattr(self.level_models[level], 'lower_dense', False) and hasattr(this_m, 'seg_d_max'):
+                        # Nov 3 (step 3): the level above measured its segment in level-1 steps over a dense lifted stream, and this
+                        # level is itself segmented.  Decompose the handed-down step count into this level's own segments (as many
+                        # of its middle length as fit, then the remainder), force those lengths, plan one segment per piece, and
+                        # score at the end of the last piece.  The policy then executes the whole handed-down segment.
+                        lo, hi = int(this_m.seg_d_min), int(this_m.seg_d_max); pref = min(hi, max(lo, 2))
+                        L = d.sum(1).long().cpu(); pieces = []
+                        for Li in L.tolist():
+                            q, r = divmod(int(Li), pref); row = [pref] * q + ([r] if r else [])
+                            if row and row[-1] < lo: row[-2 if len(row) > 1 else -1] += row.pop() if len(row) > 1 else 0
+                            pieces.append(row or [lo])
+                        T = max(len(p) for p in pieces)
+                        this_m._call_dur = torch.tensor([p + [p[-1]] * (T - len(p)) for p in pieces], dtype=torch.long); this_m.force_dur = 'pieces'
+                        level_info['subgoal_steps'] = torch.tensor([[len(p)] for p in pieces], dtype=torch.long)
+                        planning_horizon = T
+                        self._exec_blocks = int(L.min().item()) if _replans else None; self._dense_exec = True
+                    else:
+                        steps = d.cumsum(1)
+                        level_info['subgoal_steps'] = steps
+                        planning_horizon = int(steps[:, -1].max().item())
+                        # execute only the first segment when the policy re-plans within the episode (receding horizon shorter than the budget);
+                        # an open-loop eval that plans once (DROID: receding_horizon = eval_budget = 36) needs the whole plan (Oct 27 fix)
+                        if getattr(self, '_dense_exec', False) and self._exec_blocks:
+                            self._exec_blocks = min(self._exec_blocks, int(steps[:, -1].min().item())) if _replans else None   # keep the dense upper level's commit
+                        else:
+                            self._exec_blocks = int(d[:, 0].min().item()) if _replans else None
 
             # num_subgoals, upper JEPA stride, and planning_horizon are coupled:
             # after stride-subsampling the level-N rollout (T+1 frames → ceil((T+1)/stride))
@@ -229,12 +300,26 @@ class HierarchicalSolver:
 
             if not (level_info.get('goal_embed_0_in_upper_space', False) and 'subgoal_steps' in level_info):
                 self._exec_blocks = None
-            result = self.level_solvers[level].solve(
-                info_dict=level_info,
-                planning_horizon=planning_horizon,
-                steps_taken=steps_taken,
-                eval_budget=eval_budget,
-            )
+            _lens = os.environ.get('HJEPA_LENSEARCH')                                  # MPC chooses the top-level segment length: plan once per allowed length, keep the lowest predicted cost per env
+            _segm = [m for m in self.level_models if hasattr(m, 'seg_d_max')]
+            if _lens and level == len(self.level_models) and _segm:
+                runs = []
+                for _d in [int(x) for x in _lens.replace(';', ',').split(',')]:         # ';' allowed (Slurm --export splits on commas)
+                    for m in _segm: m.force_dur = _d
+                    runs.append((_d, self.level_solvers[level].solve(info_dict=level_info, planning_horizon=planning_horizon, steps_taken=steps_taken, eval_budget=eval_budget)))
+                for m in _segm: m.force_dur = None
+                result, _pick = _select_runs_by_cost(runs)
+                self._lensearch_hist = getattr(self, '_lensearch_hist', {})
+                for _d in _pick.tolist(): self._lensearch_hist[_d] = self._lensearch_hist.get(_d, 0) + 1
+                self._lensearch_calls = getattr(self, '_lensearch_calls', 0) + 1
+                if self._lensearch_calls % 20 == 0: print(f"metrics lensearch chosen lengths after {self._lensearch_calls} calls: {dict(sorted(self._lensearch_hist.items()))}", flush=True)
+            else:
+                result = self.level_solvers[level].solve(
+                    info_dict=level_info,
+                    planning_horizon=planning_horizon,
+                    steps_taken=steps_taken,
+                    eval_budget=eval_budget,
+                )
             upper_anchored = this_level_anchored
             skipped_goal_level = None
             subgoal_latents = result['predictions']['predicted_embed_0']
@@ -247,8 +332,12 @@ class HierarchicalSolver:
                 self._diag_prev_subgoal = sg.detach()
             subgoal_actions = result['actions']
             subgoal_durs = result['predictions'].get('predicted_dur_0', None)
+            if level == top and top > 1:                                                                     # Nov 5: remember the top level's first predicted waypoint (for the looking-up rule)
+                self._up_prev_subgoal = (subgoal_latents[:, 0, 1] if subgoal_latents.ndim == 4 else subgoal_latents[:, 1]).detach()
+            if level == top and getattr(self, '_event_mode', False): self._top_cache = (subgoal_latents, subgoal_actions, subgoal_durs)
+            if os.environ.get('HJEPA_DBG_SHAPES'): print(f"DBG solve level={level} horizon={planning_horizon} actions={tuple(subgoal_actions.shape)} durs={None if subgoal_durs is None else tuple(subgoal_durs.shape)} pred_keys={sorted(result['predictions'].keys())[:8]} steps_in_info={'subgoal_steps' in level_info}", flush=True)
             if top_log is not None:                                                      # action statistics of the chosen plan
-                acts = result['actions'].detach().float(); A = acts.reshape(-1, acts.shape[-1]).to('cuda')
+                acts = result['actions'].detach().float(); A = acts.reshape(-1, acts.shape[-1]).to(os.environ.get('HJEPA_DEVICE', 'cuda'))
                 st = {}
                 q = self.level_models[level - 1].get_latent_action_queue()
                 if torch.is_tensor(q) and q.numel() > 0:
@@ -266,7 +355,85 @@ class HierarchicalSolver:
         actions = result['actions']
         if getattr(self, '_exec_blocks', None):
             actions = actions[:, :self._exec_blocks]         # the policy executes the first predicted segment, then replans
+        # early-stop rule (HJEPA_EARLYSTOP): keep the level-1 plan's predicted latent after each block, so the policy can compare
+        # it with what the encoder actually sees and cut the commit short when the prediction has gone bad
+        pe = result['predictions'].get('predicted_embed_0', None)
+        if torch.is_tensor(pe):
+            pe = pe[:, 0] if pe.ndim == 4 else pe                                   # (B, ctx + horizon, D): context frames first, then one per planned block
+            self._l1_pred_blocks = pe[:, -actions.shape[1]:].detach()               # the predictions at the end of each block that may be executed
         return {'actions': actions}
+
+    def _adaptive_length(self, obs_embeddings, d_min, d_max, steps_taken, down=False, count=True):
+        """Planning-time density rule (Nov 3): the lower level's realised error at the current state decides the next segment length.
+        e = squared error between level 1's prediction for the end of the last executed commit and what the encoder sees now.  log e is
+        ranked against every log e seen so far in this evaluation (all envs, all calls); top third -> d_min (uncertain: a close waypoint,
+        replan soon), bottom third -> d_max, middle -> the middle length.  Before 30 samples, and at an episode's first call, the middle length."""
+        B = obs_embeddings['embed_1'].shape[0]; mid = (d_min + d_max) // 2
+        hist = _ADAPT_HIST.setdefault('errors', [])                           # shared across tasks of one evaluation process (Push-T episodes are too short to warm up per task)
+        if not hasattr(self, '_adapt_counts'): self._adapt_counts = _ADAPT_HIST.setdefault('counts', {})
+        pred = getattr(self, '_l1_pred_blocks', None); d = torch.full((B,), mid, dtype=torch.long)
+        if pred is None or steps_taken == 0 or pred.shape[0] != B: return d
+        k = min(int(getattr(self, '_exec_blocks', None) or pred.shape[1]), pred.shape[1])
+        with torch.no_grad():
+            z = obs_embeddings['embed_1'][:, -1].to(pred.device, pred.dtype); e = ((z - pred[:, k - 1]) ** 2).mean(-1).float().cpu()
+        le = torch.log(e + 1e-8); hist.extend(le.tolist())
+        if os.environ.get('HJEPA_ADAPT_DEBUG'): print(f"metrics adapt dbg steps={steps_taken} k={k} pred={tuple(pred.shape)} exec={getattr(self, '_exec_blocks', None)} e={[round(x, 5) for x in e.tolist()]} n_hist={len(hist)}", flush=True)
+        if len(hist) >= 10:
+            lo, hi = torch.quantile(torch.tensor(hist), torch.tensor([1 / 3, 2 / 3]))
+            d = torch.where(le > hi, torch.tensor(d_min), torch.where(le < lo, torch.tensor(d_max), torch.tensor(mid)))
+            if down: d = d.clamp(max=mid)                                   # descend only: 2 by default, 1 under uncertainty, never 3
+        if not count: return d
+        for v in d.tolist(): self._adapt_counts[v] = self._adapt_counts.get(v, 0) + 1
+        n = sum(self._adapt_counts.values())
+        if n % 50 == 0: print(f"metrics adaptive lengths after {n} choices: {dict(sorted(self._adapt_counts.items()))}", flush=True)
+        return d
+
+    def _adaptive_length_up(self, obs_embeddings, d_min, d_max, steps_taken):
+        """Looking-up planning rule (Nov 5): the top level's realised error decides the next segment length of the level below it.
+        e = squared error between the top level's first predicted waypoint at the previous call and the top-level encoding of what is seen now.
+        log e is ranked against every log e seen so far in this evaluation; top third -> d_min (the level below gets more waypoints through the
+        stretch the top level could not predict), bottom third -> d_max, middle -> the middle length. Warm-up 10 samples; an episode's first call -> middle."""
+        top = len(self.level_models); B = obs_embeddings['embed_1'].shape[0]; mid = (d_min + d_max) // 2
+        hist = _ADAPT_HIST.setdefault('errors_up', []); counts = _ADAPT_HIST.setdefault('counts_up', {})
+        prev = getattr(self, '_up_prev_subgoal', None); d = torch.full((B,), mid, dtype=torch.long)
+        if prev is None or steps_taken == 0 or prev.shape[0] != B: return d
+        with torch.no_grad():
+            z = obs_embeddings[f'embed_{top}'][:, -1].to(prev.device, prev.dtype); e = ((z - prev) ** 2).mean(-1).float().cpu()
+        le = torch.log(e + 1e-8); hist.extend(le.tolist())
+        if len(hist) >= 10:
+            lo, hi = torch.quantile(torch.tensor(hist), torch.tensor([1 / 3, 2 / 3]))
+            d = torch.where(le > hi, torch.tensor(d_min), torch.where(le < lo, torch.tensor(d_max), torch.tensor(mid)))
+        for v in d.tolist(): counts[v] = counts.get(v, 0) + 1
+        n = sum(counts.values())
+        if n % 50 == 0: print(f"metrics adaptive-up lengths after {n} choices: {dict(sorted(counts.items()))}", flush=True)
+        return d
+
+    def prediction_error_check(self, info_dict: dict, blocks_done: int):
+        """Called by the policy after `blocks_done` blocks of the current commit were executed. Encodes the current observation at
+        level 1 and compares it with the plan's prediction for that block. Returns a bool tensor (B,): True = replan this env now.
+        Rule: the squared error e_b must stay below rho times the running mean of this episode's past block errors (EMA, decay 0.8);
+        the first comparison of an episode only seeds the mean. rho = HJEPA_EARLYSTOP."""
+        rho = float(os.environ.get('HJEPA_EARLYSTOP', '0') or 0)
+        pred = getattr(self, '_l1_pred_blocks', None)
+        if not rho or pred is None or blocks_done < 1 or blocks_done > pred.shape[1]: return None
+        if os.environ.get('HJEPA_ES_DRYRUN'):                                                       # control: skip the encoder pass, never trigger
+            return torch.zeros(pred.shape[0], dtype=torch.bool)
+        with torch.no_grad():
+            z = self._encode_all_levels(info_dict=info_dict, key='pixels')['embed_1'][:, -1]            # (B, D) what level 1 sees now
+            e = ((z.to(pred.device, pred.dtype) - pred[:, blocks_done - 1]) ** 2).mean(-1)            # (B,)
+        B = e.shape[0]
+        ema = getattr(self, '_es_ema', None)
+        if ema is None or ema.shape[0] != B: ema = torch.full((B,), float('nan'), device=e.device)
+        fresh = torch.isnan(ema)
+        trig = (~fresh) & (e > rho * ema)
+        ema = torch.where(fresh, e, 0.8 * ema + 0.2 * e)
+        self._es_ema = ema
+        st = getattr(self, '_es_stats', {'checks': 0, 'triggers': 0}); st['checks'] += int(B); st['triggers'] += int(trig.sum()); self._es_stats = st
+        if st['checks'] % 50 < B or bool(trig.any()): print(f"metrics earlystop: {st['triggers']} replans triggered in {st['checks']} block checks (last errors {[round(float(x), 4) for x in e[:4].tolist()]}, means {[round(float(x), 4) for x in ema[:4].tolist()]})", flush=True)
+        return trig.cpu()
+
+    def reset_prediction_error_state(self):
+        self._es_ema = None
 
     def _level_plan_config(self, level: int) -> Any:
         """Return planning config for a specific hierarchy level."""
@@ -392,6 +559,7 @@ class HierarchicalSolver:
                     chunk_temporal_inputs=level > 1,
                 )
 
+                if level == 1: level_out['embed_0'] = _l1_noise(level_out['embed_0'])          # M2 (Nov 2): HJEPA_L1_NOISE, off by default
                 encoded[f'embed_{level}'] = level_out['embed_0']
                 outputs[f'embed_{level}'] = level_out['embed_0'][:, -1:].detach()
 
@@ -535,6 +703,7 @@ class LevelCostModel(nn.Module):
         temporal_stride = 1 if dense else None
         b, s = states.shape[:2]
         input_key = f'embed_{self.level}'
+        if self.level == 1: states = _l1_noise(states)                                            # M2: noise on the predicted level-1 stream read by the levels above
         upper_out = self.upper_models[0].encode(
             {input_key: states.flatten(0, 1)},
             key=input_key,
@@ -564,7 +733,7 @@ class LevelCostModel(nn.Module):
         b, s = states.shape[:2]
         # Embed, front-pad like the states, and pad the end to the state length so the
         # upper model chunks states and actions with the same windows.
-        action_emb = self.model.action_embed(action_candidates)
+        action_emb = self.model.action_conditioning(action_candidates)[0] if hasattr(self.model, "action_conditioning") else self.model.action_embed(action_candidates)
         action_emb = self._prefix_zeros(action_emb, pad)
         action_emb = self._pad_zeros_to_length(action_emb, states.shape[-2])
         input_key = f'embed_{self.level}'
@@ -590,6 +759,7 @@ class LevelCostModel(nn.Module):
 
         cost_last_n = max(1, int(info_dict.get("cost_last_n", 1)))
         cost_window = min(cost_last_n, pred_action.shape[-2], target_action.shape[-2])
+        if os.environ.get('HJEPA_DBG_SHAPES'): print(f"DBG action_cost level={self.level} pred={tuple(pred_action.shape)} target={tuple(target_action.shape)} steps={info_dict.get('subgoal_steps', None) is not None} upper={info_dict.get('goal_embed_0_in_upper_space')}", flush=True)
         pred_action = pred_action[..., -cost_window:, :]
         target_action = target_action[..., -cost_window:, :].expand_as(pred_action)
 
@@ -625,3 +795,19 @@ class LevelCostModel(nn.Module):
 
         suffix = x.new_zeros(*x.shape[:-2], pad_len, x.shape[-1])
         return torch.cat([x, suffix], dim=-2)
+
+
+def _select_runs_by_cost(runs):
+    """runs: [(length, solver output)] for the same envs. Per env, keep the run whose chosen plan has the lowest predicted cost.
+    Returns (merged output, picked lengths (B,))."""
+    costs = torch.stack([r['best_cost'] for _, r in runs], 1)                                 # (B, n_lengths)
+    pick = costs.argmin(1); B = costs.shape[0]; ar = torch.arange(B)
+    def gather(vals):
+        v0 = vals[0]
+        if torch.is_tensor(v0) and v0.ndim >= 1 and v0.shape[0] == B and all(torch.is_tensor(v) and v.shape == v0.shape for v in vals):
+            st = torch.stack([v.cpu() for v in vals], 1); return st[ar, pick].to(v0.device)
+        return v0
+    out = {k: gather([r[k] for _, r in runs]) for k in runs[0][1] if k != 'predictions'}
+    out['predictions'] = {k: gather([r['predictions'][k] for _, r in runs]) for k in runs[0][1]['predictions']}
+    lengths = torch.tensor([d for d, _ in runs])[pick]
+    return out, lengths

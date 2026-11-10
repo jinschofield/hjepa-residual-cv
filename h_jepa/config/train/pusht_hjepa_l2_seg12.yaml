@@ -1,0 +1,22 @@
+# Push-T: 2-level H-JEPA with BOTH levels segmented (see ant_hjepa_l2_seg12).
+defaults:
+- pusht_hjepa_l2_seg
+- _self_
+output_model_name: pusht_hjepa_l2_seg12
+level1:
+  segmentation:
+    mode: random
+    d_min: 3
+    d_max: 7
+    stride: 5
+    hist: {"3": 0.6, "5": 0.3, "7": 0.1}
+    refresh: true
+    dur_loss_weight: 0.1
+  action_encoder:
+    input_dim: ${level1.wm.action_dim}
+    output_dim: 10
+    max_chunk: 7
+    d_model: 64
+    nhead: 2
+    num_layers: 1
+    queue_size: 0

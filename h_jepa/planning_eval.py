@@ -24,6 +24,20 @@ from hierarchical_solver import build_hierarchical_solver
 from utils import resolve_model_checkpoint_path
 
 
+
+def _shift_kwargs():
+    """Colour shift of the PushT environment (Oct 26 Q14 shift test, after the AdaJEPA shifts): HJEPA_SHIFT=red_pusher|red_block|red_target
+    recolours the agent, the block or the goal to pure red through the env's variation init values; the goal image is rendered with the same palette."""
+    import numpy as np
+    name = os.environ.get("HJEPA_SHIFT", "")
+    if not name: return {}
+    shapes = {"block_L": 1, "block_Z": 3, "block_square": 4, "block_I": 5, "block_plus": 7}            # env.shapes index; the goal is drawn with the block's own shape, so success stays defined
+    if name in shapes:
+        print(f"HJEPA_SHIFT={name}: block.shape -> {shapes[name]}", flush=True); return {"init_value": {"block.shape": shapes[name]}}
+    key = {"red_pusher": "agent.color", "red_block": "block.color", "red_target": "goal.color"}[name]
+    print(f"HJEPA_SHIFT={name}: {key} -> red", flush=True)
+    return {"init_value": {key: np.array([255, 0, 0], dtype=np.uint8)}}
+
 def img_transform(cfg):
     return transforms.Compose(
         [
@@ -185,7 +199,7 @@ def load_model(cfg: DictConfig, model=None):
         else:
             model = swm.policy.AutoCostModel(cfg.policy)
 
-        model = model.to("cuda")
+        model = model.to(os.environ.get("HJEPA_DEVICE", "cuda"))
     elif not _is_hierarchical_solver(cfg):
         selected_model = next((m for m in model.modules() if hasattr(m, "get_cost")), None)
         if selected_model is None:
@@ -351,6 +365,9 @@ def _run_chunked_eval(
             continue
         end = min(start + chunk_size, n)
         if policy is None:
+            if os.environ.get("HJEPA_DETERMINISTIC"):                           # UG-STR: bitwise-repeatable planning where the kernels allow it
+                torch.backends.cudnn.benchmark = False; torch.backends.cudnn.deterministic = True
+                torch.use_deterministic_algorithms(True, warn_only=True); print("deterministic algorithms on (warn_only)", flush=True)
             policy = _build_policy(cfg, process, transform, model=model)
             solver = getattr(policy, "solver", None)
             gens = [
@@ -362,7 +379,7 @@ def _run_chunked_eval(
             gen.manual_seed(seed + start)
         # shallow per-episode copies: evaluate_from_dataset reassigns their columns in place
         chunk = {**payload, "data": [dict(ep) for ep in payload["data"][start:end]], "episodes_idx": ep_idx[start:end]}
-        world = swm.World(**{**world_cfg, "num_envs": end - start}, image_shape=image_shape)
+        world = swm.World(**{**world_cfg, "num_envs": end - start, **_shift_kwargs()}, image_shape=image_shape)
         try:
             world.set_policy(policy)
             t0 = time.time()
@@ -451,6 +468,9 @@ def run_planning_eval(
         eval_episodes, eval_start_idx = _sample_stratified_eval_starts(cfg, dataset)
     else:
         process = _build_eval_process_from_policy_normalizer(cfg, model=model)
+        if not load_eval_trajs_path:                                   # fresh start/goal sampling (e.g. a farther goal offset) needs the dataset
+            dataset = get_dataset(cfg, cfg.eval.dataset_name)
+            eval_episodes, eval_start_idx = _sample_stratified_eval_starts(cfg, dataset)
 
     chunk_size = cfg.eval.get("chunk_size", 1)  # resumable per chunk of N tasks; null: one World of all tasks
     if chunk_size and not dump_eval_only:
@@ -461,7 +481,7 @@ def run_planning_eval(
             process, transform, model, resolved_results_dir,
         )
 
-    world = swm.World(**world_cfg, image_shape=image_shape)
+    world = swm.World(**{**world_cfg, **_shift_kwargs()}, image_shape=image_shape)
 
     try:
         policy = _build_policy(cfg, process, transform, model=model)

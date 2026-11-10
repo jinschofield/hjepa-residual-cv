@@ -547,6 +547,9 @@ class World:
                     'settled_info_from_xy() or neutral_info_from_xy().'
                 )
 
+            if os.environ.get('HJEPA_SETTLE_SEED'):                     # UG-STR: identical settled start across counterfactual runs
+                _xy = np.asarray(init_step['xy'][env_idx], dtype=np.float64).reshape(-1)
+                env.action_space.seed(int(os.environ['HJEPA_SETTLE_SEED']) + int(abs(_xy[0] * 1000 + _xy[1] * 7)) % 100000)
             if start_state_mode == 'xy_neutral':
                 info = xy_info_fn(
                     init_step['xy'][env_idx],
@@ -1188,9 +1191,15 @@ class World:
         steps_to_success = np.full(self.num_envs, np.nan, dtype=np.float64)
 
         eval_start_time = time.perf_counter()
+        trace_keys = [k for k in ('xy', 'block_pose', 'pos_agent', 'state') if k in self.infos] if os.environ.get('HJEPA_TRACE_STATE') else []
+        trace = {k: [] for k in trace_keys}
+        def _last(v):
+            v = np.asarray(v); return v[:, -1] if v.ndim >= 3 else v
+        for k in trace_keys: trace[k].append(_last(self.infos[k]).copy())
         for i in range(eval_budget):
             self.infos.update(deepcopy(goal_step))
             self.step()
+            for k in trace_keys: trace[k].append(_last(self.infos[k]).copy())
             newly_successful = np.logical_and(
                 self.terminateds, np.isnan(wall_clock_to_success)
             )
@@ -1212,6 +1221,10 @@ class World:
             float(np.sum(results['episode_successes'])) / n_episodes * 100.0
         )
         results['wall_clock_to_success'] = wall_clock_to_success
+        if trace_keys:                                                    # UG-STR: (num_envs, eval_budget + 1, ...) physical traces + goal
+            for k in trace_keys: results[f'trace_{k}'] = np.stack(trace[k], 1).tolist()
+            for k in ('goal_xy', 'goal_state', 'goal_block_pose'):
+                if k in goal_step: results[k] = np.asarray(goal_step[k])[:, -1].tolist() if np.asarray(goal_step[k]).ndim >= 3 else np.asarray(goal_step[k]).tolist()
         results['steps_to_success'] = steps_to_success
         results['loaded_eval_original_lengths'] = original_lengths
         successful_steps = steps_to_success[np.isfinite(steps_to_success)]

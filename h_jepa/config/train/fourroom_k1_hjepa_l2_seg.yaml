@@ -1,0 +1,9 @@
+# M3 (Nov 2): fourroom_hjepa_l2_seg on the door layout k1 ({'top': 36, 'bottom': 188, 'left': 90, 'right': 134})
+defaults:
+- fourroom_hjepa_l2_seg
+- _self_
+output_model_name: fourroom_k1_hjepa_l2_seg
+data:
+  dataset:
+    name: fourroom_k1_d1
+    val_name: fourroom_k1_d1_val

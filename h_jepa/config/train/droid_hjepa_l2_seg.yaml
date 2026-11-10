@@ -1,0 +1,23 @@
+# DROID: the authors' 2-level H-JEPA with a SEGMENTED level 2 (variable-length segments in level-1 steps = frames at 5 fps),
+# trained predictor-only on the frozen DROID level 1 by train_l3.py --level 2 (the segmentation block is overwritten from its
+# arguments).  The level-2 action encoder keeps the authors' flattened MLP, zero-padded to max_chunk steps (Oct 27).
+defaults:
+- droid_hjepa_l2
+- _self_
+output_model_name: droid_hjepa_l2_seg
+planning_eval:
+  config_name: droid_l2
+level2:
+  action_encoder:
+    max_chunk: 5
+  segmentation:
+    mode: fixed
+    stride: 3
+    d_min: 3
+    d_max: 3
+    target_mean: null
+    quantile: 0.75
+    ema_decay: 0.8
+    hist: {"2": 0.6, "3": 0.3, "4": 0.1}
+    refresh: true
+    dur_loss_weight: 0.1

@@ -1,4 +1,5 @@
 """JEPA Model Implementation"""
+import os
 
 import torch
 import torch.nn.functional as F
@@ -135,6 +136,26 @@ def segment_states_and_actions(jepa, emb1, act1, seg_len, d_max):
     return h, c, latent
 
 
+def compose_lower(jepa_lower, states, acts, start, n, d_max, history=3):
+    """Roll the (frozen) lower level forward through a segment, teacher-forced on the recorded lower-level action embeddings.
+    states (B, T, D): the lower level's true states along the span (true before the segment start, overwritten by predictions after);
+    acts (B, T, Da): its action embeddings; start (B,): index of the segment's first state; n (B,): segment length in lower steps.
+    Returns the composed state at the segment end, (B, D).  Context for each lower step: the last `history` available states."""
+    B, T, D = states.shape; work = states.clone(); rows = torch.arange(B, device=states.device)
+    with torch.no_grad():
+        for j in range(int(d_max)):
+            active = j < n
+            if not bool(active.any()): break
+            t = (start + j).clamp(max=T - 2)
+            for L in range(1, history + 1):
+                sel = active & ((t + 1).clamp(max=history) == L)
+                if not bool(sel.any()): continue
+                r = rows[sel]; idx = t[sel][:, None] + torch.arange(-L + 1, 1, device=states.device)
+                s_ctx = torch.gather(work[r], 1, idx[..., None].expand(-1, -1, D)); a_ctx = torch.gather(acts[r], 1, idx[..., None].expand(-1, -1, acts.shape[-1]))
+                work[r, t[r] + 1] = jepa_lower.predict(s_ctx, a_ctx)[:, -1].to(work.dtype)
+    return work[rows, (start + n).clamp(max=T - 1)]
+
+
 class JEPA(nn.Module):
     def __init__(
         self,
@@ -160,18 +181,157 @@ class JEPA(nn.Module):
         self.target_length = None if target_length is None else int(target_length)
         self.configure_action_queue(action_queue_size)
 
-    def configure_segmentation(self, d_min: int, d_max: int, embed_dim: int, dur_hidden: int = 64, head_hidden: int = 256):
+    def configure_segmentation(self, d_min: int, d_max: int, embed_dim: int, dur_hidden: int = 64, head_hidden: int = 256, env_action_dim: int | None = None, cond_dim: int | None = None):
         """Variable-length segments: a duration embedding added to the macro-action conditioning and a duration head
-        predicting the segment length (classes d_min .. d_max) from the boundary state and the macro-action conditioning."""
+        predicting the segment length (classes d_min .. d_max) from the boundary state and the macro-action conditioning.
+        `env_action_dim` marks a segmented level 1: its blocks are d_min .. d_max env steps, pooled by `action_encoder`
+        (a SequenceEncoder over the env actions) instead of the flattened fixed-frameskip block."""
         from .module import MLP
         self.seg_d_min, self.seg_d_max = int(d_min), int(d_max)
-        self.dur_embed = MLP(1, dur_hidden, embed_dim)
-        self.dur_head = MLP(2 * embed_dim, head_hidden, self.seg_d_max - self.seg_d_min + 1)
+        if env_action_dim is not None: self.seg_action_dim = int(env_action_dim)
+        cond_dim = int(cond_dim) if cond_dim else int(embed_dim)      # width of the macro-action conditioning (= the state width unless action_embed is the identity, as in the DROID configs)
+        self.dur_embed = MLP(1, dur_hidden, cond_dim)
+        self.dur_head = MLP(embed_dim + cond_dim, head_hidden, self.seg_d_max - self.seg_d_min + 1)
 
     def predict_duration(self, h, c):
         """(B, T, D), (B, T, D) -> predicted segment lengths (B, T) in level-1 steps."""
-        logits = self.dur_head(torch.cat([h, c], -1).reshape(-1, 2 * h.shape[-1])).view(*h.shape[:2], -1)
+        logits = self.dur_head(torch.cat([h, c], -1).reshape(-1, h.shape[-1] + c.shape[-1])).view(*h.shape[:2], -1)
         return logits.argmax(-1) + self.seg_d_min
+
+    def configure_explicit_lower_actions(self, lower, mode: str = "none", embed_dim: int | None = None):
+        """Residual designs (Oct 26, Q12): this level's planning action is an explicit sequence of d_max lower-level macro-action
+        latents (held length fills the first l slots).  The level composes the frozen lower level through them with compose_lower;
+        mode "target": predict the residual on top of E(composed); mode "cond": the composed state enters the conditioning;
+        mode "none": composition unused (the control: same action space, the pooled macro-action only)."""
+        self._lower_ref = (lower,)                                                  # tuple: shared reference, not a registered submodule
+        self.explicit_mode = mode
+        if mode == "cond" and not hasattr(self, "comp_embed"):
+            D = int(embed_dim); self.comp_embed = nn.Linear(D, D); nn.init.zeros_(self.comp_embed.weight); nn.init.zeros_(self.comp_embed.bias)
+
+    @property
+    def lower(self):
+        return self._lower_ref[0]
+
+    def composed_base(self, lower_states, lower_acts, start, n):
+        """E(composed lower state) for a segment: lower_states (B, T, D2), lower_acts (B, T, Da2), start/n (B,)."""
+        z = compose_lower(self.lower, lower_states, lower_acts, start, n, self.seg_d_max)
+        return self.encoder.encode_info({"x": z[:, None]}, key="x")["embed"].view(z.shape[0], -1)
+
+    def rollout_explicit(self, info, action_sequence, history_size: int = 1):
+        """Planning rollout for the explicit-lower-action mode. action_sequence (B, S, T, d_max * dim2): per planned segment, d_max
+        lower-level macro-action latents; the segment length l (force_dur, else the duration head) marks the valid slots.  Each
+        segment: the frozen lower level is composed open-loop from its running state through the l latents; u = pooled macro-action,
+        c = W_a u + dur(l); prediction = E(composed) + P(residual) ["target"], P with c + comp_embed(E(composed)) ["cond"], or P alone
+        ["none", the control].  Per-sample lengths are supported through the max length per step; held lengths are exact."""
+        lower = self.lower; d_max = int(self.seg_d_max); dim2 = int(lower.action_encoder.output_dim)
+        emb = info["embed_0"]; B, S, T = action_sequence.shape[:3]
+        if os.environ.get("HJEPA_DBG_SHAPES"): print(f"DBG rollout_explicit level={self.level} actions={tuple(action_sequence.shape)} embed_0={tuple(info['embed_0'].shape)} lower={tuple(info['lower_embed_0'].shape)} mode={self.explicit_mode}", flush=True)
+        if emb.ndim == 3: emb = emb.unsqueeze(1).expand(B, S, -1, -1)
+        z2 = info["lower_embed_0"]
+        if z2.ndim == 3: z2 = z2.unsqueeze(1).expand(B, S, -1, -1)
+        emb = rearrange(emb, "b s t d -> (b s) t d").clone().float(); z0 = rearrange(z2[:, :, -1], "b s d -> (b s) d").float()
+        acts = rearrange(action_sequence, "b s t (k a) -> (b s) t k a", k=d_max, a=dim2).float()
+        BS = emb.shape[0]; dev = emb.device
+        seq_states = z0[:, None]; seq_acts = z0.new_zeros(BS, 0, lower.action_embed(acts[:, 0, :1]).shape[-1])
+        fd = self._forced_dur(torch.zeros(BS, dtype=torch.long, device=dev))
+        conds, durs = [], []
+        for t in range(T):
+            a2 = lower.action_embed(acts[:, t])                                                             # (BS, d_max, Da2)
+            if fd is not None: l = fd.clone()
+            else:
+                pooled0 = self.action_encoder(a2[:, None], torch.zeros(BS, 1, d_max, dtype=torch.bool, device=dev))[:, 0]
+                l = self.predict_duration(emb[:, -1:], self.action_embed(pooled0)[:, None])[:, 0]
+            if getattr(self, "min_dur", None): l = l.clamp(min=int(self.min_dur))
+            valid = torch.arange(d_max, device=dev)[None] < l[:, None]
+            u = self.action_encoder((a2 * valid[..., None].to(a2.dtype))[:, None], ~valid[:, None])[:, 0]    # (BS, macro)
+            c = self.action_embed(u) + self.dur_embed((l.to(a2.dtype) / d_max)[..., None])
+            Lcur = seq_states.shape[1]
+            st_ext = torch.cat([seq_states, seq_states.new_zeros(BS, d_max, seq_states.shape[-1])], 1)
+            ac_ext = torch.cat([seq_acts, a2], 1)
+            ac_ext = torch.cat([ac_ext, ac_ext.new_zeros(BS, st_ext.shape[1] - ac_ext.shape[1], ac_ext.shape[-1])], 1) if ac_ext.shape[1] < st_ext.shape[1] else ac_ext[:, : st_ext.shape[1]]
+            start = torch.full((BS,), Lcur - 1, device=dev, dtype=torch.long)
+            zc = compose_lower(lower, st_ext, ac_ext, start, l, d_max)                                         # (BS, D2) composed lower state at the segment end
+            base = self.encoder.encode_info({"x": zc[:, None]}, key="x")["embed"].view(BS, -1)
+            if self.explicit_mode == "cond": c = c + self.comp_embed(base)
+            conds.append(c); cseq = torch.stack(conds, 1)
+            k = min(history_size, emb.shape[1], cseq.shape[1])
+            pred = self.predict(emb[:, -k:], cseq[:, -k:])[:, -1]
+            if self.explicit_mode == "target": pred = pred + base
+            emb = torch.cat([emb, pred[:, None]], 1)
+            lmax = int(l.max()); seq_states = torch.cat([seq_states, seq_states.new_zeros(BS, lmax - 1, seq_states.shape[-1]), zc[:, None]], 1) if lmax > 1 else torch.cat([seq_states, zc[:, None]], 1)
+            seq_acts = torch.cat([seq_acts, a2[:, :lmax]], 1)
+            durs.append(l)
+        info["predicted_embed_0"] = rearrange(emb, "(b s) t d -> b s t d", b=B, s=S)
+        info["predicted_dur_0"] = rearrange(torch.stack(durs, 1), "(b s) t -> b s t", b=B, s=S)
+        return info
+
+    def configure_factored(self, latent_dim: int, embed_dim: int, lam: float, hidden: int = 256):
+        """Stationary design (Oct 26, Q14): next state = state + Delta(u, l) + eps(state, u, l).  Delta is the action's own effect, a
+        function of the macro-action latent u and the length l only (delta_net); eps is the existing predictor's output, read as
+        the context correction and penalised by lam * mean(eps^2) in training."""
+        from .module import MLP
+        self.factored_lambda = float(lam)
+        self.delta_net = MLP(int(latent_dim) + 1, int(hidden), int(embed_dim))
+
+    @property
+    def factored(self) -> bool:
+        return hasattr(self, "delta_net")
+
+    def factored_combine(self, state, latent, dur, eps):
+        """Nov 1 controls: full = state + Delta(u, l) + eps (default); resid = state + eps (no Delta: state-conditioned
+        predictor with the identity skip); delta = state + Delta(u, l) (no eps: state-free predictor only); noskip = Delta(u, l) + eps (both paths, no identity skip)."""
+        mode = getattr(self, "factored_mode", "full")
+        if mode == "resid": return state + eps
+        if mode == "delta": return state + self.action_effect(latent, dur)
+        if mode == "noskip": return self.action_effect(latent, dur) + eps                                  # both paths, no identity skip
+        return state + self.action_effect(latent, dur) + eps
+
+    def _forced_dur(self, like):
+        """The planning-time forced length for a (BS, ...) tensor `like`: force_dur int -> that value; 'random*' / 'adapt' -> self._call_dur,
+        a scalar or a per-env (B,) tensor repeated over the BS // B samples.  None when the duration head decides."""
+        fd = getattr(self, "force_dur", None)
+        if isinstance(fd, str) and (fd.startswith("random") or fd in ("adapt", "adaptdown", "adaptup", "event", "pieces")): fd = getattr(self, "_call_dur", None)
+        if fd is None or fd is False: return None
+        if torch.is_tensor(fd):
+            fd = fd.to(like.device).long(); BS = like.shape[0]
+            if fd.ndim == 2 and like.ndim == 1: fd = fd[:, 0]
+            elif fd.ndim == 2:                                                                   # per env AND per planned segment: (B, T) -> (BS, T_); the first
+                if fd.shape[0] != BS: fd = fd.repeat_interleave(BS // fd.shape[0], dim=0)      # _fd_offset columns are the context, which get the first length
+                T = like.shape[1]; off = int(getattr(self, "_fd_offset", 0)); n = max(T - off, 0)
+                planned = torch.cat([fd, fd[:, -1:].expand(BS, max(n - fd.shape[1], 0))], 1)[:, :n]
+                out = torch.cat([fd[:, :1].expand(BS, min(off, T)), planned], 1)
+                return out.view(BS, *([1] * (like.ndim - 2)), T).expand_as(like) if like.ndim > 2 else out
+            fd = fd.reshape(-1)
+            if fd.numel() != BS: fd = fd.repeat_interleave(BS // fd.numel())
+            return fd.view(BS, *([1] * (like.ndim - 1))).expand_as(like)
+        return torch.full_like(like, int(fd))
+
+    def action_effect(self, latent, dur):
+        """Delta(u, l): latent (..., latent_dim), dur (...,) in lower steps -> (..., D)."""
+        x = torch.cat([latent.float(), (dur.to(latent.dtype).float() / self.seg_d_max)[..., None]], -1)
+        return self.delta_net(x.reshape(-1, x.shape[-1])).view(*x.shape[:-1], -1)
+
+    @property
+    def level1_segmented(self) -> bool:
+        return hasattr(self, "seg_action_dim")
+
+    def action_conditioning(self, act, seg_len=None):
+        """Conditioning of the predictor on the actions of each step.
+        Ordinary level: action_embed(act).  Segmented level 1: act is (B, T, L, a) env-action blocks padded to L, or the planner's
+        flat (B, T, L*a) blocks; the first seg_len[b, t] steps of each block are valid (all L when seg_len is None, i.e. the block
+        length is the duration, which is how the planner uses it).  Returns (conditioning, pooled latent, lengths)."""
+        if not self.level1_segmented:
+            return self.action_embed(act), None, None
+        a = self.seg_action_dim
+        if act.ndim == 3:
+            act = act.reshape(*act.shape[:2], act.shape[-1] // a, a)
+        B, T, L, _ = act.shape
+        if seg_len is None:
+            seg_len = act.new_full((B, T), L, dtype=torch.long)
+        valid = torch.arange(L, device=act.device)[None, None] < seg_len.to(act.device)[..., None]            # (B, T, L)
+        latent = self.action_encoder(act.float() * valid[..., None].to(act.dtype), ~valid)                        # (B, T, latent)
+        cond = self.action_embed(latent) + self.dur_embed((seg_len.to(latent.dtype) / self.seg_d_max)[..., None])
+        return cond, latent, seg_len
 
     def _state_windows(
         self,
@@ -329,7 +489,10 @@ class JEPA(nn.Module):
         self._buffers["latent_action_queue"] = updated[-queue_size:]
 
     def get_latent_action_queue(self) -> torch.Tensor | None:
-        """Return latent action queue, or None if disabled/empty."""
+        """Return latent action queue, or None if disabled/empty.  Explicit-lower-action levels return their d_max x dim2 queue."""
+        q = getattr(self, "explicit_queue", None)
+        if torch.is_tensor(q) and q.numel() > 0 and getattr(self, "explicit_mode", None) is not None:
+            return q
         queue = getattr(self, "latent_action_queue", None)
         if not torch.is_tensor(queue) or queue.numel() == 0:
             return None
@@ -374,6 +537,16 @@ class JEPA(nn.Module):
                 "(b t) ... -> b t ...",
                 b=B,
             )
+
+        if "action" in info and self.level1_segmented:
+            # segmented level 1: env-action blocks (B, T, L, a) with their lengths; the duration head reads (state, pooled block)
+            cond, latent, seg_len = self.action_conditioning(info["action"], info.get("seg_len"))
+            info["action_0"], info["seg_latent_0"], info["seg_len_0"] = cond, latent, seg_len
+            h = info["embed_0"][:, : cond.shape[1]]
+            _c = self.action_embed(latent)[:, : h.shape[1]]
+            info["dur_logits_0"] = self.dur_head(torch.cat([h, _c], -1).reshape(-1, h.shape[-1] + _c.shape[-1])).view(B, h.shape[1], -1)
+            self._update_latent_action_queue(latent)
+            return info
 
         if "action" in info:
             action_mask = info.get("action_mask")
@@ -427,6 +600,8 @@ class JEPA(nn.Module):
 
     def rollout(self, info, action_sequence, history_size: int = 1):
         """Rollout the model given an initial info dict and action sequence."""
+        if getattr(self, "explicit_mode", None) is not None and "lower_embed_0" in info:
+            return self.rollout_explicit(info, action_sequence, history_size)
 
         assert "pixels" in info, "pixels not in info_dict"
         H = info["pixels"].size(2)
@@ -445,23 +620,28 @@ class JEPA(nn.Module):
         emb = rearrange(emb, "b s ... -> (b s) ...").clone()
         act = rearrange(act_0, "b s ... -> (b s) ...")
         act_future = rearrange(act_future, "b s ... -> (b s) ...")
+        self._fd_offset = act.shape[1]                                                            # context actions: per-segment forced lengths start after them
 
         HS = history_size
-        segmented = hasattr(self, "dur_head")
+        segmented = hasattr(self, "dur_head") and not self.level1_segmented                # upper level: its head (or force_dur) picks the length
         durs = []
 
         def embed_actions(act_all):
             """Macro-action conditioning for every action so far; a segmented level adds the duration embedding of the length
-            its own head predicts from the state each action leaves from."""
+            its own head predicts from the state each action leaves from.  A segmented level 1 is conditioned on the planner's
+            block itself: the block's length is its duration."""
+            if self.level1_segmented:
+                return self.action_conditioning(act_all)[0]
             ae = self.action_embed(act_all)
             if not segmented:
                 return ae
             T_ = ae.shape[1]
             d = self.predict_duration(emb[:, :T_], ae)                                                # (BS, T_)
-            fd = getattr(self, "force_dur", None); fd = getattr(self, "_call_dur", None) if fd == "random" else fd
-            if fd: d = torch.full_like(d, int(fd))                                                          # control: plan at a chosen duration
+            fd = self._forced_dur(d)
+            if fd is not None: d = fd                                                                       # control: plan at a chosen duration (scalar or per env)
             if getattr(self, "min_dur", None): d = d.clamp(min=int(self.min_dur))                           # control: floor on head-chosen durations
             durs.append(d[:, -1]) if len(durs) < T_ else None
+            self._last_durs = d
             return ae + self.dur_embed((d.to(ae.dtype) / self.seg_d_max)[..., None])
 
         for t in range(n_steps):
@@ -469,6 +649,10 @@ class JEPA(nn.Module):
             emb_trunc = emb[:, -HS:]  # (BS, HS, D)
             act_trunc = act_emb[:, -HS:]  # (BS, HS, A_emb)
             pred_emb = self.predict(emb_trunc, act_trunc)[:, -1:]  # (BS, 1, D)
+            if self.factored and getattr(self, 'factored_on_embed', False):                                   # Nov 2: level-1 factored: u = embedded action, l = 1
+                pred_emb = self.factored_combine(emb[:, -1:], act_emb[:, -1:], torch.ones(emb.shape[0], 1, device=emb.device, dtype=emb.dtype), pred_emb)
+            elif self.factored:
+                pred_emb = self.factored_combine(emb[:, -1:], act[:, -1:], self._last_durs[:, -1:], pred_emb)
             emb = torch.cat([emb, pred_emb], dim=1)  # (BS, T+1, D)
 
             next_act = act_future[:, t : t + 1, :]  # (BS, 1, action_dim)
@@ -479,6 +663,10 @@ class JEPA(nn.Module):
         emb_trunc = emb[:, -HS:]  # (BS, HS, D)
         act_trunc = act_emb[:, -HS:]  # (BS, HS, A_emb)
         pred_emb = self.predict(emb_trunc, act_trunc)[:, -1:]  # (BS, 1, D)
+        if self.factored and getattr(self, 'factored_on_embed', False):                                   # Nov 2: level-1 factored: u = embedded action, l = 1
+            pred_emb = self.factored_combine(emb[:, -1:], act_emb[:, -1:], torch.ones(emb.shape[0], 1, device=emb.device, dtype=emb.dtype), pred_emb)
+        elif self.factored:
+            pred_emb = self.factored_combine(emb[:, -1:], act[:, -1:], self._last_durs[:, -1:], pred_emb)
         emb = torch.cat([emb, pred_emb], dim=1)
 
         pred_rollout = rearrange(emb, "(b s) ... -> b s ...", b=B, s=S)
@@ -486,8 +674,8 @@ class JEPA(nn.Module):
         if segmented:
             with torch.no_grad():
                 d_all = self.predict_duration(emb[:, :-1], self.action_embed(act))                    # (BS, T) length of every planned segment
-                fd = getattr(self, "force_dur", None); fd = getattr(self, "_call_dur", None) if fd == "random" else fd
-                if fd: d_all = torch.full_like(d_all, int(fd))
+                fd = self._forced_dur(d_all)
+                if fd is not None: d_all = fd
                 if getattr(self, "min_dur", None): d_all = d_all.clamp(min=int(self.min_dur))
             info["predicted_dur_0"] = rearrange(d_all, "(b s) t -> b s t", b=B, s=S)
 

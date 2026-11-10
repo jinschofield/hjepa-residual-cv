@@ -88,6 +88,75 @@ def _cut(scores, thr, d_min, d_max, n_steps):
     return bounds
 
 
+def hmatch_boundaries(errors: dict, n_steps: dict, target: dict, beta=1.0, ema_decay=0.8, seed=0, d_min=1, d_max=3):
+    """Histogram-matched error rule (Nov 3).  At each boundary b the next length d in d_min..d_max is drawn with
+    p(d) ~ pi_d * exp(beta * s_{b+d}), s = the one-step surprise score; pi is re-weighted after every episode so the running
+    histogram converges to `target` (dict length -> share).  beta = 0 is the random rule with histogram `target`."""
+    rng = np.random.default_rng(seed); ds = list(range(d_min, d_max + 1))
+    tgt = np.array([float(target.get(d, target.get(str(d), 0.0))) for d in ds]); tgt = tgt / tgt.sum()
+    adj = np.ones(len(ds)); counts = np.zeros(len(ds)); bounds = {}
+    for ep in sorted(errors):
+        s = scores_from_errors(errors[ep], ema_decay); T = n_steps[ep]; out, b = [0], 0
+        while True:
+            opts = [d for d in ds if b + d < T]
+            if not opts: break
+            w = np.array([tgt[d - d_min] * adj[d - d_min] * np.exp(beta * min(float(s[b + d]), 10.0)) for d in opts]); w = w / w.sum()
+            d = opts[rng.choice(len(opts), p=w)]; b += d; out.append(b); counts[d - d_min] += 1
+        bounds[ep] = np.array(out)
+        freq = counts / max(counts.sum(), 1.0); adj = np.clip(tgt / np.maximum(freq, 1e-3), 0.2, 5.0)       # drift correction
+    return BoundaryTable(bounds, n_steps, dict(mode="hmatch", target={str(d): float(t) for d, t in zip(ds, tgt)}, beta=float(beta), seed=int(seed)))
+
+
+def hdens_boundaries(errors: dict, n_steps: dict, target: dict, beta=1.0, seed=0, d_min=1, d_max=3, calibrate=True, z_precomputed: dict | None = None):
+    """Uncertainty-density rule (Nov 3, user): more waypoints where the lower level is uncertain.  At boundary b the local
+    uncertainty is z_b, the standardised log of the lower level's mean one-step error over the next d_max steps.  The next length
+    is drawn with p(d) ~ pi_d * exp(-beta * (d - mean_d) * z_b): high uncertainty favours short segments, low favours long.
+    pi is re-weighted after every episode so the running histogram converges to `target`; beta = 0 is the random rule."""
+    rng = np.random.default_rng(seed); ds = list(range(d_min, d_max + 1)); mid = float(np.mean(ds))
+    tgt = np.array([float(target.get(d, target.get(str(d), 0.0))) for d in ds]); tgt = tgt / tgt.sum()
+    loc = {}
+    for ep, e in errors.items():
+        e = np.asarray(e, dtype=float); e = np.where(np.isfinite(e), e, np.nan); T = len(e); w = np.full(T, np.nan)
+        for t in range(0, T - 1): w[t] = np.log(np.nanmean(e[t + 1 : t + 1 + d_max]) + 1e-8)
+        loc[ep] = w
+    allw = np.concatenate([v[~np.isnan(v)] for v in loc.values()]); mu, sd = float(allw.mean()), float(allw.std() + 1e-8)
+    zs = {ep: np.clip(np.nan_to_num((loc[ep] - mu) / sd, nan=0.0), -3.0, 3.0) for ep in errors}
+    if z_precomputed is not None:                                                # Nov 9 (UG-STR): an external per-step standardised score replaces the error window
+        zs = {ep: np.clip(np.nan_to_num(np.asarray(z_precomputed[ep], dtype=float), nan=0.0), -3.0, 3.0) for ep in errors}
+    def build(adj, rng):
+        bounds = {}; counts = np.zeros(len(ds))
+        for ep in sorted(errors):
+            T = n_steps[ep]; z = zs[ep]; out, b = [0], 0
+            while True:
+                opts = [d for d in ds if b + d < T]
+                if not opts: break
+                zb = float(z[b]) if b < len(z) else 0.0
+                p = np.array([tgt[d - d_min] * adj[d - d_min] * np.exp(-beta * (d - mid) * zb) for d in opts]); p = np.nan_to_num(p, nan=0.0, posinf=1e6); p = p / p.sum() if p.sum() > 0 else np.full(len(opts), 1.0 / len(opts))
+                d = opts[rng.choice(len(opts), p=p)]; b += d; out.append(b); counts[d - d_min] += 1
+            bounds[ep] = np.array(out)
+        return bounds, counts / max(counts.sum(), 1.0)
+    adj = np.ones(len(ds))                                                       # calibrate the per-length offsets so the realised histogram matches the target
+    for it in range(6 if calibrate else 1):
+        bounds, freq = build(adj, np.random.default_rng(seed))
+        if not calibrate or np.abs(freq - tgt).max() < 0.01: break
+        adj = np.clip(adj * (tgt / np.maximum(freq, 1e-3)), 1e-2, 1e2)
+    return BoundaryTable(bounds, n_steps, dict(mode="hdens", target={str(d): float(t) for d, t in zip(ds, tgt)}, beta=float(beta), seed=int(seed), mu=mu, sd=sd, adj=[float(x) for x in adj], passes=it + 1))
+
+
+def snap_boundaries(errors: dict, n_steps: dict, stride=2, ema_decay=0.8, shift=1, d_min=1, d_max=3):
+    """Surprise-aligned grid (Nov 3): start from a fixed grid and move each boundary by at most `shift` steps to the position
+    of highest surprise score in its window, keeping the order of boundaries and every length within d_min..d_max."""
+    bounds = {}
+    for ep in sorted(errors):
+        s = scores_from_errors(errors[ep], ema_decay); T = n_steps[ep]; grid = list(range(0, T, stride)); out = [0]
+        for g in grid[1:]:
+            lo, hi = max(out[-1] + d_min, g - shift), min(T - 1, g + shift, out[-1] + d_max)
+            if lo > hi: continue
+            cands = list(range(lo, hi + 1)); b = max(cands, key=lambda t: (float(s[t]), -abs(t - g))); out.append(b)
+        bounds[ep] = np.array(out)
+    return BoundaryTable(bounds, n_steps, dict(mode="snap", stride=int(stride), shift=int(shift)))
+
+
 def rule_boundaries(errors: dict, n_steps: dict, ema_decay=0.8, quantile=0.75, d_min=2, d_max=6, target_mean=None):
     scores = {ep: scores_from_errors(e, ema_decay) for ep, e in errors.items()}
     pos = np.concatenate([s[s > 0] for s in scores.values()]) if scores else np.zeros(0)

@@ -1,0 +1,19 @@
+# Push-T: 2-level H-JEPA trained end-to-end with a segmented level 2 (same segmentation block as ant_hjepa_l2_seg).
+defaults:
+- pusht_hjepa_l2
+- _self_
+output_model_name: pusht_hjepa_l2_seg
+planning_eval:
+  config_name: pusht_l2_seg
+level2:
+  segmentation:
+    mode: rule
+    stride: 2
+    d_min: 1
+    d_max: 3
+    target_mean: 2.0
+    quantile: 0.75
+    ema_decay: 0.8
+    hist: {"1": 0.25, "2": 0.5, "3": 0.25}
+    refresh: true
+    dur_loss_weight: 0.1

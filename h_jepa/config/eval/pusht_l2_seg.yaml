@@ -1,0 +1,20 @@
+# Push-T, segmented level 2: the paper's Push-T planner (pusht_l2) with level 1 planning the handed-down segment length and
+# executing it before replanning; schedule keeps the paper's 10-env-step interval.  Mirrors ant_l2_seg with Push-T's settings.
+defaults:
+- pusht_l2
+- _self_
+hierarchical_plan_config:
+  receding_horizon: 6
+  schedule_receding_horizon: 2
+  level1:
+    horizon: 2
+    pre_decay_horizon: 2
+    action_block: 5
+    cost_last_n: 1
+    action_cost_weight: 0.2
+  level2:
+    horizon: 8
+    action_block: 1
+    action_dim: 4
+    num_subgoals: 1
+    cost_last_n: 1

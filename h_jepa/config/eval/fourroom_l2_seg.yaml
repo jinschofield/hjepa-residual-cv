@@ -1,0 +1,21 @@
+# FourRoom Distractors, segmented level 2: the paper's planner (fourroom_l2) with level 1 planning the handed-down segment length and
+# executing it before replanning.  Mirrors pusht_l2_seg / cube_l2_seg with FourRoom's settings (level-1 horizon 2, level-2 horizon 12).
+defaults:
+- fourroom_l2
+- _self_
+hierarchical_plan_config:
+  receding_horizon: 6
+  schedule_receding_horizon: 2
+  level1:
+    horizon: 2
+    pre_decay_horizon: 2
+    action_block: 5
+    cost_last_n: 1
+    action_cost_weight: 0.0
+  level2:
+    horizon: 12
+    action_block: 1
+    action_dim: 4
+    num_subgoals: 1
+    cost_last_n: 1
+    horizon_one_goal_cost_space: upper

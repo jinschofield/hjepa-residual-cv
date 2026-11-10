@@ -1,0 +1,9 @@
+# M3 (Nov 2): fourroom_lewm on the door layout k05 ({'top': 46, 'bottom': 178, 'left': 73, 'right': 151})
+defaults:
+- fourroom_lewm
+- _self_
+output_model_name: fourroom_k05_lewm
+data:
+  dataset:
+    name: fourroom_k05_d1
+    val_name: fourroom_k05_d1_val

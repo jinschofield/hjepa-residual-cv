@@ -1,0 +1,15 @@
+# M3 (Nov 2): fourroom_l2_seg on the door layout k1 (doors top 36, bottom 188, left 90, right 134); data and tasks of that layout.
+defaults:
+- fourroom_l2_seg
+- _self_
+world:
+  door_positions:
+    top: 36
+    bottom: 188
+    left: 90
+    right: 134
+dataset:
+  stats: fourroom_k1_d1
+eval:
+  dataset_name: fourroom_k1_d1_val
+load_eval_trajs_path: assets/eval_trajs/fourroom/fourroom_k1_cross2_goal75_n50_d1.pt

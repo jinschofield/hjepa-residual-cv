@@ -1,0 +1,24 @@
+# Flat LeWM with level-1 blocks drawn from the receptive fields of the 2-level random hierarchy (level 1: 1 block = 5 env steps; level 2: 1/2/3 blocks at 0.6/0.3/0.1), equal weight per level -> 5/10/15 env steps at 0.8/0.15/0.05.  Planned at the held 5-step block.
+# Visual AntMaze: flat LeWM (one level) trained on variable-length env-action blocks (3-7 env steps; the paper's block is 5),
+# the single-level counterpart of ant_hjepa_l2_seg12. Planned with ant_flat at blocks of 5.
+defaults:
+- ant_lewm
+- _self_
+output_model_name: ant_lewm_seg1_rf
+level1:
+  segmentation:
+    mode: random
+    d_min: 5
+    d_max: 15
+    stride: 5
+    hist: {"5": 0.8, "10": 0.15, "15": 0.05}
+    refresh: true
+    dur_loss_weight: 0.1
+  action_encoder:
+    input_dim: ${level1.wm.action_dim}
+    output_dim: 40
+    max_chunk: 15
+    d_model: 64
+    nhead: 2
+    num_layers: 1
+    queue_size: 0

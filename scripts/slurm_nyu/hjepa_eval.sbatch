@@ -10,7 +10,7 @@
 # Official planning evaluation.  POLICY=<ckpt path or run dir>  EVALCFG=<config/eval name>  OUTDIR=<results dir>  SEED=<planner seed>
 export HJEPA_HOME=/scratch/js16012/hjepa_home TMPDIR=/scratch/js16012/tmp MUJOCO_GL=egl PYOPENGL_PLATFORM=egl PYTHONUNBUFFERED=1
 export MUJOCO_EGL_DEVICE_ID=${CUDA_VISIBLE_DEVICES%%,*}   # shared nodes: render on the GPU Slurm gave us, not EGL device 0
-case $(hostname -s) in gh101|gh102|gh107|gh109|gh111|gh113|gh114|gh118|gh120|gh121|gh131|gh132) echo "bad node $(hostname -s): bailing out in seconds so the requeue watcher resubmits (the rc-134 abort is node-specific; --exclude is not allowed here)"; exit 99;; esac
+case $(hostname -s) in gh101|gh102|gh106|gh107|gh109|gh111|gh112|gh113|gh114|gh118|gh119|gh120|gh121|gh131|gh132) echo "bad node $(hostname -s): bailing out in seconds so the requeue watcher resubmits (the rc-134 abort is node-specific; --exclude is not allowed here)"; exit 99;; esac
 cd /scratch/js16012/H-JEPA_official/h_jepa; SECONDS=0
 # The chunked eval resumes from its per-task chunk files, so an abort (rc 134, intermittent at a World re-creation in 3-level evals)
 # only costs the task in progress: retry in-process 3 times; the abort is tied to the GPU slot, so the job-level requeue (l3_eval_requeue.sh) handles the rest.

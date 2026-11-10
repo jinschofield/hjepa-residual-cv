@@ -1,0 +1,20 @@
+# OGBench Cube: 2-level H-JEPA with a segmented level 2 (same segmentation block as pusht_hjepa_l2_seg / ant_hjepa_l2_seg).
+# Used predictor-only by train_l3.py --level 2 on the frozen Cube level 1 (the segmentation block is overwritten from its arguments).
+defaults:
+- cube_hjepa_l2
+- _self_
+output_model_name: cube_hjepa_l2_seg
+planning_eval:
+  config_name: cube_l2_seg
+level2:
+  segmentation:
+    mode: rule
+    stride: 2
+    d_min: 1
+    d_max: 3
+    target_mean: 2.0
+    quantile: 0.75
+    ema_decay: 0.8
+    hist: {"1": 0.25, "2": 0.5, "3": 0.25}
+    refresh: true
+    dur_loss_weight: 0.1

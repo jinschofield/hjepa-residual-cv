@@ -1,0 +1,44 @@
+# Visual AntMaze: 3-level H-JEPA with random lengths at ALL levels (Oct 26, staged experiment variant a).  Level 1 trains on random
+# env-action blocks of 3/5/7 steps (short-biased), level 2 on random segments of 1-3 blocks, level 3 on random segments of 1-3 level-2
+# segments; every table is redrawn each epoch.  Validation and planning use fixed blocks of 5 and stride 2 at levels 2 and 3 (fd twins).
+defaults:
+- ant_hjepa_l3_seg
+- _self_
+output_model_name: ant_hjepa_l3_seg123
+level1:
+  segmentation:
+    mode: random
+    d_min: 3
+    d_max: 7
+    stride: 5
+    hist: {"3": 0.6, "5": 0.3, "7": 0.1}
+    refresh: true
+    dur_loss_weight: 0.1
+  action_encoder:
+    input_dim: ${level1.wm.action_dim}
+    output_dim: 40
+    max_chunk: 7
+    d_model: 64
+    nhead: 2
+    num_layers: 1
+    queue_size: 0
+level2:
+  action_encoder:
+    max_chunk: ${eval:'${level2.segmentation.d_max} + 1'}
+  segmentation:
+    mode: random
+    stride: 2
+    d_min: 1
+    d_max: 3
+    hist: {"1": 0.6, "2": 0.3, "3": 0.1}
+    refresh: true
+    dur_loss_weight: 0.1
+level3:
+  segmentation:
+    mode: random
+    stride: 2
+    d_min: 1
+    d_max: 3
+    hist: {"1": 0.6, "2": 0.3, "3": 0.1}
+    refresh: true
+    dur_loss_weight: 0.1
