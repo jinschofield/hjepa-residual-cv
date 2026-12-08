@@ -360,8 +360,10 @@ def _run_chunked_eval(
     }
 
     policy, gens = None, []
+    _sh = os.environ.get("HJEPA_SHARD")                                          # Dec 1: "i/k" = this process runs only every k-th chunk, offset i (several CPU jobs share one evaluation)
+    _si, _sk = (int(x) for x in _sh.split("/")) if _sh else (0, 1)
     for start, path in chunk_paths.items():
-        if path.exists():
+        if path.exists() or (start // chunk_size) % _sk != _si:
             continue
         end = min(start + chunk_size, n)
         if policy is None:
@@ -375,6 +377,7 @@ def _run_chunked_eval(
                 for s in getattr(solver, "level_solvers", {1: solver}).values()
                 if hasattr(s, "torch_gen")
             ]
+        os.environ["HJEPA_WPLOG_CHUNK"] = f"tasks_{start:03d}-{end:03d}"                # Dec 5: names the waypoint log of this chunk (read only when HJEPA_WPLOG is set)
         for gen, seed in gens:
             gen.manual_seed(seed + start)
         # shallow per-episode copies: evaluate_from_dataset reassigns their columns in place
@@ -382,6 +385,7 @@ def _run_chunked_eval(
         world = swm.World(**{**world_cfg, "num_envs": end - start, **_shift_kwargs()}, image_shape=image_shape)
         try:
             world.set_policy(policy)
+            if os.environ.get("HJEPA_ORACLE"): policy._orc_eps = [dict(ep) for ep in payload["data"][start:end]]   # Dec 1: the expert routes of this chunk's tasks, for the oracle waypoint
             t0 = time.time()
             with torch.enable_grad(), sdpa_kernel(SDPBackend.MATH):
                 metrics = world.evaluate_from_dataset(
@@ -405,6 +409,9 @@ def _run_chunked_eval(
         os.replace(tmp, path)  # atomic: a preemption never leaves a partial chunk file
         print(f"tasks {start}-{end}: success_rate {metrics['success_rate']:.1f}")
 
+    _missing = [p.name for p in chunk_paths.values() if not p.exists()]
+    if _missing:                                                                  # a shard finished before the others: the last one to finish, or a later call, writes the metrics
+        print(f"shard {_sh}: done; {len(_missing)} chunks of other shards are not finished yet, no metrics written"); return None
     chunks = [json.loads(p.read_text()) for p in chunk_paths.values()]
     successes = np.concatenate([np.asarray(c["episode_successes"], dtype=bool) for c in chunks])
     steps = np.concatenate([np.asarray(c["steps_to_success"], dtype=np.float64) for c in chunks])

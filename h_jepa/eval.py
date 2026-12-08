@@ -1,6 +1,6 @@
 import os
 
-os.environ['MUJOCO_GL'] = 'egl'
+os.environ['MUJOCO_GL'] = os.environ.get('HJEPA_MUJOCO_GL', 'egl')  # Dec 4: CPU nodes pass HJEPA_MUJOCO_GL=osmesa (software rendering); default unchanged
 
 import hydra
 from omegaconf import DictConfig
