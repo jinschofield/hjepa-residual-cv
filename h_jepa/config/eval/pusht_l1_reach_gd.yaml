@@ -1,0 +1,81 @@
+# Push-T: 2-level hierarchical planning, shared by H-JEPA and HWM.
+# Sample counts: best mean success rate under 100 TFLOPs/episode.
+cache_dir: ${oc.env:HJEPA_HOME}
+world:
+  env_name: swm/PushT-v1
+  num_envs: ${eval.num_eval}
+  max_episode_steps: ???
+  history_size: 1
+  frame_skip: 1
+dataset:
+  stats: pusht_expert_train
+  keys_to_cache:
+  - action
+  - proprio
+  - state
+  level1:
+    frameskip: 1
+    num_steps: 1
+seed: 42
+policy: null
+dump_eval_trajs_path: null
+load_eval_trajs_path: assets/eval_trajs/pusht/goal_offset_75_val.pt
+solver:
+  _target_: reach.planner.ReachHierarchicalSolver     # Nov 19: ID-WM-style subgoals + (det | flow) low level, all in the level-1 latent space
+  reach:
+    top: gen            # gen = generator proposes subgoals; goal = flat level-1 CEM straight to the goal
+    low: det            # det = authors' level-1 predictor; flow = conditional flow-matching predictor
+    gen_ckpt: /scratch/js16012/tmp/reach/gen_pusht.pt
+    flow_ckpt: /scratch/js16012/tmp/reach/cfm_pusht.pt
+    delta: 2            # blocks of 5 actions between subgoals (= the stride)
+    n_subgoals: 64
+    chain_len: 5
+    k_top: 4
+    w_feas: 1.0         # 0 = progress only
+    n_flow: 8
+    nfe: 4
+    beta: 0.0
+    pop: 300
+    elites: 30
+    rounds: 30
+    exec_blocks: 2
+    seed: ${seed}
+  solvers:
+    level1:
+      _target_: stable_worldmodel.solver.GradientSolver
+      n_steps: 90
+      batch_size: 1
+      var_scale: 1.0
+      num_samples: 25
+      action_noise: 0
+      device: cuda
+      seed: ${seed}
+      optimizer_cls:
+        _target_: hydra.utils.get_class
+        path: torch.optim.AdamW
+      optimizer_kwargs:
+        lr: 0.1
+hierarchical_plan_config:
+  receding_horizon: 2
+  level1:
+    horizon: 2
+    action_block: 5
+    cost_last_n: 1
+    action_cost_weight: 0.0
+eval:
+  num_eval: 50
+  goal_offset_steps: 75
+  eval_budget: 90
+  img_size: 224
+  dataset_name: pusht_expert_train
+  callables:
+  - method: _set_state
+    args:
+      state:
+        value: state
+  - method: _set_goal_state
+    args:
+      goal_state:
+        value: goal_state
+output:
+  dir: null

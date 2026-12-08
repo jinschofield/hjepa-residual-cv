@@ -316,3 +316,36 @@ def build_table(cfg_seg, model, dataset, episodes, device="cuda", normalize=None
         delta = split_pass(model, dataset, base, level, level_stride, device=device, normalize=normalize, d_max=int(cfg_seg.d_max))
         return split_boundaries(base, delta, cfg_seg.get("quantile"), cfg_seg.get("target_mean"), int(cfg_seg.d_min))
     raise ValueError(mode)
+
+
+def score_boundaries(scores: dict, n_steps: dict, target_mean=2.0, d_min=1, d_max=3, iters=30):
+    """Scoring rule (Nov 20): boundaries maximise the summed per-step score of the chosen waypoints minus lambda per segment, with every
+    segment length in [d_min, d_max]; lambda is found by bisection so that the mean segment length over all episodes equals target_mean.
+    scores: {episode: (T,) float32, NaN = undefined (replaced by the episode's median)}. Dynamic programme vectorised over episodes."""
+    eps = sorted(n_steps); Tm = max(n_steps[e] for e in eps); E = len(eps)
+    S = np.full((E, Tm), -1e9, np.float32)
+    for i, e in enumerate(eps):
+        s = np.asarray(scores.get(e, np.zeros(n_steps[e])), np.float32).copy(); med = np.nanmedian(s) if np.isfinite(s).any() else 0.0
+        s[~np.isfinite(s)] = med; S[i, : n_steps[e]] = s[: n_steps[e]]
+    Ts = np.array([n_steps[e] for e in eps]); lo, hi = float(np.nanmin(S[S > -1e8])) - 1.0, float(np.nanmax(S[S > -1e8])) + 1.0
+    def solve(lam):
+        V = np.full((E, Tm), -np.inf, np.float32); V[:, 0] = 0.0; arg = np.zeros((E, Tm), np.int64)
+        for t in range(1, Tm):
+            best, bl = np.full(E, -np.inf, np.float32), np.zeros(E, np.int64)
+            for L in range(d_min, d_max + 1):
+                if t - L < 0: break
+                cand = V[:, t - L] + S[:, t] - lam; better = cand > best; best[better] = cand[better]; bl[better] = L
+            V[:, t] = best; arg[:, t] = bl
+        bounds = {}; total_len = 0; total_seg = 0
+        for i, e in enumerate(eps):
+            T = Ts[i]; last = max(range(max(1, T - d_max), T), key=lambda t: V[i, t]) if T > 1 else 0
+            b = [last]
+            while b[-1] > 0: b.append(b[-1] - arg[i, b[-1]])
+            b = np.array(b[::-1], np.int64); bounds[e] = b; total_len += int(b[-1]); total_seg += len(b) - 1
+        return bounds, (total_len / max(total_seg, 1))
+    for _ in range(iters):                       # larger lambda -> fewer boundaries -> longer segments
+        lam = (lo + hi) / 2; bounds, mean = solve(lam)
+        if mean < target_mean: lo = lam
+        else: hi = lam
+    bounds, mean = solve((lo + hi) / 2)
+    return BoundaryTable(bounds, n_steps, dict(mode="score", target_mean=float(target_mean), lam=float((lo + hi) / 2), realised_mean=float(mean), d_min=int(d_min), d_max=int(d_max)))
