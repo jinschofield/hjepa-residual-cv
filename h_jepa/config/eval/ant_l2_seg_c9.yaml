@@ -1,0 +1,7 @@
+# Visual AntMaze, two-level planning with a segmented top level, goals 9 maze cells from the start (Dec 8: OOD level; no training trajectory spans more than 5 cells; planner unchanged; budget = 125 x cells - 25).
+defaults:
+- ant_l2_seg
+- _self_
+load_eval_trajs_path: assets/eval_trajs/ood_pieces/ant_cells9_n50.pt
+eval:
+  eval_budget: 1100

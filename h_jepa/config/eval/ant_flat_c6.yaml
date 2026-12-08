@@ -1,0 +1,7 @@
+# Visual AntMaze, flat level-1 planning, goals 6 maze cells from the start (Dec 8: OOD level; same tasks and budget as ant_l2_seg_c6).
+defaults:
+- ant_flat
+- _self_
+load_eval_trajs_path: assets/eval_trajs/ood_pieces/ant_cells6_n50.pt
+eval:
+  eval_budget: 725
