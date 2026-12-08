@@ -7,16 +7,25 @@ from torch.utils.flop_counter import FlopCounterMode
 from train_l3 import Cache
 from models.jepa import segment_states_and_actions
 H = os.environ["HJEPA_HOME"]; dev = "cuda"
-ARMS = {"lifted fixed 4 (l3d_fixed4_wh)": ("ant/l3d_fixed4_wh", f"{H}/l3cache/dense_l2uni_val.pt", 4, 7),
-        "lifted uniform 1-7 (l3d_uni7_wh)": ("ant/l3d_uni7_wh", f"{H}/l3cache/dense_l2uni_val.pt", 4, 7),
-        "old chunking fixed 2 on our level 2 (l3s_fixed2_wh)": ("ant/l3s_fixed2_wh", f"{H}/l3cache/l2uni_std_val.pt", 2, 2),
-        "old chunking uniform 1-3 on authors' level 2 (l3_rand_uni)": ("ant/l3_rand_uni", f"{H}/l3cache/val.pt", 2, 3)}
+ARMS = {}   # label: (run, cache, held, level) -- every arm of the lengths-past-three comparison (Nov 12); missing checkpoints are skipped
+for env, p, l1c, dense, std in (("ant", "", "l1_val.pt", "dense_l2uni_val.pt", "l2uni_std_val.pt"), ("pusht", "pusht_", "pusht_l1_val.pt", "dense_pusht_l2uni_val.pt", None), ("cube", "cube_", "cube_l1_val.pt", "dense_cube_l2uni_val.pt", None), ("fourroom", "fourroom_", "fourroom_l1_val.pt", "dense_fourroom_l2uni_val.pt", None)):
+    for lab, run, held in (("level 2 fixed 2", f"{p}l2o_fixed2", 2), ("level 2 uniform 1-3", f"{p}l2o_rand_uni", 2), ("level 2 sparse fixed 4", f"{p}l2o_sp_fixed4_wh", 4), ("level 2 sparse uniform 1-7", f"{p}l2o_sp_uni7_wh", 4), ("level 2 sparse density 1-7", f"{p}l2o_sp_hd3_wh", 4)):
+        ARMS[f"{env}: {lab} ({run})"] = (f"{env}/{run}", f"{H}/l3cache/{l1c}", held, 2)
+    for lab, run, held in (("lifted fixed 4", f"{p}l3d_fixed4_wh", 4), ("lifted uniform 1-7", f"{p}l3d_uni7_wh", 4), ("lifted density 1-7", f"{p}l3d_hd3_wh", 4), ("lifted fixed 2", f"{p}l3d_fixed2_wh", 2), ("lifted uniform 1-3", f"{p}l3d_uni3_wh", 2)):
+        ARMS[f"{env}: {lab} ({run})"] = (f"{env}/{run}", f"{H}/l3cache/{dense}", held, 3)
+    if std:
+        ARMS[f"{env}: old chunking fixed 2 on our level 2 (l3s_fixed2_wh)"] = (f"{env}/l3s_fixed2_wh", f"{H}/l3cache/{std}", 2, 3); ARMS[f"{env}: old chunking uniform 1-3 on our level 2 (l3s_rand_uni_wh)"] = (f"{env}/l3s_rand_uni_wh", f"{H}/l3cache/{std}", 2, 3)
+        ARMS[f"{env}: old chunking uniform 1-3 on authors' level 2 (l3_rand_uni)"] = (f"{env}/l3_rand_uni", f"{H}/l3cache/val.pt", 2, 3); ARMS[f"{env}: old chunking fixed 2 on authors' level 2 (l3_fixed2)"] = (f"{env}/l3_fixed2", f"{H}/l3cache/val.pt", 2, 3)
 def count(fn):
     fc = FlopCounterMode(display=False)
     with fc: fn()
     return fc.get_total_flops()
-for label, (run, cache_path, held, d_max) in ARMS.items():
-    name = run.split("/")[1]; m = torch.load(f"{H}/ckpts/{run}/seed42/{name}_object.ckpt", map_location="cpu", weights_only=False).to(dev); jepa = m.get_level(3)
+for label, (run, cache_path, held, level) in ARMS.items():
+    name = run.split("/")[1]; ck = f"{H}/ckpts/{run}/seed42/{name}_object.ckpt"
+    if not (os.path.exists(ck) and os.path.exists(cache_path)): print(f"{label}: skipped (missing checkpoint or cache)", flush=True); continue
+    m = torch.load(ck, map_location="cpu", weights_only=False).to(dev); jepa = m.get_level(level)
+    if not hasattr(jepa, "action_encoder") or not hasattr(jepa.action_encoder, "pos"): print(f"{label}: skipped (not a segmented level)", flush=True); continue
+    d_max = jepa.action_encoder.pos.shape[0] - 1                                     # the model's own max chunk (fixed 4 -> 4, uniform 1-7 -> 7, old chunking 2 / 3)
     cache = Cache(cache_path, dev); B, hist = 128, 3; L = hist * d_max + 1
     starts = torch.as_tensor(np.random.default_rng(0).choice([cache.off[e] for e in cache.eps if cache.T2[e] > L + 1], size=B), device=dev)
     emb, act = cache.span(starts, L); seg = torch.full((B, hist), held, device=dev, dtype=torch.long)
