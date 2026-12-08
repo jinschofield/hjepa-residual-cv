@@ -1,0 +1,109 @@
+{
+ "ant3": {
+  "tasks": 50,
+  "declared": {
+   "3": 50
+  },
+  "recomputed": {
+   "3": 50
+  },
+  "steps": [
+   62,
+   77,
+   116
+  ],
+  "budget": 350,
+  "pairs": 32
+ },
+ "ant6": {
+  "tasks": 50,
+  "declared": {
+   "6": 50
+  },
+  "recomputed": {
+   "6": 50
+  },
+  "steps": [
+   120,
+   154,
+   264
+  ],
+  "budget": 725,
+  "pairs": 41
+ },
+ "ant9": {
+  "tasks": 50,
+  "declared": {
+   "9": 50
+  },
+  "recomputed": {
+   "9": 50
+  },
+  "steps": [
+   190,
+   232,
+   326
+  ],
+  "budget": 1100,
+  "pairs": 23
+ },
+ "fourroom1": {
+  "tasks": 50,
+  "stored": {
+   "1": 50
+  },
+  "recomputed": {
+   "1": 50
+  },
+  "closed": {
+   "None": 28,
+   "bottom": 3,
+   "top": 6,
+   "right": 9,
+   "left": 4
+  },
+  "frames": {
+   "36": 50
+  },
+  "budget": 98
+ },
+ "fourroom2": {
+  "tasks": 50,
+  "stored": {
+   "2": 50
+  },
+  "recomputed": {
+   "2": 50
+  },
+  "closed": {
+   "None": 14,
+   "top": 10,
+   "bottom": 12,
+   "left": 9,
+   "right": 5
+  },
+  "frames": {
+   "76": 50
+  },
+  "budget": 210
+ },
+ "fourroom3": {
+  "tasks": 50,
+  "stored": {
+   "3": 50
+  },
+  "recomputed": {
+   "3": 50
+  },
+  "closed": {
+   "bottom": 11,
+   "left": 17,
+   "right": 11,
+   "top": 11
+  },
+  "frames": {
+   "116": 50
+  },
+  "budget": 322
+ }
+}
