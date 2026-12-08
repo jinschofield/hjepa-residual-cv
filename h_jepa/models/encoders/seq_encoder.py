@@ -145,12 +145,13 @@ class FlattenedSequenceEncoder(nn.Module):
 class SequenceMLPEncoder(nn.Module):
     """Flatten each fixed-length chunk (B, T, L, C) and compress it with an MLP."""
 
-    def __init__(self, output_dim, hidden_dims, input_dim, temporal_stride, final_ln=True, trunc_normal_init=False):
+    def __init__(self, output_dim, hidden_dims, input_dim, temporal_stride, final_ln=True, trunc_normal_init=False, max_chunk=None):
         super().__init__()
         (hidden_dim,) = hidden_dims
         self.output_dim = int(output_dim)
+        self.max_chunk = int(max_chunk) if max_chunk else None      # segmented pipeline (Oct 27, DROID): variable-length chunks zero-padded to max_chunk
         self.net = MLP(
-            input_dim=int(temporal_stride) * int(input_dim),
+            input_dim=(self.max_chunk or int(temporal_stride)) * int(input_dim),
             hidden_dim=int(hidden_dim),
             output_dim=self.output_dim,
             norm_fn=None,
@@ -162,5 +163,11 @@ class SequenceMLPEncoder(nn.Module):
 
     def forward(self, inputs, padding_mask=None):
         B, T, L, C = inputs.shape
+        mc = getattr(self, "max_chunk", None)
+        if mc is not None and L != mc:                                 # pad (zeros = masked steps) or cut to the fixed width
+            inputs = torch.nn.functional.pad(inputs, (0, 0, 0, mc - L)) if L < mc else inputs[:, :, :mc]
+            L = mc
+        if padding_mask is not None and padding_mask.shape[-1] == L:
+            inputs = inputs * (~padding_mask)[..., None].to(inputs.dtype)
         z = self.net(inputs.reshape(B * T, L * C))  # [B*T, output_dim]
         return z.reshape(B, T, self.output_dim)  # [B, T, output_dim]

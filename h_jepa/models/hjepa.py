@@ -171,20 +171,25 @@ class HJEPA(nn.Module):
 			needed = kept[level - 1] | {t * stride + k for t in needed for k in range(window)}
 		return crop_starts, sorted(needed)
 
-	def _encode_level1(self, info: dict, key: str, frame_indices) -> None:
+	def _encode_level1(self, info: dict, key: str, frame_indices, seg_len=None) -> None:
 		"""Run the level-1 encoder on the given frames (all of them when dense) and
 		scatter the results into zero-filled full-length embed_1 / pixel_embed_1 /
 		proprio_embed_1.
 		Actions are encoded on the full stream (cheap, and higher-level pooling
-		needs every chunk)."""
+		needs every chunk).  `seg_len`: block lengths of a segmented level 1."""
 		ref = info[key]
 		idx = torch.as_tensor(frame_indices, device=ref.device, dtype=torch.long)
 		sparse_info = dict(info)
 		sparse_info[key] = ref.index_select(1, idx)
 		if "proprio" in info:
 			sparse_info["proprio"] = info["proprio"].index_select(1, idx)
+		if seg_len is not None:
+			sparse_info["seg_len"] = seg_len
 
 		level_out = self.jepas[0].encode(sparse_info, key=key)
+		for output_name in ("dur_logits", "seg_len", "seg_latent"):                       # segmented level 1: duration head targets / logits
+			if f"{output_name}_0" in level_out:
+				info[f"{output_name}_1"] = level_out[f"{output_name}_0"]
 
 		seq_len = ref.size(1)
 		for output_name in ("embed", "pixel_embed", "proprio_embed"):
@@ -244,8 +249,8 @@ class HJEPA(nn.Module):
 		level1_working_keys = set(level_info)
 
 		seq_len = level_info["pixels"].size(1)
-		if "seg_len" in info:                         # segmented upper level: it picks its own boundary frames, so encode the whole span
-			level_info["seg_len"] = info["seg_len"]
+		l1_seg_len = level_info.pop("seg_len", None)   # segmented level 1: block lengths came in as seg_len_level1
+		if "seg_len" in info or l1_seg_len is not None:   # segmented level: it picks its own boundary frames, so encode the whole span
 			sparse_level1_encode = False
 		if sparse_level1_encode:
 			crop_starts, frame_indices = self._draw_crops_and_level1_frames(
@@ -253,19 +258,33 @@ class HJEPA(nn.Module):
 			)
 		else:
 			crop_starts, frame_indices = {}, range(seq_len)
-		self._encode_level1(level_info, "pixels", frame_indices)
+		self._encode_level1(level_info, "pixels", frame_indices, seg_len=l1_seg_len)
+		if "seg_len" in info:                         # segmented upper level: its lengths, in level-1 steps
+			level_info["seg_len"] = info["seg_len"]
 
+		generic_seg_consumed = False
 		for level in range(2, self.num_levels + 1):
 			jepa = self.jepas[level - 1]
+			if f"seg_len{level}" in info:                 # Oct 26: a second segmented upper level gets its own lengths (seg_len3: level 3 over level-2 segments)
+				level_info["seg_len"] = info[f"seg_len{level}"]
+			elif generic_seg_consumed:
+				level_info.pop("seg_len", None)
 			level_info["action"] = level_info[f"action_{level - 1}"]
 			if self._level_uses_proprio(level):
 				level_info[jepa.encoder.proprio_key] = level_info[f"proprio_embed_{level - 1}"]
 
+			gs = float(getattr(jepa, "input_grad_scale", 1.0))                         # M1 (Nov 2): scale the gradient this level sends into the level below
+			if gs != 1.0:
+				enc_info = {k: (v.detach() + gs * (v - v.detach()) if torch.is_tensor(v) and v.requires_grad else v) for k, v in level_info.items()}   # same values, gradient times gs (state, action, proprio inputs)
+			else:
+				enc_info = level_info
 			level_out = jepa.encode(
-				level_info,
+				enc_info,
 				key=self._get_level_input_key(level),
 				chunk_temporal_inputs=True,
 			)
+			if "seg_len" in level_info and hasattr(jepa, "dur_head") and not jepa.level1_segmented and f"seg_len{level}" not in info:
+				generic_seg_consumed = True
 			self._store_chunked_state_outputs(level_info, level_out, level)
 			for output_name in ("embed", "pixel_embed", "proprio_embed", "dur_logits", "seg_len", "seg_latent"):
 				if f"{output_name}_0" in level_out:

@@ -301,6 +301,13 @@ def restore_agent(agent, restore_path, restore_epoch):
         )
 
     params_path = f'{candidates[0]}/params_{restore_epoch}.pkl'
+    try:  # the OGBench expert pickles were written by an older JAX whose ShapedArray carried `named_shape`; newer JAX rejects the keyword
+        from jax._src import core as _jax_core
+        _orig_update = _jax_core.ShapedArray.update
+        def _update(self, **kw): kw.pop('named_shape', None); return _orig_update(self, **kw)
+        _jax_core.ShapedArray.update = _update
+    except Exception:
+        pass
     with open(params_path, 'rb') as f:
         load_dict = pickle.load(f)
 
