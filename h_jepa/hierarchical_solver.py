@@ -33,6 +33,9 @@ def _l1_noise(z):
 
 def build_hierarchical_solver(cfg: Any, model: Any) -> "HierarchicalSolver":
     """Build one GradientSolver per level from cfg.solver.solvers.levelN."""
+    if str(cfg.solver.get('_target_', '')).endswith('ReachHierarchicalSolver'):          # Nov 19: reachability-grounded planner in the level-1 latent space
+        from reach.planner import build_reach_solver
+        return build_reach_solver(cfg, model)
     level_models = [model.get_level(level) for level in range(1, model.num_levels + 1)]
     level_solvers = {}
     for level, level_model in enumerate(level_models, start=1):
@@ -100,7 +103,45 @@ class HierarchicalSolver:
         """Make solver callable, forwarding to solve()."""
         return self.solve(*args, **kwargs)
 
-    def solve(
+    def solve(self, info_dict: dict, steps_taken: int, eval_budget: int) -> dict:
+        """One planning call. With the top segmented level's force_dur == 'ppe' (Nov 15, predicted-performance-error rule after Meirhaeghe,
+        J. Neurosci. 2026): plan the whole stack once per candidate segment length, longest first; the lower level's final planning cost for
+        the handed-down subgoal is its predicted performance error (distance between its predicted end state and the desired one, before
+        anything is executed). Per env, keep the longest length whose log PPE is at or below the running quantile HJEPA_PPE_Q (default 0.5)
+        of every PPE seen so far in this evaluation; if none qualifies, the length with the lowest PPE. Warm-up (first 10 samples): the
+        middle length. Everything else goes through _solve_pass unchanged."""
+        segm = [m for m in self.level_models if hasattr(m, 'seg_d_max')]
+        top = self.level_models[-1]
+        if not segm or getattr(top, 'force_dur', None) != 'ppe':
+            return self._solve_pass(info_dict, steps_taken, eval_budget)
+        lo, hi = int(top.seg_d_min), int(top.seg_d_max); mid = (lo + hi) // 2; cands = list(range(hi, lo - 1, -1))
+        q = float(os.environ.get('HJEPA_PPE_Q', '0.5') or 0.5); hist = _ADAPT_HIST.setdefault('ppe', []); counts = _ADAPT_HIST.setdefault('ppe_counts', {})
+        runs = []
+        for d in cands:
+            for m in segm: m.force_dur = d; m._call_dur = d
+            out = self._solve_pass(info_dict, steps_taken, eval_budget)
+            cost = self._last_l1_cost.detach().float().cpu()                                                     # (B,) the lower level's predicted performance error
+            runs.append((d, out['actions'], cost, getattr(self, '_l1_pred_blocks', None), getattr(self, '_exec_blocks', None)))
+        for m in segm: m.force_dur = 'ppe'
+        B = runs[0][2].shape[0]; C = torch.stack([r[2] for r in runs], 1); L = torch.log(C.clamp_min(1e-8))        # (B, n)
+        hist.extend(L.reshape(-1).tolist())
+        if len(hist) >= 10 * len(cands):
+            thr = torch.quantile(torch.tensor(hist), q); ok = L <= thr                                                 # (B, n), candidates longest first
+            first_ok = torch.where(ok.any(1), ok.float().argmax(1), C.argmin(1)); pick = first_ok
+        else:
+            pick = torch.full((B,), cands.index(mid), dtype=torch.long)
+        dsel = torch.tensor(cands)[pick]
+        for v in dsel.tolist(): counts[v] = counts.get(v, 0) + 1
+        n = sum(counts.values())
+        if n % 50 == 0: print(f"metrics ppe lengths after {n} choices: {dict(sorted(counts.items()))} (threshold on log PPE at q={q}, {len(hist)} samples)", flush=True)
+        k = int(dsel.min().item()); pl = pick.tolist()
+        acts = torch.stack([runs[pl[e]][1][e, :k] for e in range(B)], 0)                                               # (B, k, A): per env, the first k blocks of its chosen run
+        preds = [r[3] for r in runs]
+        if all(torch.is_tensor(p) for p in preds): self._l1_pred_blocks = torch.stack([preds[pl[e]][e, :k] for e in range(B)], 0)
+        self._exec_blocks = k
+        return {'actions': acts}
+
+    def _solve_pass(
         self,
         info_dict: dict,
         steps_taken: int,
@@ -133,6 +174,12 @@ class HierarchicalSolver:
         )
         obs_embeddings = self._encode_all_levels(info_dict=info_dict, key='pixels')
         goal_embeddings = self._encode_all_levels(info_dict=info_dict, key='goal')
+        if os.environ.get('HJEPA_DUMP'):                      # Nov 29: save the encoded observation and goal of every planning call (all levels), for offline checks on the evaluation tasks
+            import torch as _t
+            if not hasattr(self, '_dump'): self._dump = []
+            self._dump.append({'steps_taken': int(steps_taken), 'obs': {k: v.detach().float().cpu() for k, v in obs_embeddings.items() if _t.is_tensor(v)},
+                               'goal': {k: v.detach().float().cpu() for k, v in goal_embeddings.items() if _t.is_tensor(v)}})
+            if len(self._dump) % 25 == 0 or int(steps_taken) == 0: _t.save(self._dump, os.environ['HJEPA_DUMP'])
 
         for m in self.level_models:                                   # control: random planning duration, one draw per call ('random' = every trained length; 'random:2,3' = from that set)
             _fd = getattr(m, 'force_dur', None)
@@ -148,6 +195,7 @@ class HierarchicalSolver:
                 self._event_mode = True
                 d = self._adaptive_length(obs_embeddings, int(m.seg_d_min), int(m.seg_d_max), steps_taken, down=True, count=False)
                 self._event_trigger = bool((d < mid).any()) or steps_taken == 0
+        _wp_top = None
         top_log = None
         if os.environ.get('HJEPA_DIAG'):                      # ambition diagnostics at the top level (per planning call)
             Lt = len(self.level_models); o = obs_embeddings[f'embed_{Lt}'][:, -1].cpu(); gg = goal_embeddings[f'embed_{Lt}'][:, -1].cpu()   # solver predictions are returned on the cpu
@@ -231,6 +279,15 @@ class HierarchicalSolver:
                     # upper level was not optimizing toward goal_embeddings[level+1].
                     next_goal[:, -1] = goal_embeddings[f'embed_{level + 1}'].squeeze(1)
                     this_level_anchored = True
+                if 'orc_goal' in info_dict and level == len(self.level_models) - 1:              # Dec 1: oracle waypoint: the true route state, encoded as the goal is, replaces the top level's waypoint
+                    _oi = {'goal': info_dict['orc_goal']}
+                    if 'orc_goal_proprio' in info_dict: _oi['goal_proprio'] = info_dict['orc_goal_proprio']
+                    with torch.no_grad(): _oe = self._encode_all_levels(info_dict=_oi, key='goal')[f'embed_{level + 1}'][:, -1].to(next_goal.device, next_goal.dtype)
+                    _og = _oe.view(next_goal.shape[0], *([1] * (next_goal.ndim - 2)), -1)
+                    if steps_taken == 0 or os.environ.get('HJEPA_ORACLE_DEBUG'):
+                        _o0 = obs_embeddings[f'embed_{level + 1}'][:, -1].to(next_goal.device, next_goal.dtype).view(_og.shape); _gg = goal_embeddings[f'embed_{level + 1}'][:, -1].to(next_goal.device, next_goal.dtype).view(_og.shape)
+                        print(f"oracle waypoint: |model waypoint - oracle| / |oracle - obs| = {float(((next_goal[:, :1] - _og) ** 2).sum(-1).sqrt().mean() / ((_og - _o0) ** 2).sum(-1).sqrt().mean().clamp_min(1e-8)):.2f} | |oracle - obs| / |goal - obs| = {float(((_og - _o0) ** 2).sum(-1).sqrt().mean() / ((_gg - _o0) ** 2).sum(-1).sqrt().mean().clamp_min(1e-8)):.2f}", flush=True)
+                    next_goal = _og.expand_as(next_goal).clone()
                 amb = float(os.environ.get('HJEPA_AMBITION', '0') or 0)                       # stretch factor k: waypoint moved to o + k (w - o) along the planner's own direction
                 mix = float(os.environ.get('HJEPA_GOALMIX', '0') or 0)                         # goal mix m: the direction (w - o) is rotated toward (g - o); m = 1 points straight at the goal, the distance from o is kept
                 if (amb or mix) and level == len(self.level_models) - 1:
@@ -323,6 +380,7 @@ class HierarchicalSolver:
             upper_anchored = this_level_anchored
             skipped_goal_level = None
             subgoal_latents = result['predictions']['predicted_embed_0']
+            if level == top and top > 1: _wp_top = (subgoal_latents, int(planning_horizon))            # Dec 5: logging only (HJEPA_WPLOG)
             if top_log is not None and level == len(self.level_models):
                 sg = subgoal_latents[:, 0, 1] if subgoal_latents.ndim == 4 else subgoal_latents[:, 1]       # first predicted waypoint
                 o = obs_embeddings[f'embed_{level}'][:, -1].cpu(); gg = goal_embeddings[f'embed_{level}'][:, -1].cpu()
@@ -353,6 +411,10 @@ class HierarchicalSolver:
         if os.environ.get('HJEPA_DIAG') and top_log is not None:
             with open(os.environ['HJEPA_DIAG'], 'a') as fh: fh.write(json.dumps(top_log) + '\n')
         actions = result['actions']
+        if os.environ.get('HJEPA_WPLOG'):                     # Dec 5: logging only; record the real encoded state, the goal and the top level's chosen waypoints at every planning call
+            try: self._wplog_add(info_dict, obs_embeddings, goal_embeddings, _wp_top, steps_taken, getattr(self, '_exec_blocks', None), int(actions.shape[1]))
+            except Exception as _e: print(f"wplog error: {_e!r}", flush=True)
+        self._last_l1_cost = result.get('best_cost', None)                       # Nov 15: the lowest planned level's predicted performance error (PPE rule)
         if getattr(self, '_exec_blocks', None):
             actions = actions[:, :self._exec_blocks]         # the policy executes the first predicted segment, then replans
         # early-stop rule (HJEPA_EARLYSTOP): keep the level-1 plan's predicted latent after each block, so the policy can compare
@@ -434,6 +496,36 @@ class HierarchicalSolver:
 
     def reset_prediction_error_state(self):
         self._es_ema = None
+
+    def _wplog_flush(self):
+        import torch as _t
+        if getattr(self, '_wplog', None):
+            os.makedirs(os.environ['HJEPA_WPLOG'], exist_ok=True); _t.save(self._wplog, os.path.join(os.environ['HJEPA_WPLOG'], f"{self._wplog_tag}.pt"))
+
+    def _wplog_add(self, info_dict, obs_e, goal_e, wp_top, steps_taken, exec_blocks, n_actions):
+        """Dec 5 (HJEPA_WPLOG=dir): per planning call, the real top-level and level-1 latents of the observation and the goal, the top level's first and
+        last predicted waypoint, and every small numeric entry of the info dict (true state).  Reads only; one file per evaluation chunk."""
+        import atexit
+        import numpy as _np
+        Lt = len(self.level_models); tag = os.environ.get('HJEPA_WPLOG_CHUNK', 'all')
+        if getattr(self, '_wplog_tag', None) != tag:
+            self._wplog_flush(); self._wplog_tag = tag; self._wplog = []
+            if not getattr(self, '_wplog_reg', False): atexit.register(self._wplog_flush); self._wplog_reg = True
+        f = lambda x: x.detach().float().cpu().clone()
+        rec = {'steps_taken': int(steps_taken), 'o': f(obs_e[f'embed_{Lt}'][:, -1]), 'g': f(goal_e[f'embed_{Lt}'][:, -1]), 'o1': f(obs_e['embed_1'][:, -1]), 'g1': f(goal_e['embed_1'][:, -1]),
+               'exec_blocks': exec_blocks, 'n_actions': n_actions}
+        if wp_top is not None:
+            lat = wp_top[0][:, 0] if wp_top[0].ndim == 4 else wp_top[0]
+            rec.update(w1=f(lat[:, 1] if lat.shape[1] > 1 else lat[:, 0]), wend=f(lat[:, -1]), n_pred=int(lat.shape[1]), top_horizon=wp_top[1])
+        st = {}
+        for k, v in info_dict.items():
+            if 'pixel' in k or k == 'goal' or not (torch.is_tensor(v) or isinstance(v, _np.ndarray)): continue
+            if isinstance(v, _np.ndarray) and v.dtype.kind not in 'fiub': continue
+            a = torch.as_tensor(v)
+            if a.dtype != torch.bool and not a.dtype.is_floating_point and a.dtype not in (torch.int32, torch.int64): continue
+            if a.numel() <= 512: st[k] = a.detach().float().cpu().clone()
+        rec['info'] = st; self._wplog.append(rec)
+        if len(self._wplog) % 20 == 0: self._wplog_flush()
 
     def _level_plan_config(self, level: int) -> Any:
         """Return planning config for a specific hierarchy level."""
@@ -621,7 +713,42 @@ class LevelCostModel(nn.Module):
 
     def get_latent_action_queue(self) -> torch.Tensor | None:
         """Forward latent-action queue access to the wrapped level model."""
+        _qo = os.environ.get("QUEUE_OVERRIDE")                                                         # Dec 6: replace the top level's stored codes (save_len2_queue.py): the
+        if _qo and self.level == int(os.environ.get("QUEUE_OVERRIDE_LEVEL", 2)):                        # planner's start and clip box then come from length-2 codes only
+            if not hasattr(self, "_qo"):
+                self._qo = torch.load(_qo, map_location="cpu", weights_only=False)["codes"].float(); print(f"queue override: level {self.level} {tuple(self._qo.shape)} from {_qo}", flush=True)
+            q = self.model.get_latent_action_queue()
+            _parts = os.environ.get("QUEUE_OVERRIDE_PARTS")                                            # Dec 7: swap only some of the planner's stored-set statistics (mean, std, box);
+            if _parts and torch.is_tensor(q) and q.numel() > 0:                                        # unset = all three = the Dec 6 behaviour below, unchanged
+                return self._queue_override_parts(q, _parts)
+            return self._qo.to(q.device if torch.is_tensor(q) else "cpu")
         return self.model.get_latent_action_queue()
+
+    def _queue_override_parts(self, q: torch.Tensor, parts: str) -> torch.Tensor:
+        """QUEUE_OVERRIDE_PARTS = list out of mean, std, box (separated by ',', '+' or blanks).  The planner (stable_worldmodel/solver/gd.py) reads the stored set
+        twice: _get_action_prior_stats takes mean and std (start point and start-noise size), _get_action_clip_bounds takes the 2% / 98% quantiles (clip box).
+        Named parts come from the override file, the others stay the model's own.  For the first caller the own queue is moved and rescaled per dimension so that
+        its mean and std are exactly the wanted ones; for the second the queue whose quantiles are wanted is returned whole; any other caller gets the own queue."""
+        import re, sys
+        want = {x for x in re.split(r"[,+\s]+", parts.strip().lower()) if x}; bad = want - {"mean", "std", "box"}
+        assert want and not bad, f"QUEUE_OVERRIDE_PARTS: unknown part(s) {sorted(bad)} in {parts!r}"
+        own = q.detach().float(); ov = self._qo.to(own.device)
+        if not hasattr(self, "_qo_parts"):
+            st = lambda x: (x.mean(0), x.std(0, unbiased=False).clamp_min(1e-4), torch.quantile(x, 0.98, dim=0) - torch.quantile(x, 0.02, dim=0))
+            (m0, s0, b0), (m1, s1, b1) = st(own), st(ov); mean = m1 if "mean" in want else m0; std = s1 if "std" in want else s0
+            self._qo_parts = {"stats": (own - m0) / s0 * std + mean, "box": ov if "box" in want else own}
+            m_, s_, _ = st(self._qo_parts["stats"]); b_ = st(self._qo_parts["box"])[2]; f = lambda v: "[" + " ".join(f"{float(x):.4f}" for x in v) + "]"
+            print("wplog queue override parts: " + " ".join(f"{k}={'override' if k in want else 'own'}" for k in ("mean", "std", "box"))
+                  + f" | mean used {f(m_)} own {f(m0)} override {f(m1)} | std used {f(s_)} own {f(s0)} override {f(s1)} | box width used {f(b_)} own {f(b0)} override {f(b1)}", flush=True)
+        fr, caller = sys._getframe(2), None
+        for _ in range(4):
+            if fr is None: break
+            if fr.f_code.co_name in ("_get_action_prior_stats", "_get_action_clip_bounds"): caller = fr.f_code.co_name; break
+            fr = fr.f_back
+        kind = {"_get_action_prior_stats": "stats", "_get_action_clip_bounds": "box"}.get(caller, "own")
+        if kind not in self._qo_parts.setdefault("seen", set()):
+            self._qo_parts["seen"].add(kind); print(f"wplog queue override parts caller: {caller} -> {kind}", flush=True)
+        return q if kind == "own" else self._qo_parts[kind].to(q.device)
 
     def get_cost(self, info_dict: dict, action_candidates: torch.Tensor) -> torch.Tensor:
         info_dict = self.rollout(info_dict, action_candidates)
@@ -659,6 +786,45 @@ class LevelCostModel(nn.Module):
             action_cost = self._action_cost(action_for_cost, cost_info)
             if action_cost is not None:
                 cost = cost + action_weight * action_cost
+        _oc = info_dict.get("predicted_offchart_0")                                                    # Nov 25: off-chart cost (see JEPA.rollout), weight OFFCHART_W
+        if _oc is not None:
+            _w = float(os.environ.get("OFFCHART_W", 0)); _o = _oc.sum(-1).to(cost.dtype)
+            if not getattr(self, "_oc_said", False):
+                self._oc_said = True; print(f"off-chart cost: level {self.level} weight {_w} | goal cost mean {float(cost.mean()):.4f} | off-chart mean {float(_o.mean()):.4f} | shapes {tuple(cost.shape)} {tuple(_o.shape)}", flush=True)
+            cost = cost + _w * _o.reshape(cost.shape)
+        _sp = info_dict.get("predicted_prior_0")                                                       # Nov 29: skill-prior cost (see JEPA.rollout), weight SKILLPRIOR_W
+        if _sp is not None:
+            _w = float(os.environ.get("SKILLPRIOR_W", 0)); _o = _sp.sum(-1).to(cost.dtype)
+            if not getattr(self, "_sp_said", False):
+                self._sp_said = True; print(f"skill prior cost: level {self.level} weight {_w} | goal cost mean {float(cost.mean()):.4f} | prior cost mean {float(_o.mean()):.4f} | shapes {tuple(cost.shape)} {tuple(_o.shape)}", flush=True)
+            cost = cost + _w * _o.reshape(cost.shape)
+        _pcp = os.environ.get("POSCOST")                                                                # Dec 5: position cost (fit_posprobe.py): a goal distance that keeps measuring at range
+        if _pcp and float(os.environ.get("POSCOST_W", 0)) != 0 and self.level == int(os.environ.get("POSCOST_LEVEL", 2)):
+            if not hasattr(self, "_pc"):
+                _d = torch.load(_pcp, map_location="cpu", weights_only=False); self._pc = {k: torch.as_tensor(_d[k]).float() for k in ("W", "mu", "sd")}
+            _P = {k: v.to(cost.device) for k, v in self._pc.items()}
+            _pos = lambda h: torch.cat([(h.float() - _P["mu"]) / _P["sd"], torch.ones(*h.shape[:-1], 1, device=h.device)], -1) @ _P["W"]
+            _end, _st = pred_for_cost[:, :, -1], pred_for_cost[:, :, 0]                                 # (B, S, D): plan end, start state (history 1)
+            _g = cost_info["goal_embed_0"][..., -1, :].float()                                          # (B, 1, D)
+            _pg = _pos(_g); _pcost = ((_pos(_end) - _pg) ** 2).sum(-1)                                   # (B, S) squared read-out distance of the plan end to the goal
+            with torch.no_grad():                                                                       # scale so that at the start the position term equals the state-space term
+                _lat0 = ((_st.float() - _g) ** 2).sum(-1); _pos0 = ((_pos(_st) - _pg) ** 2).sum(-1).clamp_min(1e-9)
+            _w = float(os.environ["POSCOST_W"])
+            if not getattr(self, "_pc_said", False):
+                self._pc_said = True; print(f"position cost: level {self.level} weight {_w} | goal cost mean {float(cost.mean()):.4f} | start-goal read-out distance {float(_pos0.sqrt().mean()):.3f} | position term mean {float((_lat0 / _pos0 * _pcost).mean()):.4f} | shapes {tuple(cost.shape)} {tuple(_pcost.shape)}", flush=True)
+            cost = cost + _w * (_lat0 / _pos0 * _pcost).reshape(cost.shape)
+        _mcp = os.environ.get("MANCOST")                                                                # Dec 6: keep imagined states near real states (dump_manpool.py): relu(nearest real state / nn0 - ref)^2, scaled by the start cost
+        if _mcp and float(os.environ.get("MANCOST_W", 0)) != 0 and self.level == int(os.environ.get("MANCOST_LEVEL", 2)):
+            if not hasattr(self, "_mc"):
+                _d = torch.load(_mcp, map_location="cpu", weights_only=False); self._mc = (torch.as_tensor(_d["pool"]).float(), float(_d["nn0"]), float(_d["ref"]))
+            _pool, _nn0, _ref = self._mc; _pool = _pool.to(cost.device); _z = pred_for_cost[:, :, 1:].float(); _st = pred_for_cost[:, :, 0].float(); _g = cost_info["goal_embed_0"][..., -1, :].float()
+            _om = torch.cdist(_z.reshape(-1, _z.shape[-1]), _pool).min(1).values.view(_z.shape[:-1]) / _nn0          # (B, S, K)
+            _pen = (torch.relu(_om - _ref) ** 2).mean(-1) / _ref ** 2
+            with torch.no_grad(): _lat0 = ((_st - _g) ** 2).sum(-1)
+            _w = float(os.environ["MANCOST_W"])
+            if not getattr(self, "_mc_said", False):
+                self._mc_said = True; print(f"wplog manifold cost: level {self.level} weight {_w} ref {_ref:.2f} | goal cost mean {float(cost.mean()):.4f} | start cost {float(_lat0.mean()):.4f} | off-manifold mean {float(_om.mean()):.2f} | term mean {float((_lat0 * _pen).mean()):.4f} | shapes {tuple(cost.shape)} {tuple(_om.shape)}", flush=True)
+            cost = cost + _w * (_lat0 * _pen).reshape(cost.shape)
         return cost
 
     def _project_to_goal_space(
