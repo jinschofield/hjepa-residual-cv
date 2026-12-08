@@ -744,3 +744,12 @@ What I think is new:
 - PDDM's and Interaction Networks' prediction targets. I read only the abstracts, so I make no claim about the targets.
 - Whether PLDM, DINO-WM, LeWM or H-JEPA code adds a state-level skip. I read the papers, not the code. The papers describe direct predictors.
 - THICK (Gumbsch et al., ICLR 2024) and Puppeteer, cited in H-JEPA's related work. I did not find their arXiv records in the time I had, so I left them out.
+
+---
+
+## Added on 8 Dec after the user's question about SVReg (closest prior work for Project 1, read at its arXiv record)
+
+**ren2026svreg.** Mengye Ren, Ying Wang, Christopher Hoang, Yilun Kuang, Yann LeCun. *The Content-Geometry Tradeoff in World Models: When JEPA Learns Latent Maps.* arXiv preprint, 2026. arXiv:2611.35007. https://arxiv.org/abs/2611.35007
+- What it does: SVReg (sliced variance regularization) puts a variance floor on latent projections along random directions, in place of a stop-gradient target or a distributional regulariser. Latent trajectories become smooth and latent distances track progress. SVReg can drop slowly changing, hard-to-predict factors, such as a manipulated object's pose. Slow SVReg adds a slowness term and a gated residual predictor to keep them, and has the highest planning success in the hard settings of five visual control tasks.
+- Relation: Close prior work for Project 1. It already pairs a residual (gated) predictor with planning in JEPA world models; its reason is keeping slow factors, not the planning gradient. For Project 2 it is also related: its latent distances track progress, which is the opposite of long-range pessimism.
+- Verified: abstract at the arXiv record (export.arxiv.org API), 8 Dec 2026. Full text not yet read: the gate's form and whether it is a state-level skip are not checked.
