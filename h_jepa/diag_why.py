@@ -1,75 +1,69 @@
-"""Mechanism diagnostics.
-W1  Why does the split-trained level-3 predictor plan better at stride 2 than the fixed-2 one?  Open-loop rollout error over
-    1..5 stride-2 segments on the validation cache, overall and by boundary hardness (quartiles of the fixed-2 model's chained
-    error ratio), for both predictors.
-W2a What does the level-2 error rule respond to?  Cut rate vs speed and heading-change deciles on validation episodes, using the
-    trained seg_rule13 model's level-1 error and the run's final threshold.
-W2b Is the rule's length recoverable with more capacity / different inputs?  Held-out cross-entropy of larger heads on the level-1
-    cache (state+action, state only, action only) vs the base-rate entropy."""
-import json, os, sys, numpy as np, torch
-from torch.nn import functional as F
+"""Dec 6: WHY does the residual top level behave differently from plain?  CPU only, nothing trained, validation windows only.
+Both models are the same network with the same loss; the only difference is  next = P(z, a)  (plain)  against  next = z + P(z, a)  (residual).
+Part A, an off-data latent action (a_s = mean + s * (a - mean), s = 1, 2, 3, 4), one step:
+  move_s      |step(z, a_s) - z| / median true step
+  gain_far_s  the SAME action applied to two different real states: |out_i - out_j| / |z_i - z_j|  (1 = the difference between the states is carried
+              over intact; away from 1 = the action distorts the copy of the state);  cos_far_s = cosine between the two differences
+  gain_near_s the same for two consecutive real states (one step apart)
+  jump_s      |step(z, a_s) - step(z, a_1)| / median true step, and jump_state_s = |J_i - J_j| / |J_i| for the same action on two states
+              (0 = the off-data jump is the same whatever the state; near 1.4 = it is a different jump for every state)
+Part B, a state pushed off the real states along the straight line to a far real state g (z_t = z + t (g - z), t = 0.1, 0.25, 0.5), true actions:
+  keep1_t     share of that push still present after ONE step: <step(z_t, a) - step(z, a), d> / <d, d>, d = t (g - z)
+  keepK_t     the same after K = 8 steps of the true plan;  keep1r_t, keepKr_t: the same for a push of equal size in a random direction
+usage: diag_why.py ENV TAG ARM [ARM ...]      WHY_QUICK=1: 60 windows"""
+import json, os, sys, time, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from train_l3 import Cache, table_items
-from segmentation import BoundaryTable, level_error_pass, scores_from_errors
+from segmentation import BoundaryTable
 from models.jepa import segment_states_and_actions
-from l3_cache import build_datasets, load_train_config
-import main_hjepa as M
-H = os.environ["HJEPA_HOME"]; dev = "cuda"; rep = {}
-
-# ---------------------------------------------------------------- W1
-vc = Cache(f"{H}/l3cache/val.pt", dev); K = 5; span = 1 + K * 2
-tab = BoundaryTable.fixed({e: vc.T2[e] for e in vc.eps}, 2)
-starts = torch.tensor([vc.off[ep] + int(b) for ep, bb in tab.bounds.items() for b in bb if b + span <= vc.T2[ep]], device=dev)
-lens = torch.full((len(starts), K), 2, device=dev, dtype=torch.long)
-def rollout_err(j3, emb, act):
-    h, c, _ = segment_states_and_actions(j3, emb, act, lens, int(j3.seg_d_max)); hist = h[:, :1]; errs = []
-    for k in range(K):
-        p = j3.predict(hist[:, -3:], c[:, max(0, k - 2):k + 1])[:, -1:]; hist = torch.cat([hist, p], 1); errs.append(((p[:, 0] - h[:, k + 1]) ** 2).mean(-1))
-    e2 = errs[0]; e4 = errs[1]; return torch.stack(errs, 1), (e4 - e2) / e2.clamp(min=1e-8)
-with torch.no_grad():
-    emb, act = vc.span(starts, span); out = {}
-    j_fixed = torch.load(f"{H}/ckpts/ant/l3_fixed2/seed42/l3_fixed2_object.ckpt", map_location="cpu", weights_only=False).to(dev).eval().get_level(3)
-    E_fixed, delta_fixed = rollout_err(j_fixed, emb, act); q = torch.quantile(delta_fixed, torch.tensor([0.25, 0.5, 0.75], device=dev)); hard = torch.bucketize(delta_fixed, q)
-    for arm in ["l3_fixed2", "l3_split2", "l3_rule13"]:
-        j3 = torch.load(f"{H}/ckpts/ant/{arm}/seed42/{arm}_object.ckpt", map_location="cpu", weights_only=False).to(dev).eval().get_level(3)
-        E, _ = rollout_err(j3, emb, act)
-        out[arm] = {"rollout_err_by_k": [float(v) for v in E.mean(0)], "by_hardness_quartile": {int(qq): [float(v) for v in E[hard == qq].mean(0)] for qq in range(4)}}
-    rep["W1_rollout_stride2"] = {"n_starts": int(len(starts)), "hardness": "quartiles of the fixed-2 model's (e4-e2)/e2", **out}
-print("W1", json.dumps(rep["W1_rollout_stride2"]), flush=True)
-
-# ---------------------------------------------------------------- W2a
-cfg = load_train_config("ant_hjepa_l2"); train, val = build_datasets(cfg, H); eps = sorted({ep for ep, _ in val.clip_indices})[:400]
-m2 = torch.load(f"{H}/ckpts/ant/seg_rule13/seed42/seg_rule13_object.ckpt", map_location="cpu", weights_only=False).to(dev).eval()
-meta = json.load(open(f"{H}/ckpts/ant/seg_rule13/seed42/segments/stats_ep5.json"))["meta"]; thr, ema = float(meta["threshold"]), float(meta["ema_decay"])
-err = level_error_pass(m2, val, eps, 1, device=dev, normalize=M._normalize_uint8_images_on_device); fs = val.level1["frameskip"]
-speed, turn, cut, score_all = [], [], [], []
-for e in eps:
-    T = int(val.lengths[e]) // fs; raw = val._load_slice(e, 0, T * fs, frameskip=fs, apply_transform=False); xy = np.asarray(raw["xy"]).reshape(-1, raw["xy"].shape[-1])[:T, :2]
-    v = np.diff(xy, axis=0); sp = np.linalg.norm(v, axis=1); ang = np.arctan2(v[:, 1], v[:, 0]); dang = np.abs((np.diff(ang) + np.pi) % (2 * np.pi) - np.pi)
-    s = scores_from_errors(err[e], ema)                       # s[t] > thr -> the rule cuts at t (d_min 1 allows every step)
-    for t in range(2, T - 1): speed.append(sp[t]); turn.append(dang[t - 1]); cut.append(float(s[t] > thr)); score_all.append(s[t])
-speed, turn, cut, score_all = map(np.array, (speed, turn, cut, score_all))
-def by_decile(x, y):
-    qs = np.quantile(x, np.linspace(0, 1, 11)); b = np.clip(np.digitize(x, qs[1:-1]), 0, 9); return [float(y[b == i].mean()) for i in range(10)]
-from scipy.stats import spearmanr
-rep["W2a_rule_vs_kinematics"] = {"steps": int(len(cut)), "cut_rate": float(cut.mean()), "cut_rate_by_speed_decile": by_decile(speed, cut), "cut_rate_by_turn_decile": by_decile(turn, cut),
-                                 "rho_score_speed": float(spearmanr(score_all, speed)[0]), "rho_score_turn": float(spearmanr(score_all, turn)[0])}
-print("W2a", json.dumps(rep["W2a_rule_vs_kinematics"]), flush=True)
-
-# ---------------------------------------------------------------- W2b
-c1 = Cache(f"{H}/l3cache/l1_train.pt", dev); j2 = m2.get_level(2); d_max, d_min = int(j2.seg_d_max), int(j2.seg_d_min)
-tabs = sorted(f for f in os.listdir(f"{H}/ckpts/ant/seg_rule13/seed42/segments") if f.startswith("train_ep")); table = BoundaryTable.load(f"{H}/ckpts/ant/seg_rule13/seed42/segments/{tabs[-1]}")
-st, ln = table_items(table, c1, 1 + 3 * d_max); perm = torch.randperm(len(st), device=dev); hold, tr = perm[:20000], perm[20000:]
-def feats(sel):
-    emb, act = c1.span(st[sel], 1 + 3 * d_max)
-    with torch.no_grad(): h, c, latent = segment_states_and_actions(j2, emb, act, ln[sel], d_max); return h[:, :-1].reshape(-1, h.shape[-1]), j2.action_embed(latent).reshape(-1, h.shape[-1]), (ln[sel] - d_min).reshape(-1)
-res = {}; base = torch.bincount(ln.flatten() - d_min, minlength=d_max - d_min + 1).float(); base = base / base.sum(); res["base_rate_entropy"] = float(-(base * base.log()).sum())
-for name, use in [("state+action", (1, 1)), ("state_only", (1, 0)), ("action_only", (0, 1))]:
-    D = 384 * sum(use); head = torch.nn.Sequential(torch.nn.Linear(D, 512), torch.nn.GELU(), torch.nn.Linear(512, 512), torch.nn.GELU(), torch.nn.Linear(512, d_max - d_min + 1)).to(dev)
-    opt = torch.optim.AdamW(head.parameters(), lr=1e-3, weight_decay=1e-3)
-    for it in range(8000):
-        hs, as_, y = feats(tr[torch.randint(len(tr), (256,), device=dev)]); x = torch.cat([v for v, u in zip((hs, as_), use) if u], -1)
-        loss = F.cross_entropy(head(x), y); opt.zero_grad(); loss.backward(); opt.step()
-    with torch.no_grad(): hs, as_, y = feats(hold); x = torch.cat([v for v, u in zip((hs, as_), use) if u], -1); lg = head(x); res[name] = {"ce": float(F.cross_entropy(lg, y)), "acc": float((lg.argmax(-1) == y).float().mean())}
-rep["W2b_rule_length_predictability_L2"] = res; print("W2b", json.dumps(res), flush=True)
-os.makedirs(f"{H}/results/diag", exist_ok=True); json.dump(rep, open(f"{H}/results/diag/why.json", "w"), indent=1); print("saved", f"{H}/results/diag/why.json")
+torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", 8)))
+H = os.environ["HJEPA_HOME"]; env, tag, arms = sys.argv[1], sys.argv[2], sys.argv[3:]; torch.manual_seed(0); QUICK = bool(int(os.environ.get("WHY_QUICK", 0))); K = 8; N = 60 if QUICK else 600
+vc = Cache(f"{H}/l3cache/{ {'ant': 'l1_val.pt'}.get(env, env + '_l1_val.pt') }", "cpu"); vt = BoundaryTable.fixed({e: vc.T2[e] for e in vc.eps}, 2)
+out = f"{H}/results/diag/why_{env}_{tag}.json"; rep = json.load(open(out)) if os.path.exists(out) else {}
+md = lambda v: float(torch.as_tensor(v).float().nanmedian()); nrm = lambda x: x.norm(dim=-1)
+for arm in arms:
+    if arm in rep: continue
+    ck = f"{H}/ckpts/{env}/{arm}/seed42/{arm}_object.ckpt"
+    if not os.path.exists(ck): print("skip", arm, flush=True); continue
+    try:
+        m = torch.load(ck, map_location="cpu", weights_only=False).eval(); j = m.get_level(2); d_max = int(j.seg_d_max); fact = bool(getattr(j, "factored", False))
+        de2 = j.dur_embed(torch.full((1, 1, 1), 2.0 / d_max)).float()
+        def rollout(h_, a_):
+            hs, cur = [], h_
+            for k in range(a_.shape[1]):
+                e_ = j.predict(cur[:, None], j.action_embed(a_[:, k][:, None]).float() + de2)[:, 0]
+                cur = e_ if not fact else j.factored_combine(cur[:, None], a_[:, k][:, None], torch.full((cur.shape[0], 1), 2.0), e_[:, None])[:, 0]
+                hs.append(cur)
+            return torch.stack(hs, 1)
+        step = lambda h_, a_: rollout(h_, a_[:, None])[:, 0]
+        starts, lens = table_items(vt, vc, 1 + K * 2, n_segments=K); idx = torch.randperm(starts.numel(), generator=torch.Generator().manual_seed(0))[:N]
+        emb, act = vc.span(starts[idx], 1 + K * 2)
+        with torch.no_grad():
+            hW, _, aW = segment_states_and_actions(j, emb, act, lens[idx], d_max); hW, aW = hW.float(), aW.float(); A = aW.shape[-1]; n = hW.shape[0]
+            st = float(nrm(hW[:, 1:] - hW[:, :-1]).median()); q = getattr(j, "latent_action_queue", None)
+            q = q.detach().float().reshape(-1, A) if (torch.is_tensor(q) and q.numel() > 0) else aW.reshape(-1, A); qm = q.mean(0)
+            perm = torch.roll(torch.arange(n), n // 2); z, z2, zn, a = hW[:, 0], hW[perm, 0], hW[:, 1], aW[:, 0]
+            r = {"env": env, "factored": fact, "mode": getattr(j, "factored_mode", None), "n": n, "step_true": st, "state_norm": md(nrm(z)), "state_norm_centered": md(nrm(z - hW[:, 0].mean(0))), "pair_far": md(nrm(z - z2)) / st}
+            o1 = step(z, a); A_ = {}
+            for s in (1.0, 2.0, 3.0, 4.0):
+                a_s = qm + s * (a - qm); oi, oj, on = step(z, a_s), step(z2, a_s), step(zn, a_s); Ji, Jj = oi - o1, oj - step(z2, a)
+                A_[str(int(s))] = {"move": md(nrm(oi - z)) / st, "gain_far": md(nrm(oi - oj) / nrm(z - z2)), "cos_far": md(torch.cosine_similarity(oi - oj, z - z2, dim=-1)),
+                                   "gain_near": md(nrm(oi - on) / nrm(z - zn).clamp_min(1e-9)), "cos_near": md(torch.cosine_similarity(oi - on, z - zn, dim=-1)),
+                                   "jump": md(nrm(Ji)) / st, "jump_state": (md(nrm(Ji - Jj) / nrm(Ji).clamp_min(1e-9)) if s > 1 else 0.0),
+                                   "copy_err_far": md(nrm((oi - oj) - (z - z2))) / st}
+            r["A"] = A_; g = hW[perm, -1]; baseK = rollout(z, aW); B_ = {}; gen = torch.Generator().manual_seed(1)
+            for t in (0.1, 0.25, 0.5):
+                d = t * (g - z); rd = torch.randn(d.shape, generator=gen); rd = rd / nrm(rd)[:, None] * nrm(d)[:, None]; e = {"push": md(nrm(d)) / st}
+                for nm, dd in (("", d), ("r", rd)):
+                    oK = rollout(z + dd, aW); keep = lambda o_, b_: md(((o_ - b_) * dd).sum(-1) / (dd * dd).sum(-1))
+                    e["keep1" + nm] = keep(oK[:, 0], baseK[:, 0]); e["keepK" + nm] = keep(oK[:, -1], baseK[:, -1]); e["size1" + nm] = md(nrm(oK[:, 0] - baseK[:, 0]) / nrm(dd)); e["sizeK" + nm] = md(nrm(oK[:, -1] - baseK[:, -1]) / nrm(dd))
+                B_[str(t)] = e
+            r["B"] = B_
+        rep[arm] = r; json.dump(rep, open(out, "w"), indent=1); f2 = lambda d_: {k: round(v, 2) for k, v in d_.items()}
+        print(arm, "| true step %.2f, state norm %.1f (centred %.1f), far pair %.1f steps" % (st, r["state_norm"], r["state_norm_centered"], r["pair_far"]), flush=True)
+        for s, v in A_.items(): print("   A s=%s" % s, f2(v), flush=True)
+        for t, v in B_.items(): print("   B t=%s" % t, f2(v), flush=True)
+    except Exception as ex:
+        import traceback; print("ERR", arm, repr(ex)[:300], traceback.format_exc()[-1500:], flush=True)
+        if QUICK: raise
+print("done", flush=True)

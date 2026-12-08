@@ -193,6 +193,19 @@ class JEPA(nn.Module):
         self.dur_embed = MLP(1, dur_hidden, cond_dim)
         self.dur_head = MLP(embed_dim + cond_dim, head_hidden, self.seg_d_max - self.seg_d_min + 1)
 
+    def configure_ppe(self, embed_dim: int, cond_dim: int, hidden: int = 256, detach: bool = True, lam: float = 0.0):
+        """Predicted-performance-error head (Nov 15, after Meirhaeghe 2026): from a boundary state and the conditioning of the segment that
+        leaves it, predict log of the squared error this level's predictor will make at the segment's end. `detach`: the head's loss does not
+        reach the encoder/predictor (post-hoc or auxiliary-only); `lam`: planning-time weight of the predicted error along the plan (0 = off)."""
+        from .module import MLP
+        self.ppe_head = MLP(int(embed_dim) + int(cond_dim), hidden, 1); self.ppe_detach = bool(detach); self.ppe_lambda = float(lam)
+
+    def ppe(self, h, c):
+        """(B, T, D), (B, T, Dc) -> predicted log squared error (B, T) of the prediction that leaves each state with each conditioning."""
+        x = torch.cat([h, c], -1)
+        if getattr(self, "ppe_detach", True): x = x.detach()
+        return self.ppe_head(x.reshape(-1, x.shape[-1])).view(*h.shape[:2])
+
     def predict_duration(self, h, c):
         """(B, T, D), (B, T, D) -> predicted segment lengths (B, T) in level-1 steps."""
         logits = self.dur_head(torch.cat([h, c], -1).reshape(-1, h.shape[-1] + c.shape[-1])).view(*h.shape[:2], -1)
@@ -290,7 +303,7 @@ class JEPA(nn.Module):
         """The planning-time forced length for a (BS, ...) tensor `like`: force_dur int -> that value; 'random*' / 'adapt' -> self._call_dur,
         a scalar or a per-env (B,) tensor repeated over the BS // B samples.  None when the duration head decides."""
         fd = getattr(self, "force_dur", None)
-        if isinstance(fd, str) and (fd.startswith("random") or fd in ("adapt", "adaptdown", "adaptup", "event", "pieces")): fd = getattr(self, "_call_dur", None)
+        if isinstance(fd, str) and (fd.startswith("random") or fd in ("adapt", "adaptdown", "adaptup", "event", "pieces", "ppe")): fd = getattr(self, "_call_dur", None)
         if fd is None or fd is False: return None
         if torch.is_tensor(fd):
             fd = fd.to(like.device).long(); BS = like.shape[0]
@@ -644,15 +657,42 @@ class JEPA(nn.Module):
             self._last_durs = d
             return ae + self.dur_embed((d.to(ae.dtype) / self.seg_d_max)[..., None])
 
+        _zs = os.environ.get("ZSNAP") if segmented else None                                          # Dec 6: planning-time test of the carry / erase account (dump_manpool.py pool of real states)
+        _zm = os.environ.get("ZSNAP_MODE", "erase")
+        def _zstep(emb_, emb_trunc_, act_trunc_, act_):
+            """erase: an imagined state is replaced by its nearest real state before the step (straight-through gradient), so no departure from the real
+            states survives a step.  carry (plain model only): next = z + P(c, a) - c with c the nearest real state, so a departure is carried over.
+            Both leave the step from a REAL state (the current observation) untouched."""
+            if emb_.shape[1] <= H: return None
+            if _zm in ("idcut", "idadd"):                                                                  # Dec 6: change ONLY the search's gradient, never an imagined value
+                z = emb_trunc_[:, -1:]; p = self.predict(emb_trunc_, act_trunc_)[:, -1:]
+                if not getattr(self, "_z_said", False): self._z_said = True; print(f"wplog zsnap: mode {_zm} level {getattr(self, 'level', None)} factored {self.factored}", flush=True)
+                if _zm == "idcut":                                                                         # residual: the identity path carries the value but no gradient (z' = sg(z) + eps(z, a))
+                    assert self.factored; return self.factored_combine(z.detach(), act_[:, -1:], self._last_durs[:, -1:], p)
+                assert not self.factored; return p + (z - z.detach())                                      # plain: same value, plus an identity gradient path
+            if not hasattr(self, "_zpool"): self._zpool = torch.as_tensor(torch.load(_zs, map_location="cpu", weights_only=False)["pool"]).float()
+            z = emb_trunc_[:, -1:]; pool = self._zpool.to(z.device)
+            with torch.no_grad(): c = pool[torch.cdist(z[:, 0].detach().float(), pool).argmin(1)][:, None].to(z.dtype)
+            if not getattr(self, "_z_said", False):
+                self._z_said = True; print(f"wplog zsnap: mode {_zm} level {getattr(self, 'level', None)} factored {self.factored} pool {tuple(pool.shape)} | distance to the nearest real state: mean {float((z - c).norm(dim=-1).mean()):.2f} | state norm {float(z.norm(dim=-1).mean()):.2f}", flush=True)
+            if _zm == "carry":
+                assert not self.factored, "carry is for the plain model"
+                return z + self.predict(torch.cat([emb_trunc_[:, :-1], c], 1), act_trunc_)[:, -1:] - c
+            zin = z + (c - z).detach(); p = self.predict(torch.cat([emb_trunc_[:, :-1], zin], 1), act_trunc_)[:, -1:]
+            return self.factored_combine(zin, act_[:, -1:], self._last_durs[:, -1:], p) if self.factored else p
+
         for t in range(n_steps):
             act_emb = embed_actions(act)
             emb_trunc = emb[:, -HS:]  # (BS, HS, D)
             act_trunc = act_emb[:, -HS:]  # (BS, HS, A_emb)
-            pred_emb = self.predict(emb_trunc, act_trunc)[:, -1:]  # (BS, 1, D)
-            if self.factored and getattr(self, 'factored_on_embed', False):                                   # Nov 2: level-1 factored: u = embedded action, l = 1
-                pred_emb = self.factored_combine(emb[:, -1:], act_emb[:, -1:], torch.ones(emb.shape[0], 1, device=emb.device, dtype=emb.dtype), pred_emb)
-            elif self.factored:
-                pred_emb = self.factored_combine(emb[:, -1:], act[:, -1:], self._last_durs[:, -1:], pred_emb)
+            pred_emb = _zstep(emb, emb_trunc, act_trunc, act) if _zs else None
+            if pred_emb is not None: pass
+            else:
+                pred_emb = self.predict(emb_trunc, act_trunc)[:, -1:]  # (BS, 1, D)
+                if self.factored and getattr(self, 'factored_on_embed', False):                                   # Nov 2: level-1 factored: u = embedded action, l = 1
+                    pred_emb = self.factored_combine(emb[:, -1:], act_emb[:, -1:], torch.ones(emb.shape[0], 1, device=emb.device, dtype=emb.dtype), pred_emb)
+                elif self.factored:
+                    pred_emb = self.factored_combine(emb[:, -1:], act[:, -1:], self._last_durs[:, -1:], pred_emb)
             emb = torch.cat([emb, pred_emb], dim=1)  # (BS, T+1, D)
 
             next_act = act_future[:, t : t + 1, :]  # (BS, 1, action_dim)
@@ -662,15 +702,37 @@ class JEPA(nn.Module):
         act_emb = embed_actions(act)  # (BS, T, A_emb)
         emb_trunc = emb[:, -HS:]  # (BS, HS, D)
         act_trunc = act_emb[:, -HS:]  # (BS, HS, A_emb)
-        pred_emb = self.predict(emb_trunc, act_trunc)[:, -1:]  # (BS, 1, D)
-        if self.factored and getattr(self, 'factored_on_embed', False):                                   # Nov 2: level-1 factored: u = embedded action, l = 1
-            pred_emb = self.factored_combine(emb[:, -1:], act_emb[:, -1:], torch.ones(emb.shape[0], 1, device=emb.device, dtype=emb.dtype), pred_emb)
-        elif self.factored:
-            pred_emb = self.factored_combine(emb[:, -1:], act[:, -1:], self._last_durs[:, -1:], pred_emb)
+        pred_emb = _zstep(emb, emb_trunc, act_trunc, act) if _zs else None
+        if pred_emb is not None: pass
+        else:
+            pred_emb = self.predict(emb_trunc, act_trunc)[:, -1:]  # (BS, 1, D)
+            if self.factored and getattr(self, 'factored_on_embed', False):                                   # Nov 2: level-1 factored: u = embedded action, l = 1
+                pred_emb = self.factored_combine(emb[:, -1:], act_emb[:, -1:], torch.ones(emb.shape[0], 1, device=emb.device, dtype=emb.dtype), pred_emb)
+            elif self.factored:
+                pred_emb = self.factored_combine(emb[:, -1:], act[:, -1:], self._last_durs[:, -1:], pred_emb)
         emb = torch.cat([emb, pred_emb], dim=1)
 
         pred_rollout = rearrange(emb, "(b s) ... -> b s ...", b=B, s=S)
         info["predicted_embed_0"] = pred_rollout
+        if getattr(self, "ppe_lambda", 0.0) > 0 and hasattr(self, "ppe_head"):                           # Nov 15: predicted error of every planned step (PPE penalty)
+            ppe_log = self.ppe(emb[:, :-1], act_emb[:, : emb.shape[1] - 1])
+            info["predicted_ppe_0"] = rearrange(torch.exp(ppe_log.clamp(max=30.0)), "(b s) t -> b s t", b=B, s=S)
+        if (segmented or int(getattr(self, "level", 0)) == int(os.environ.get("OFFCHART_LEVEL", -1))) and os.environ.get("OFFCHART_IDM") and float(os.environ.get("OFFCHART_W", 0)) != 0:   # Nov 26: OFFCHART_LEVEL=2 switches the cost on for an unsegmented level 2 (the authors' own model)      # Nov 25: planner-time cost from the model's own inverse model: per planned step, the error of recovering the macro-action from (state, predicted next state)
+            if not hasattr(self, "_oc"):
+                _d = torch.load(os.environ["OFFCHART_IDM"], map_location=emb.device, weights_only=False); _g = torch.nn.Sequential(torch.nn.Linear(_d["in"], 256), torch.nn.GELU(), torch.nn.Linear(256, 256), torch.nn.GELU(), torch.nn.Linear(256, _d["out"])).to(emb.device)
+                _g.load_state_dict(_d["g"]); [q.requires_grad_(False) for q in _g.parameters()]; self._oc = (_g.eval(), {k: _d[k].to(emb.device) for k in ("mu_h", "sd_h", "mu_a", "sd_a")}); print(f"off-chart cost: loaded {os.environ['OFFCHART_IDM']}", flush=True)
+            _g, _n = self._oc; _h, _p, _a = emb[:, :-1].float(), emb[:, 1:].float(), act.float()
+            _e = ((_g(torch.cat([(_h - _n["mu_h"]) / _n["sd_h"], (_p - _h) / _n["sd_h"]], -1)) - (_a - _n["mu_a"]) / _n["sd_a"]) ** 2).mean(-1)
+            info["predicted_offchart_0"] = rearrange(_e, "(b s) t -> b s t", b=B, s=S)
+        if segmented and os.environ.get("SKILLPRIOR") and float(os.environ.get("SKILLPRIOR_W", 0)) != 0:   # Nov 29: skill prior p(z | state) fitted on the training data (fit_skill_prior.py).  Cost per planned
+            if not hasattr(self, "_sp"):                                                                   # action: how far the action is from what the data does in that state, beyond the typical spread (hinge).
+                _d = torch.load(os.environ["SKILLPRIOR"], map_location=emb.device, weights_only=False); _g = torch.nn.Sequential(torch.nn.Linear(_d["in"], 256), torch.nn.GELU(), torch.nn.Linear(256, 256), torch.nn.GELU(), torch.nn.Linear(256, 2 * _d["out"])).to(emb.device)
+                _g.load_state_dict(_d["g"]); [q.requires_grad_(False) for q in _g.parameters()]; self._sp = (_g.eval(), {k: _d[k].to(emb.device) for k in ("mu_h", "sd_h", "mu_a", "sd_a")}); print(f"skill prior: loaded {os.environ['SKILLPRIOR']}", flush=True)
+            _g, _n = self._sp; _za = (act.float() - _n["mu_a"]) / _n["sd_a"]
+            if os.environ.get("SKILLPRIOR_UNCOND"): _e = (_za ** 2).mean(-1)                                # control: the same hinge against the overall spread of real actions, ignoring the state
+            else:
+                _m, _ls = _g(((emb[:, :-1].float() - _n["mu_h"]) / _n["sd_h"]).detach()).chunk(2, -1); _e = (((_za - _m) / _ls.clamp(-4.0, 2.0).exp()) ** 2).mean(-1)
+            info["predicted_prior_0"] = rearrange(torch.relu(_e - float(os.environ.get("SKILLPRIOR_TOL", 1.0))), "(b s) t -> b s t", b=B, s=S)
         if segmented:
             with torch.no_grad():
                 d_all = self.predict_duration(emb[:, :-1], self.action_embed(act))                    # (BS, T) length of every planned segment
@@ -697,7 +759,11 @@ class JEPA(nn.Module):
             weights[:-1] = intermediate_weight
             cost = cost * weights.view(1, 1, -1, 1)
 
-        return cost.sum(dim=tuple(range(2, cost.ndim)))
+        cost = cost.sum(dim=tuple(range(2, cost.ndim)))
+        lam = float(getattr(self, "ppe_lambda", 0.0) or 0.0)
+        if lam > 0 and torch.is_tensor(info_dict.get("predicted_ppe_0", None)):
+            cost = cost + lam * info_dict["predicted_ppe_0"].sum(-1)                                       # predicted squared error summed along the plan, same units as the goal term
+        return cost
 
     def get_cost(self, info_dict: dict, action_candidates: torch.Tensor) -> torch.Tensor:
         if "goal_embed_0" not in info_dict:

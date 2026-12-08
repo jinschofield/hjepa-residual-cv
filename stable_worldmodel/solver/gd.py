@@ -1,3 +1,4 @@
+import os
 """Gradient-based solver for model-based planning."""
 
 import time
@@ -90,6 +91,7 @@ class GradientSolver(torch.nn.Module):
             self._action_dim = int(np.prod(action_space.shape[1:]))
         else:
             self._action_dim = int(config.action_dim)
+        if os.environ.get('HJEPA_DBG_SHAPES'): print(f"DBG GradientSolver.configure level={level} action_dim={self._action_dim} block={config.action_block}", flush=True)
 
     def _expand_info_dict_for_samples(
         self,
@@ -303,6 +305,7 @@ class GradientSolver(torch.nn.Module):
 
         # Lists to hold results from each batch to be concatenated later
         batch_top_actions_list = []
+        batch_best_cost_list = []
 
         # --- Outer Loop: Iterate over batches ---
         per_env_iters = []
@@ -395,6 +398,22 @@ class GradientSolver(torch.nn.Module):
 
             iters_run = step + 1  # actual GD iterations for this batch (early-stop aware)
 
+            _snap = os.environ.get("CODE_SNAP")                                                    # Dec 6: theme-1 causal test. Replace every optimised code by its nearest
+            if _snap and getattr(self.model, "level", None) == int(os.environ.get("CODE_SNAP_LEVEL", 2)):   # real training code (state-blind, no retraining), so no plan can use a code
+                _q = getattr(self, "_snap_q", None)                                                  # a fixed random subset of the stored training codes, cached: the full queue made
+                if _q is None:                                                                       # the distance matrix several GB and one task ran past an hour
+                    _q = getattr(self.model, "get_latent_action_queue", lambda: None)()
+                    if torch.is_tensor(_q) and _q.numel() > 0:
+                        _q = _q.detach().float().reshape(-1, _q.shape[-1]).cpu(); _n = int(os.environ.get("CODE_SNAP_N", 30000)); _full = _q.shape[0]
+                        if _full > _n: _q = _q[torch.randperm(_full, generator=torch.Generator().manual_seed(0))[:_n]]
+                        self._snap_q = _q; print(f"wplog code snap: queue {_full}, using {_q.shape[0]}", flush=True)
+                if torch.is_tensor(_q) and _q.numel() > 0:
+                    with torch.no_grad():
+                        _q = _q.to(batch_init.device); _x = batch_init.data.reshape(-1, _q.shape[-1]).float()
+                        _d = torch.cdist(_x, _q); _mi = _d.argmin(1)
+                        if not getattr(self, "_snap_logged", False):
+                            print(f"wplog code snap: mean distance to nearest training code {float(_d.min(1).values.mean()):.3f}, mean code norm {float(_x.norm(dim=1).mean()):.3f}, codes {_x.shape[0]}", flush=True); self._snap_logged = True
+                        batch_init.data.copy_(_q[_mi].reshape(batch_init.shape).to(batch_init.dtype))
             # Update the global self.init with the optimized batch values
             with torch.no_grad():
                 self.init[start_idx:end_idx] = batch_init
@@ -410,12 +429,14 @@ class GradientSolver(torch.nn.Module):
 
             top_actions_batch = batch_init[batch_indices, top_idx]
             batch_top_actions_list.append(top_actions_batch.detach().cpu())
+            batch_best_cost_list.append(final_costs[batch_indices, top_idx].detach().cpu())   # the chosen plan's predicted cost, per env (used by the top-level length search)
 
             per_env_iters.extend([int(iters_run)] * current_bs)
             per_env_time.extend([time.time() - batch_t0] * current_bs)
 
         # Concatenate all batch results
         outputs['actions'] = torch.cat(batch_top_actions_list, dim=0)
+        outputs['best_cost'] = torch.cat(batch_best_cost_list, dim=0)
         outputs['predictions'] = self._rollout_final_actions(
             info_dict, outputs['actions']
         )

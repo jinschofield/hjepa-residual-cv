@@ -10,6 +10,7 @@ The saved object is a 3-level HJEPA that the official planning evaluation loads 
     python train_l3.py --name l3_rule13 --mode rule --d_min 1 --d_max 3 --target_mean 2
     python train_l3.py --name l3_split2 --mode split --stride 2 --d_min 1 --d_max 2 --quantile 0.75
 """
+import math
 import argparse, json, math, os, shutil, sys, time
 import numpy as np, torch
 from torch.nn import functional as F
@@ -144,6 +145,10 @@ def build_table(a, model, cache, prev=None):
         if model is None: return base
         delta = cached_split_pass(model.get_level(a.level), cache, base, a.d_max)
         return split_boundaries(base, delta, a.quantile, a.target_mean, a.d_min)
+    if a.mode == "score":                                        # Nov 20: waypoint scorer with a mean-length constraint (reach/scores.py files)
+        from segmentation import score_boundaries
+        if not hasattr(a, "_scores"): a._scores = {int(k): np.asarray(v) for k, v in torch.load(a.score_file, map_location="cpu", weights_only=False).items()}
+        return score_boundaries(a._scores, n_steps, a.target_mean or 2.0, a.d_min, a.d_max)
     if a.mode == "random":                                       # HWM-style: i.i.d. random lengths from a chosen histogram, redrawn every epoch
         hist = {int(k): float(v) for k, v in (kv.split(":") for kv in a.hist.replace(";", ",").split(","))}      # ";" separators survive Slurm --export
         seed = getattr(a, "_refresh_seed", 0); a._refresh_seed = seed + 1
@@ -173,6 +178,90 @@ def residual_bases(jepa3, emb, act, seg_len, a):
     segment from its true start state with the recorded level-2 action embeddings (compose_lower)."""
     B = seg_len.shape[0]; cum = torch.cat([seg_len.new_zeros(B, 1), seg_len.cumsum(1)], 1)
     return torch.stack([jepa3.composed_base(emb, act, cum[:, k], seg_len[:, k]) for k in range(3)], 1)
+
+
+def plan_loss(jepa3, emb, act, K, a):
+    """Dec 1: full-horizon differentiable MPC.  From the first state of a real window the planner's own search (AdamW on the K macro-actions, box clip,
+    cost = distance of the imagined end to the true state K segments ahead) makes a plan; its last --wp_unroll steps are differentiable.  The plan is then
+    scored against the data: fh_end = it must END at the true end state (reach), fh_wp = its waypoints must be the true states on the way (realism),
+    fh_act = its actions against the logged ones.  Segments have length 2, as at evaluation.  The model is reached through the rollout and through the solver."""
+    n = emb.shape[0]; seg = torch.full((n, K), 2, dtype=torch.long, device=emb.device); S = a.wp_starts; U = int(a.wp_unroll); ar = torch.arange(n, device=emb.device)
+    was = jepa3.training; jepa3.eval()                                              # the true states are encoded as the planner sees them: without dropout and with the running normalisation statistics (a small batch of windows has its own)
+    with torch.no_grad(): h, _, latent = segment_states_and_actions(jepa3, emb, act, seg, a.d_max)
+    hh = h.float(); ur = latent.float(); uu = ur.reshape(-1, ur.shape[-1]); lo, hi = uu.quantile(0.02, 0), uu.quantile(0.98, 0); L2 = torch.full((1, 1), 2, dtype=torch.long, device=emb.device)
+    def roll(A, rep):
+        cur = hh[:, 0].repeat_interleave(rep, 0); o = []; Lk = L2.expand(cur.shape[0], 1)
+        for k in range(K):
+            C = jepa3.action_embed(A[:, k : k + 1]) + jepa3.dur_embed((Lk.float() / jepa3.seg_d_max)[..., None]); P = jepa3.predict(cur[:, None], C)
+            if jepa3.factored: P = jepa3.factored_combine(cur[:, None], A[:, k : k + 1], Lk, P)
+            cur = P[:, 0].float(); o.append(cur)
+        return torch.stack(o, 1)
+    try:
+        d0 = ((hh[:, 0] - hh[:, K]) ** 2).sum(-1); d0 = torch.maximum(d0, 0.25 * d0.median()); g = hh[:, K].repeat_interleave(S, 0); dS = d0.repeat_interleave(S, 0)
+        with torch.enable_grad():
+            A = (lo + (hi - lo) * torch.rand(n * S, K, uu.shape[-1], device=emb.device)).requires_grad_(True); opt = torch.optim.AdamW([A], lr=0.1)
+            for _ in range(a.wp_inner - U):
+                cc = (((roll(A, S)[:, -1] - g) ** 2).sum(-1) / dS).sum(); (gA,) = torch.autograd.grad(cc, A); A.grad = gA; opt.step()
+                with torch.no_grad(): A.copy_(torch.minimum(torch.maximum(A, lo), hi))
+        with torch.no_grad(): cc = (((roll(A, S)[:, -1] - g) ** 2).sum(-1) / dS).view(n, S); b = cc.argmin(1)
+        Ab = A.detach().view(n, S, K, -1)[ar, b]
+        if U > 0:
+            v = opt.state[A]["exp_avg_sq"].view(n, S, K, -1)[ar, b]; pre = (v / (1 - 0.999 ** float(opt.state[A]["step"]))).sqrt() + 1e-8; mo = opt.state[A]["exp_avg"].view(v.shape[0], S, v.shape[1], -1)[torch.arange(v.shape[0], device=v.device), b]; t0 = float(opt.state[A]["step"]); Ab = Ab.clone().requires_grad_(True)
+            try: import torch.nn.attention as _ta; ctx = _ta.sdpa_kernel(_ta.SDPBackend.MATH)
+            except Exception: ctx = torch.backends.cuda.sdp_kernel(enable_flash=False, enable_mem_efficient=False, enable_math=True)
+            with torch.enable_grad(), ctx:
+                for u_ in range(U):
+                    c1 = (((roll(Ab, 1)[:, -1] - hh[:, K]) ** 2).sum(-1) / d0).sum(); (gA,) = torch.autograd.grad(c1, Ab, create_graph=True)
+                    mo = 0.9 * mo + 0.1 * gA; Ab = torch.minimum(torch.maximum(Ab - 0.1 * (mo / (1 - 0.9 ** (t0 + u_ + 1))) / pre, lo), hi)
+        W = roll(Ab, 1); mv = (hh[:, 1:] - hh[:, :-1]).norm(dim=-1); mv = torch.maximum(mv, 0.5 * mv.median())
+        off = (W[:, : K - 1] - hh[:, 1:K]).norm(dim=-1) / mv[:, : K - 1]; end = ((W[:, -1] - hh[:, K]) ** 2).sum(-1) / d0
+        return {"fh_wp": (off ** 2).mean(), "fh_end": end.mean(), "fh_act": (((Ab - ur) / (uu.std(0) + 1e-6)) ** 2).mean(), "fh_off": off.mean().detach(), "fh_left": end.detach().sqrt().mean()}
+    finally: jepa3.train(was)
+
+
+def compose_loss(jepa3, emb, act, m, P, a):
+    """Dec 1: individual plans and their composition, without a long search.  A real window of P * m segments is cut into P pieces of m segments.
+    The planner's own search plans each piece from its TRUE start state to its TRUE end state (a short search, which converges); its last --wp_unroll
+    steps are differentiable.  ind_*: each plan alone must end at its piece's true end and pass through the true states (individual plans).
+    cmp_*: the P plans are then run one after the other from the first state only, in imagination, and must still pass through the true states and
+    end at the true end of the window (composition).  Segments have length 2, as at evaluation."""
+    K = m * P; n = emb.shape[0]; dev = emb.device; S = a.wp_starts; U = int(a.wp_unroll); N = n * P; arN = torch.arange(N, device=dev)
+    was = jepa3.training; jepa3.eval()                                              # as in plan_loss: the true states as the planner sees them
+    with torch.no_grad(): h, _, latent = segment_states_and_actions(jepa3, emb, act, torch.full((n, K), 2, dtype=torch.long, device=dev), a.d_max)
+    hh = h.float(); ur = latent.float(); uu = ur.reshape(-1, ur.shape[-1]); lo, hi = uu.quantile(0.02, 0), uu.quantile(0.98, 0); L2 = torch.full((1, 1), 2, dtype=torch.long, device=dev)
+    def roll(start, A):
+        cur = start; o = []; Lk = L2.expand(cur.shape[0], 1)
+        for k in range(A.shape[1]):
+            C = jepa3.action_embed(A[:, k : k + 1]) + jepa3.dur_embed((Lk.float() / jepa3.seg_d_max)[..., None]); Pn = jepa3.predict(cur[:, None], C)
+            if jepa3.factored: Pn = jepa3.factored_combine(cur[:, None], A[:, k : k + 1], Lk, Pn)
+            cur = Pn[:, 0].float(); o.append(cur)
+        return torch.stack(o, 1)
+    try:
+        s0 = hh[:, 0:K:m].reshape(N, -1); g0 = hh[:, m::m].reshape(N, -1); d0 = ((s0 - g0) ** 2).sum(-1); d0 = torch.maximum(d0, 0.25 * d0.median())
+        sS, gS, dS = s0.repeat_interleave(S, 0), g0.repeat_interleave(S, 0), d0.repeat_interleave(S, 0)
+        with torch.enable_grad():
+            A = (lo + (hi - lo) * torch.rand(N * S, m, uu.shape[-1], device=dev)).requires_grad_(True); opt = torch.optim.AdamW([A], lr=0.1)
+            for _ in range(a.wp_inner - U):
+                cc = (((roll(sS, A)[:, -1] - gS) ** 2).sum(-1) / dS).sum(); (gA,) = torch.autograd.grad(cc, A); A.grad = gA; opt.step()
+                with torch.no_grad(): A.copy_(torch.minimum(torch.maximum(A, lo), hi))
+        with torch.no_grad(): _c0 = (((roll(sS, A)[:, -1] - gS) ** 2).sum(-1) / dS).view(N, S); b = _c0.argmin(1); left0 = _c0.min(1).values.sqrt().mean()
+        Ab = A.detach().view(N, S, m, -1)[arN, b]
+        if U > 0:
+            v = opt.state[A]["exp_avg_sq"].view(N, S, m, -1)[arN, b]; pre = (v / (1 - 0.999 ** float(opt.state[A]["step"]))).sqrt() + 1e-8; mo = opt.state[A]["exp_avg"].view(v.shape[0], S, v.shape[1], -1)[torch.arange(v.shape[0], device=v.device), b]; t0 = float(opt.state[A]["step"]); Ab = Ab.clone().requires_grad_(True)
+            try: import torch.nn.attention as _ta; ctx = _ta.sdpa_kernel(_ta.SDPBackend.MATH)
+            except Exception: ctx = torch.backends.cuda.sdp_kernel(enable_flash=False, enable_mem_efficient=False, enable_math=True)
+            with torch.enable_grad(), ctx:
+                for u_ in range(U):
+                    c1 = (((roll(s0, Ab)[:, -1] - g0) ** 2).sum(-1) / d0).sum(); (gA,) = torch.autograd.grad(c1, Ab, create_graph=True)
+                    mo = 0.9 * mo + 0.1 * gA; Ab = torch.minimum(torch.maximum(Ab - 0.1 * (mo / (1 - 0.9 ** (t0 + u_ + 1))) / pre, lo), hi)
+        mv = (hh[:, 1:] - hh[:, :-1]).norm(dim=-1); mv = torch.maximum(mv, 0.5 * mv.median()); tgt = hh[:, 1:].reshape(N, m, -1); mvp = mv.reshape(N, m)
+        Wi = roll(s0, Ab); ind_end = ((Wi[:, -1] - g0) ** 2).sum(-1) / d0
+        if os.environ.get("WP_DEBUG"): print(f"DBG compose windows: emb {tuple(emb.shape)} | start-to-end distance {float(d0.sqrt().mean()):.3f} | real move per segment {float(mv.mean()):.3f} | emb step-to-step change {float((emb[:, 1:] - emb[:, :-1]).norm(dim=-1).mean()):.3f} | emb norm {float(emb.norm(dim=-1).mean()):.3f} | left0 {float(left0):.3f}", flush=True)
+        ind_wp = (((Wi[:, : m - 1] - tgt[:, : m - 1]).norm(dim=-1) / mvp[:, : m - 1]) ** 2).mean() if m > 1 else ind_end.sum() * 0
+        Wc = roll(hh[:, 0], Ab.reshape(n, K, -1)); dK = ((hh[:, 0] - hh[:, K]) ** 2).sum(-1); dK = torch.maximum(dK, 0.25 * dK.median())
+        off = (Wc[:, : K - 1] - hh[:, 1:K]).norm(dim=-1) / mv[:, : K - 1]; cmp_end = ((Wc[:, -1] - hh[:, K]) ** 2).sum(-1) / dK
+        return {"ind_wp": ind_wp, "ind_end": ind_end.mean(), "cmp_wp": (off ** 2).mean(), "cmp_end": cmp_end.mean(), "ind_left0": left0, "ind_left": ind_end.detach().sqrt().mean(), "cmp_off": off.mean().detach(), "cmp_left": cmp_end.detach().sqrt().mean()}
+    finally: jepa3.train(was)
 
 
 def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
@@ -208,6 +297,85 @@ def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
     aux = {}
     if getattr(a, "idm_coeff", 0) > 0:                                                    # Oct 31: the authors' inverse-dynamics term (DROID idm_coeff 50): predict the macro-action from (h_t, h_t+1), target detached
         aux["idm"] = jepa3.idm_loss_fn(h[:, : history + 1], latent[:, :history])
+    if getattr(a, "emp_coeff", 0) > 0:                                                    # Nov 25: empowerment of IMAGINED transitions: recover the macro-action from (h_t, predicted h_t+1); target detached, gradient into the predictor
+        _im = torch.stack([h[:, :history].reshape(-1, h.shape[-1]), pred.reshape(-1, pred.shape[-1])], 1)
+        aux["emp"] = jepa3.idm_loss_fn(_im, latent[:, :history].reshape(-1, 1, latent.shape[-1]))
+        if getattr(a, "hinge", 0):                                                       # Nov 27: adaptive form. Per state, the imagined pair must let the action be read back as well as the REAL pair of
+            _idm = jepa3.idm_loss_fn.idm; _u = latent[:, :history].reshape(-1, latent.shape[-1]).detach()   # that same state does, and no better: the target is a feature of the environment, measured on real data
+            _hs = h[:, :history].reshape(-1, h.shape[-1]); _hn = h[:, 1 : history + 1].reshape(-1, h.shape[-1])
+            _er = ((_idm(_hs.detach(), _hn.detach()).float() - _u.float()) ** 2).mean(-1); _ei = ((_idm(_hs, pred.reshape(-1, pred.shape[-1])).float() - _u.float()) ** 2).mean(-1)
+            aux["emp"] = F.relu(_ei - _er.detach()).mean() + _er.mean(); aux["rb_real"] = _er.mean().detach(); aux["rb_imag"] = _ei.mean().detach()   # the second term only trains the read-out on real pairs
+    if getattr(a, "rb_real_coeff", 0) > 0:                                                # Nov 29: read-back on REAL pairs with the gradient INTO the action code (the authors' idm term detaches the code;
+        _idm = jepa3.idm_loss_fn.idm; _u = latent[:, :history].reshape(-1, latent.shape[-1]).float()   # my Nov 25 term used imagined pairs).  Per code dimension: 1 - R^2 of the read-out from (state, true next state),
+        _pr = _idm(h[:, :history].reshape(-1, h.shape[-1]).detach(), h[:, 1 : history + 1].reshape(-1, h.shape[-1]).detach()).float()   # scale-free, so shrinking the code does not lower it
+        _r2 = 1.0 - ((_pr - _u) ** 2).mean(0) / _u.var(0).clamp_min(1e-8); aux["rb_real_loss"] = (1.0 - _r2).mean(); aux["rb_r2"] = _r2.mean().detach()
+    a._wp_i = getattr(a, "_wp_i", 0) + 1
+    if getattr(a, "wp_coeff", 0) > 0 and (a._wp_i % max(1, a.wp_every) == 0 or not torch.is_grad_enabled()):                                                     # Nov 29: waypoint realism.  A short search like the planner's (AdamW, box clip, terminal cost only) plans from the first
+        _n = min(a.wp_states, h.shape[0]); _ix = torch.randperm(h.shape[0], device=h.device)[:_n]; _S = a.wp_starts; _K = history                # boundary state to the true state K segments ahead; the waypoints of the plan it
+        _hh = h[_ix, : _K + 1].detach().float(); _ll = seg_len[_ix, :_K]                                                                        # prefers must lie on the true path.  The plan is found without gradient into the model;
+        _uu = latent[:, :history].reshape(-1, latent.shape[-1]).detach().float(); _lo, _hi = _uu.quantile(0.02, 0), _uu.quantile(0.98, 0)       # the model is then trained so that this plan's waypoints are the true states.
+        def _roll(_A, _rep):                                                                                                                    # _A (n * rep, K, L) -> imagined states (n * rep, K, D)
+            _cur = _hh[:, 0].repeat_interleave(_rep, 0); _o = []
+            for _k in range(_K):
+                _Lk = _ll[:, _k].repeat_interleave(_rep, 0)[:, None]
+                _C = jepa3.action_embed(_A[:, _k : _k + 1]) + jepa3.dur_embed((_Lk.float() / jepa3.seg_d_max)[..., None]); _P = jepa3.predict(_cur[:, None], _C)
+                if jepa3.factored: _P = jepa3.factored_combine(_cur[:, None], _A[:, _k : _k + 1], _Lk, _P)
+                _cur = _P[:, 0].float(); _o.append(_cur)
+            return torch.stack(_o, 1)
+        _U = int(getattr(a, "wp_unroll", 0)); assert _U < a.wp_inner
+        _was = jepa3.training; jepa3.eval()                                              # without dropout, as the planner runs
+        try:
+            _g = _hh[:, _K].repeat_interleave(_S, 0); _d0 = ((_hh[:, 0] - _hh[:, _K]) ** 2).sum(-1); _d0 = torch.maximum(_d0, 0.25 * _d0.median()).repeat_interleave(_S, 0)
+            with torch.enable_grad():
+                _A = (_lo + (_hi - _lo) * torch.rand(_n * _S, _K, _uu.shape[-1], device=h.device)).requires_grad_(True); _opt = torch.optim.AdamW([_A], lr=0.1)
+                for _ in range(a.wp_inner - _U):
+                    _cc = (((_roll(_A, _S)[:, -1] - _g) ** 2).sum(-1) / _d0).sum(); (_gA,) = torch.autograd.grad(_cc, _A); _A.grad = _gA; _opt.step()
+                    with torch.no_grad(): _A.copy_(torch.minimum(torch.maximum(_A, _lo), _hi))
+            with torch.no_grad(): _cc = (((_roll(_A, _S)[:, -1] - _g) ** 2).sum(-1) / _d0).view(_n, _S); _b = _cc.argmin(1)
+            _Ab = _A.detach().view(_n, _S, _K, -1)[torch.arange(_n, device=h.device), _b]
+            if _U > 0:                                                                   # Dec 1: differentiable MPC. The LAST _U steps of the search are redone for the chosen start as differentiable steps
+                _v = _opt.state[_A]["exp_avg_sq"].view(_n, _S, _K, -1)[torch.arange(_n, device=h.device), _b]; _pre = (_v / (1 - 0.999 ** float(_opt.state[_A]["step"]))).sqrt() + 1e-8; _mo = _opt.state[_A]["exp_avg"].view(_n, _S, _K, -1)[torch.arange(_n, device=h.device), _b]; _t0 = float(_opt.state[_A]["step"])   # (the search's own per-number step scale, held fixed),
+                _g1 = _hh[:, _K]; _d1 = _d0.view(_n, _S)[:, 0]; _Ab = _Ab.clone().requires_grad_(True)                                   # so the plan is a function of the model and the loss below
+                try: import torch.nn.attention as _ta; _ctx = _ta.sdpa_kernel(_ta.SDPBackend.MATH)                                       # the fused attention kernels have no second derivative
+                except Exception: _ctx = torch.backends.cuda.sdp_kernel(enable_flash=False, enable_mem_efficient=False, enable_math=True)
+                with torch.enable_grad(), _ctx:                                                                                          # reaches the model through the solver as well as the rollout.
+                    for _u in range(_U):
+                        _c1 = (((_roll(_Ab, 1)[:, -1] - _g1) ** 2).sum(-1) / _d1).sum(); (_gA,) = torch.autograd.grad(_c1, _Ab, create_graph=True)
+                        _mo = 0.9 * _mo + 0.1 * _gA; _Ab = torch.minimum(torch.maximum(_Ab - 0.1 * (_mo / (1 - 0.9 ** (_t0 + _u + 1))) / _pre, _lo), _hi)   # the search's own Adam step, with its momentum; differentiable in the new gradient
+                _sdu = _uu.std(0) + 1e-6; aux["wp_act"] = (((_Ab - latent[_ix, :_K].detach().float()) / _sdu) ** 2).mean()               # imitation through the solver: the plan against the logged actions
+            _W = _roll(_Ab, 1); _mv = (_hh[:, 1:_K] - _hh[:, : _K - 1]).norm(dim=-1); _mv = torch.maximum(_mv, 0.5 * _mv.median())                       # floor: a state that barely moves must not blow up the ratio                                            # gradient into the model here only
+            _off = (_W[:, : _K - 1] - _hh[:, 1:_K]).norm(dim=-1) / _mv
+            aux["wp"] = (_off ** 2).mean(); aux["wp_off"] = _off.mean().detach(); aux["wp_cost"] = _cc.min(1).values.sqrt().mean().detach(); aux["wp_cost1"] = (((_W[:, -1] - _hh[:, _K]) ** 2).sum(-1) / _d0.view(_n, _S)[:, 0]).sqrt().mean().detach()
+            if os.environ.get("WP_DEBUG"):                                               # Dec 1 debug: the composition code's search on the very same windows and states
+                _dbg = compose_loss(jepa3, emb[_ix], act[_ix], _K, 1, a); aux["dbg_left0"] = _dbg["ind_left0"]; aux["dbg_off"] = _dbg["cmp_off"]
+                print(f"DBG trainer windows: emb {tuple(emb.shape)} | start-to-end distance {float(_d0.view(_n, _S)[:, 0].sqrt().mean()):.3f} | real move per segment {float(_mv.mean()):.3f} | emb step-to-step change {float((emb[:, 1:] - emb[:, :-1]).norm(dim=-1).mean()):.3f} | emb norm {float(emb.norm(dim=-1).mean()):.3f}", flush=True)
+                _h2 = segment_states_and_actions(jepa3, emb[_ix], act[_ix], seg_len[_ix], a.d_max)[0].float(); aux["dbg_hgap"] = ((_h2 - _hh).norm(dim=-1).mean() / _mv.mean()).detach()
+        finally: jepa3.train(_was)
+    if getattr(a, "inert_coeff", 0) > 0:                                                  # Nov 25: inertness outside the trained range: macro-actions pushed to 2-4x their spread about the batch mean must predict (almost) no move
+        _u = latent[:, :history].detach(); _mu = _u.reshape(-1, _u.shape[-1]).mean(0)
+        _k = a.inert_lo + (a.inert_hi - a.inert_lo) * torch.rand(_u.shape[0], _u.shape[1], 1, device=_u.device, dtype=_u.dtype)
+        _uo = _mu + _k * (_u - _mu); _co = jepa3.action_embed(_uo) + jepa3.dur_embed((seg_len[:, :history].to(_uo.dtype) / jepa3.seg_d_max)[..., None])
+        _po = jepa3.predict(h[:, :history], _co)
+        if jepa3.factored: _po = jepa3.factored_combine(h[:, :history], _uo, seg_len[:, :history], _po)
+        _real = ((h[:, 1 : history + 1] - h[:, :history]).float() ** 2).sum(-1).mean().detach().clamp_min(1e-8)
+        aux["inert"] = ((_po - h[:, :history].detach()).float() ** 2).sum(-1).mean() / _real      # imagined out-of-range move relative to a real move
+        if getattr(a, "hinge", 0): aux["inert"] = F.relu(((_po - h[:, :history].detach()).float() ** 2).sum(-1) / _real - a.inert_tol).mean()   # tolerated up to inert_tol of a real move
+    if getattr(a, "overlap_coeff", 0) > 0:                                                # Nov 27: overlap between the raw action dimensions, penalised directly: the moves that the 4 dimensions
+        _hs = h[:, :history].reshape(-1, h.shape[-1]).detach(); _us = latent[:, :history].reshape(-1, latent.shape[-1]).detach(); _ls = seg_len[:, :history].reshape(-1)   # cause (columns of d next-state / d action) should not be parallel
+        _n = min(64, _hs.shape[0]); _ix = torch.randperm(_hs.shape[0], device=_hs.device)[:_n]; _H0 = _hs[_ix][:, None]; _U0 = _us[_ix]; _L0 = _ls[_ix][:, None]
+        _sd = _us.std(0).clamp_min(1e-6); _dl = 0.1 * _sd
+        def _fwd(_U):
+            _C = jepa3.action_embed(_U[:, None]) + jepa3.dur_embed((_L0.to(_U.dtype) / jepa3.seg_d_max)[..., None]); _P = jepa3.predict(_H0, _C)
+            if jepa3.factored: _P = jepa3.factored_combine(_H0, _U[:, None], _L0, _P)
+            return _P[:, 0].float()
+        _was = jepa3.training; jepa3.eval()                                              # Nov 29 fix: the predictor has dropout 0.1; with dropout on, each pass draws its own mask and the finite
+        try:                                                                             # differences were dominated by dropout noise (training overlap 0.003 against 0.62 without dropout)
+            _b0 = _fwd(_U0); _cols = []
+            for _d in range(_U0.shape[-1]):
+                _e = torch.zeros_like(_U0); _e[:, _d] = _dl[_d]; _cols.append(_fwd(_U0 + _e) - _b0)
+        finally: jepa3.train(_was)
+        _J = torch.stack(_cols, -1); _Jn = _J / _J.norm(dim=1, keepdim=True).clamp_min(1e-8); _G = _Jn.transpose(1, 2) @ _Jn          # (n, L, L) cosines between the moves
+        _off = _G - torch.diag_embed(torch.diagonal(_G, dim1=1, dim2=2)); aux["overlap"] = ((F.relu(_off ** 2 - a.overlap_tol) if getattr(a, "hinge", 0) else _off ** 2).sum((1, 2)).mean() - (a.overlap_tol * 0 if not getattr(a, "hinge", 0) else 0)) / (_G.shape[-1] * (_G.shape[-1] - 1))   # mean squared cosine over the pairs
     if getattr(a, "action_sigreg_coeff", 0) > 0:                                          # and their SIGReg on the macro-action latent (0.005)
         aux["act_sigreg"] = a._sig_act(latent[:, :history].transpose(0, 1))
     _c = jepa3.action_embed(latent); logits = jepa3.dur_head(torch.cat([h[:, :-1], _c], -1).reshape(-1, h.shape[-1] + _c.shape[-1]))   # planning-time input: no duration embedding (c leaks the true length)
@@ -215,7 +383,40 @@ def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
     dur_loss = F.cross_entropy(logits, target); dur_acc = (logits.argmax(-1) == target).float().mean()
     loss = pred_loss + reg_loss + a.dur_loss_weight * dur_loss
     parts = dict(pred=pred_loss, sigreg=sig, dur=dur_loss, dur_acc=dur_acc)
+    if getattr(a, "ppe_weight", 0) > 0:                                                   # Nov 15: predicted-performance-error head: log of the squared error at each segment end, from (state, conditioning)
+        e_t = ((pred.float() - h[:, 1 : history + 1].float()) ** 2).sum(-1).detach()
+        ppe_log = jepa3.ppe(h[:, :history], c[:, :history]).float()
+        ppe_loss = F.smooth_l1_loss(ppe_log, torch.log(e_t + 1e-6)); loss = loss + a.ppe_weight * ppe_loss
+        parts["ppe"] = ppe_loss
+        with torch.no_grad(): parts["ppe_corr"] = torch.corrcoef(torch.stack([ppe_log.reshape(-1), torch.log(e_t + 1e-6).reshape(-1)]))[0, 1]
     if "idm" in aux: loss = loss + a.idm_coeff * aux["idm"]; parts["idm"] = aux["idm"]
+    _sch = 1.0
+    if getattr(a, "reg_decay", 1.0) < 1.0:                                                # Nov 27: the three terms are strong while the action code forms and fade to reg_decay of their weight
+        _sch = a.reg_decay + (1.0 - a.reg_decay) * 0.5 * (1.0 + math.cos(math.pi * min(1.0, float(getattr(a, "_progress", 0.0)))))
+    if "emp" in aux:
+        _g = 1.0
+        if getattr(a, "emp_rule_share", 0) > 0:                                           # Nov 27: weight the empowerment term by the rule from the across-model fit: the larger the share of the
+            with torch.no_grad():                                                         # imagined state change that the action sets alone, the smaller the weight; zero at emp_rule_share
+                _hs = h[:, :history].reshape(-1, h.shape[-1]); _us = latent[:, :history].reshape(-1, latent.shape[-1]); _ls = seg_len[:, :history].reshape(-1)
+                _S = min(48, _hs.shape[0]); _A = min(96, _us.shape[0]); _ps = torch.randperm(_hs.shape[0], device=_hs.device)[:_S]; _pa = torch.randperm(_us.shape[0], device=_us.device)[:_A]
+                _H = _hs[_ps][:, None].expand(_S, _A, -1).reshape(-1, 1, _hs.shape[-1]); _U = _us[_pa][None].expand(_S, _A, -1).reshape(-1, 1, _us.shape[-1]); _L = _ls[_pa][None].expand(_S, _A).reshape(-1, 1)
+                _was2 = jepa3.training; jepa3.eval()                                     # Nov 29: measured without dropout, as the offline measurement is
+                _C = jepa3.action_embed(_U) + jepa3.dur_embed((_L.to(_U.dtype) / jepa3.seg_d_max)[..., None]); _P = jepa3.predict(_H, _C); jepa3.train(_was2)
+                if jepa3.factored: _P = jepa3.factored_combine(_H, _U, _L, _P)
+                _CH = (_P - _H).float().reshape(_S, _A, -1); _gm = _CH.mean((0, 1), keepdim=True); _am = _CH.mean(0, keepdim=True) - _gm
+                _share = ((_am ** 2).sum() * _S / ((_CH - _gm) ** 2).sum().clamp_min(1e-12)).clamp(0, 1)
+                a._share_ema = _share if getattr(a, "_share_ema", None) is None else 0.98 * a._share_ema + 0.02 * _share
+                _g = (1.0 - a._share_ema / a.emp_rule_share).clamp(0, 1)
+            parts["act_share"] = a._share_ema; parts["emp_gate"] = _g
+        loss = loss + a.emp_coeff * _g * _sch * aux["emp"]; parts["emp"] = aux["emp"]
+        if "rb_real" in aux: parts["rb_real"] = aux["rb_real"]; parts["rb_imag"] = aux["rb_imag"]
+    if "rb_real_loss" in aux: loss = loss + a.rb_real_coeff * _sch * aux["rb_real_loss"]; parts["rbreal"] = aux["rb_real_loss"]; parts["rb_r2"] = aux["rb_r2"]
+    if "wp" in aux: loss = loss + a.wp_coeff * max(1, a.wp_every) * _sch * aux["wp"]; parts["wp"] = aux["wp"]; parts["wp_off"] = aux["wp_off"]; parts["wp_cost"] = aux["wp_cost"]; parts["wp_cost1"] = aux["wp_cost1"]
+    for _k in ("dbg_left0", "dbg_off", "dbg_hgap"):
+        if _k in aux: parts[_k] = aux[_k]
+    if "wp_act" in aux: loss = loss + getattr(a, "wp_act_coeff", 0.0) * max(1, a.wp_every) * _sch * aux["wp_act"]; parts["wp_act"] = aux["wp_act"]
+    if "inert" in aux: loss = loss + a.inert_coeff * _sch * aux["inert"]; parts["inert"] = aux["inert"]
+    if "overlap" in aux: loss = loss + a.overlap_coeff * _sch * aux["overlap"]; parts["overlap"] = aux["overlap"]
     if "act_sigreg" in aux: loss = loss + a.action_sigreg_coeff * aux["act_sigreg"]; parts["act_sig"] = aux["act_sigreg"]
     if eps_pen is not None:
         loss = loss + jepa3.factored_lambda * eps_pen; parts["eps"] = eps_pen
@@ -250,14 +451,35 @@ def set_explicit_queue(jepa3, model, a, n=4000):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--name", required=True); ap.add_argument("--mode", choices=["fixed", "fixed_phases", "rule", "split", "split_random", "random", "hmatch", "snap", "hdens"], required=True); ap.add_argument("--hist", default="1:0.34;2:0.33;3:0.33", help="random mode: length histogram (use ; between entries when passed through sbatch --export)")
+    ap.add_argument("--name", required=True); ap.add_argument("--mode", choices=["fixed", "fixed_phases", "rule", "split", "split_random", "random", "hmatch", "snap", "hdens", "score"], required=True); ap.add_argument("--hist", default="1:0.34;2:0.33;3:0.33", help="random mode: length histogram (use ; between entries when passed through sbatch --export)")
     ap.add_argument("--stride", type=int, default=2); ap.add_argument("--d_min", type=int, default=None); ap.add_argument("--d_max", type=int, default=None)
     ap.add_argument("--target_mean", type=float, default=None); ap.add_argument("--quantile", type=float, default=0.75); ap.add_argument("--ema_decay", type=float, default=0.8)
     ap.add_argument("--epochs", type=int, default=5); ap.add_argument("--steps_per_epoch", type=int, default=71875); ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--lr", type=float, default=None); ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--sigreg_weight", type=float, default=None); ap.add_argument("--dur_loss_weight", type=float, default=0.1)
+    ap.add_argument("--sigreg_weight", type=float, default=None); ap.add_argument("--dur_loss_weight", type=float, default=0.1); ap.add_argument("--no_dur_input", action="store_true", help="Dec 6 ablation: replace the length input with a constant")
+    ap.add_argument("--score_file", default=None, help="Nov 20: per-step waypoint scores {episode: (T,)} for --mode score")
+    ap.add_argument("--ppe_weight", type=float, default=0.0, help="Nov 15: weight of the predicted-performance-error head's loss (0 = no head)"); ap.add_argument("--ppe_detach", action="store_true", help="the head's gradient does not reach the encoder/predictor")
     ap.add_argument("--reg", choices=["sigreg", "vicreg", "ema", "none"], default="sigreg", help="Oct 31: anti-collapse regulariser of the trained level's state")
     ap.add_argument("--vic_var", type=float, default=1.0); ap.add_argument("--vic_cov", type=float, default=0.04); ap.add_argument("--ema_momentum", type=float, default=0.996)
+    ap.add_argument("--inert_coeff", type=float, default=0.0, help="Nov 25: weight of the inertness term: for macro-actions scaled to inert_lo..inert_hi times their spread, the squared predicted move relative to a real move; 0 = off")
+    ap.add_argument("--inert_lo", type=float, default=2.0); ap.add_argument("--inert_hi", type=float, default=4.0)
+    ap.add_argument("--hinge", type=int, default=0, help="Nov 27: 1 = adaptive terms: read-back is pushed per state only up to the read-back of the real pair of that state; overlap and the invented move only above their tolerances")
+    ap.add_argument("--overlap_tol", type=float, default=0.1); ap.add_argument("--inert_tol", type=float, default=0.25)
+    ap.add_argument("--reg_decay", type=float, default=1.0, help="Nov 27: < 1 fades the three terms over training (cosine) to this fraction of their weight")
+    ap.add_argument("--overlap_coeff", type=float, default=0.0, help="Nov 27: weight of the overlap penalty: the mean squared cosine between the moves of the imagined next state that the raw action dimensions cause (finite differences of 0.1 sd, 64 states per batch); 0 = off")
+    ap.add_argument("--emp_rule_share", type=float, default=0.0, help="Nov 27: > 0 scales the empowerment term by 1 - (action-alone share of the imagined state change) / this value, clipped to 0..1; the share is measured on each batch (48 states x 96 actions, running mean). 0 = constant weight")
+    ap.add_argument("--rb_real_coeff", type=float, default=0.0, help="Nov 29: read-back of the action code from REAL (state, next state) pairs, gradient into the code; loss = mean over code dimensions of 1 - R^2")
+    ap.add_argument("--wp_coeff", type=float, default=0.0, help="Nov 29: waypoint realism: the waypoints of the plan a short search prefers must be the true states (squared relative distance)")
+    ap.add_argument("--cmp_P", type=int, default=0, help="Dec 1: individual plans and their composition: P pieces (0 = off) of --cmp_m segments each; each piece gets its own short search, then the P plans are run in a row from the first state")
+    ap.add_argument("--cmp_m", type=int, default=3); ap.add_argument("--cmp_every", type=int, default=8); ap.add_argument("--cmp_states", type=int, default=16)
+    ap.add_argument("--cmp_coeff", type=float, default=0.1, help="weight of the composition term"); ap.add_argument("--cmp_ind_coeff", type=float, default=1.0, help="the individual-plan terms, relative to --cmp_coeff")
+    ap.add_argument("--fh_K", type=int, default=0, help="Dec 1: full-horizon differentiable MPC: plans of K segments (the planner's horizon at evaluation) from the start to the end of a real window; 0 = off")
+    ap.add_argument("--fh_every", type=int, default=8); ap.add_argument("--fh_states", type=int, default=16); ap.add_argument("--fh_coeff", type=float, default=0.1, help="weight of the waypoint term of the full-horizon plan")
+    ap.add_argument("--fh_end_coeff", type=float, default=1.0, help="the end term (the plan must end at the true end state), relative to --fh_coeff"); ap.add_argument("--fh_act_coeff", type=float, default=0.0, help="the logged-action term, relative to --fh_coeff")
+    ap.add_argument("--wp_unroll", type=int, default=0, help="Dec 1: differentiable MPC: the last N steps of the waypoint search are differentiable, so the waypoint (and action) loss reaches the model through the solver; 0 = the plan is a constant")
+    ap.add_argument("--wp_act_coeff", type=float, default=0.0, help="Dec 1: with --wp_unroll: weight of the imitation term, the solver's plan against the logged macro-actions (in their spread)")
+    ap.add_argument("--wp_states", type=int, default=48); ap.add_argument("--wp_starts", type=int, default=4); ap.add_argument("--wp_inner", type=int, default=12); ap.add_argument("--wp_every", type=int, default=4)
+    ap.add_argument("--emp_coeff", type=float, default=0.0, help="Nov 25: weight of the empowerment term on imagined transitions: the inverse model must recover the macro-action from (state, PREDICTED next state); 0 = off")
     ap.add_argument("--idm_coeff", type=float, default=0.0, help="Oct 31: weight of the authors' inverse-dynamics term on (h_t, h_t+1) -> u_t (DROID config: 50); 0 = off (all earlier arms)")
     ap.add_argument("--action_sigreg_coeff", type=float, default=0.0, help="Oct 31: weight of SIGReg on the macro-action latent (DROID config: 0.005); 0 = off")
     ap.add_argument("--no_refresh", action="store_true")
@@ -273,6 +495,12 @@ def main():
     ap.add_argument("--score_path", default=None, help="Nov 9 (UG-STR): per-episode dict of per-step standardised scores (refine_merge.py); replaces the density rule's error signal")
     ap.add_argument("--score_key", default="z_sens_rank", help="which score in --score_path drives the allocation (positive = shorter segments)")
     ap.add_argument("--score_shuffle_seed", type=int, default=None, help="shuffled control: permute the score values over steps with this seed")
+    ap.add_argument("--init_from", default=None, help="Nov 13: start from the weights of this object checkpoint (e.g. an epoch checkpoint) instead of fresh")
+    ap.add_argument("--start_epoch", type=int, default=None, help="Nov 13: begin at this epoch index (the schedule is advanced accordingly); with --init_from this replaces the later epochs")
+    ap.add_argument("--start_score", default=None, help="Nov 13: per-episode dict of per-step scores (diag_cmi.py format); training windows are sampled with weight exp(+-z/temp) of the score at their start step")
+    ap.add_argument("--start_key", default="cmi"); ap.add_argument("--start_temp", type=float, default=1.0)
+    ap.add_argument("--start_invert", action="store_true", help="low score -> high sampling weight (target the LOW-conditional-MI starts)")
+    ap.add_argument("--start_jitter", type=int, default=0, help="perturb each sampled window start by up to +-J lower-level steps inside its episode")
     ap.add_argument("--no_calib", action="store_true", help="Nov 3: density rule without the histogram correction (the prior --hist shaped freely by uncertainty)")
     ap.add_argument("--beta", type=float, default=1.0, help="Nov 3: surprise strength of the histogram-matched rule (--mode hmatch, with --hist as the target)")
     ap.add_argument("--len_weight_gamma", type=float, default=None, help="Nov 2: one pass, three length options per start: loss = sum_d w_d L_d with w_d ~ gamma^(d-1), d = d_min..d_max (use with --mode fixed --stride 1 so starts cover every step)")
@@ -282,6 +510,8 @@ def main():
     ap.add_argument("--upper_init", choices=["none", "encoder", "all"], default="none", help="initialise the trained level from the pretrained checkpoint's same level: its encoder only, or every parameter whose shape matches (Oct 26 Q10 redo)")
     ap.add_argument("--freeze_upper_encoder", action="store_true", help="keep the trained level's encoder fixed (with --upper_init encoder|all: the authors' level-2 representation), training only the macro-action encoder, the duration modules and the predictor")
     a = ap.parse_args()
+    if os.environ.get("TL_DEV") == "cpu" and os.environ.get("HJEPA_FLUSH_DENORMAL", "1") == "1":  # Dec 4: on CPU the last epoch (learning rate near 1e-7) ran at about 3 s/step against 0.06 before; denormal floats are the suspect
+        print("flush denormal:", torch.set_flush_denormal(True), flush=True)
     home = os.environ["HJEPA_HOME"]
     a.pretrained = a.pretrained or f"{home}/ckpts/ant/ant_hjepa_l2/seed42/ant_hjepa_l2_object.ckpt"
     a.cache = a.cache or f"{home}/l3cache/train.pt"; a.val_cache = a.val_cache or f"{home}/l3cache/val.pt"
@@ -302,8 +532,8 @@ def main():
                                             quantile=a.quantile, ema_decay=a.ema_decay, refresh=not a.no_refresh, dur_loss_weight=a.dur_loss_weight))
     Lv.action_encoder.max_chunk = max(int(Lv.action_encoder.max_chunk), a.d_max + 1)
     cfg.frozen_levels = list(range(1, a.level)); cfg.pretrained_base = a.pretrained; cfg.trainer.max_epochs = a.epochs
-    if a.idm_coeff > 0 and not float(Lv.get("idm_coeff", 0) or 0):                       # Oct 31: build the IDM module for configs that lack it (Push-T, Cube, AntMaze)
-        Lv.idm_coeff = a.idm_coeff; Lv.idm = OmegaConf.create({"hidden_dim": 256})
+    if (a.idm_coeff > 0 or a.emp_coeff > 0 or a.rb_real_coeff > 0) and not float(Lv.get("idm_coeff", 0) or 0):                       # Oct 31: build the IDM module for configs that lack it (Push-T, Cube, AntMaze)
+        Lv.idm_coeff = max(a.idm_coeff, a.emp_coeff, a.rb_real_coeff); Lv.idm = OmegaConf.create({"hidden_dim": 256, "action_dim": int(Lv.action_encoder.output_dim)})
     if a.action_sigreg_coeff > 0 and not float(Lv.get("action_sigreg_coeff", 0) or 0): Lv.action_sigreg_coeff = a.action_sigreg_coeff
     if a.lr is None: a.lr = float(Lv.lr)
     if a.sigreg_weight is None: a.sigreg_weight = float(Lv.loss.embed.sigreg.weight)
@@ -352,6 +582,13 @@ def main():
     if a.residual != "none" or a.explicit_plan:
         jepa3.configure_explicit_lower_actions(model.get_level(a.level - 1), mode=a.residual, embed_dim=int(Lv.wm.embed_dim)); jepa3.to(dev)
         print(f"explicit lower-action mode: residual={a.residual}; planning action = {a.d_max} x {model.get_level(a.level - 1).action_encoder.output_dim} lower latents", flush=True)
+    if a.ppe_weight > 0:
+        _cd = jepa3.dur_embed(torch.zeros(1, 1, device=next(jepa3.parameters()).device)).shape[-1]
+        jepa3.configure_ppe(int(Lv.wm.embed_dim), int(_cd), detach=a.ppe_detach); jepa3.to(dev); print(f"ppe head: weight {a.ppe_weight}, detach {a.ppe_detach}", flush=True)
+    if a.no_dur_input:                                                                                   # Dec 6 ablation: length loss without the length input
+        from models.module import ConstDur
+        jepa3.dur_embed = ConstDur(jepa3.dur_embed, 2.0 / jepa3.seg_d_max); jepa3.to(dev)
+        print(f"length input removed: the predictor always sees length 2 of {jepa3.seg_d_max}", flush=True)
     if a.dense_lower: jepa3.lower_dense = True                                                   # saved with the object; read by the planner
     if a.factored_lambda is not None:
         jepa3.configure_factored(int(Lv.action_encoder.output_dim), int(Lv.wm.embed_dim), a.factored_lambda); jepa3.to(dev)
@@ -377,13 +614,43 @@ def main():
         print(f"resumed at epoch {first_epoch} step-in-epoch {first_it} (global step {step}) from {resume_path}; {len(starts)} items", flush=True)
     else:
         first_it = 0
+    if a.init_from:                                                                           # Nov 13: continue from an epoch checkpoint's weights
+        src = torch.load(a.init_from, map_location="cpu", weights_only=False); jepa3.load_state_dict(src.get_level(a.level).state_dict()); del src
+        print(f"initialised from {a.init_from}", flush=True)
+    if a.start_epoch is not None:
+        first_epoch, first_it, step = int(a.start_epoch), 0, int(a.start_epoch) * a.steps_per_epoch
+        for _ in range(step): sched.step()
+        print(f"starting at epoch {first_epoch} (global step {step}, lr {sched.get_last_lr()[0]:.2e})", flush=True)
+    item_w = None; item_lo = item_hi = None
+    if a.start_score or a.start_jitter:                                                       # Nov 13: targeted / perturbed window starts
+        offs = sorted((o, e) for e, o in cache.off.items()); off_arr = np.array([o for o, _ in offs]); ep_arr = [e for _, e in offs]
+        st_np = starts.cpu().numpy(); idx = np.searchsorted(off_arr, st_np, side="right") - 1
+        item_lo = torch.tensor(off_arr[idx], device=dev, dtype=torch.long); item_hi = torch.tensor([off_arr[i] + cache.T2[ep_arr[i]] - span for i in idx], device=dev, dtype=torch.long)
+        if a.start_score:
+            S = torch.load(a.start_score, map_location="cpu", weights_only=False); key = a.start_key
+            z = np.array([S[int(ep_arr[i])][key][int(t)] if int(ep_arr[i]) in S and int(t) < len(S[int(ep_arr[i])][key]) else np.nan for i, t in zip(idx, st_np - off_arr[idx])], dtype=float)
+            fin = np.isfinite(z); zs = (z - np.nanmean(z)) / (np.nanstd(z) + 1e-8); zs[~fin] = 0.0
+            w = np.exp(-zs / a.start_temp) if a.start_invert else np.exp(zs / a.start_temp); w = w / w.sum(); item_w = torch.tensor(w, device=dev, dtype=torch.float)
+            print(f"start sampling: {a.start_score}:{key}, temp {a.start_temp}, invert {a.start_invert}, jitter {a.start_jitter}; finite scores {fin.mean():.2f}; effective sample size {1 / np.sum(w ** 2):.0f} of {len(w)}", flush=True)
+    startsC = None
+    if getattr(a, "cmp_P", 0) > 0:                                                            # Dec 1: windows of P pieces of m segments for the individual-plan and composition terms
+        from segmentation import BoundaryTable as _BT
+        _KC = a.cmp_m * a.cmp_P; startsC, _ = table_items(_BT.random_lengths({e: cache.T2[e] for e in cache.eps}, {2: 1.0}, 123), cache, 2 * _KC + 2, n_segments=_KC)
+        print(f"composition: {a.cmp_P} pieces of {a.cmp_m} segments, {len(startsC)} windows, every {a.cmp_every} steps, {a.cmp_states} states, weight {a.cmp_coeff} (individual plans x {a.cmp_ind_coeff}), unroll {a.wp_unroll}", flush=True)
+    startsL = None
+    if getattr(a, "fh_K", 0) > 0:                                                             # Dec 1: windows long enough for a full-horizon plan (K segments of length 2)
+        from segmentation import BoundaryTable as _BT
+        startsL, _ = table_items(_BT.random_lengths({e: cache.T2[e] for e in cache.eps}, {2: 1.0}, 123), cache, 2 * a.fh_K + 2, n_segments=a.fh_K)
+        print(f"full-horizon plans: K {a.fh_K}, {len(startsL)} windows, every {a.fh_every} steps, {a.fh_states} states, weights wp {a.fh_coeff} end {a.fh_coeff * a.fh_end_coeff} act {a.fh_coeff * a.fh_act_coeff}, unroll {a.wp_unroll}", flush=True)
     for epoch in range(first_epoch, a.epochs):
-        jepa3.train(); run = {}
+        jepa3.train(); run = {}; runc = {}
         tpath_now = os.path.join(run_dir, "segments", f"table_ep{epoch}.npz")
         if not os.path.exists(tpath_now): table.save(tpath_now)                         # the table this epoch trains on, for mid-epoch resumes
         for it in range(first_it if epoch == first_epoch else 0, a.steps_per_epoch):
-            sel = torch.randint(len(starts), (a.batch,), device=dev, generator=g)
-            emb, act = cache.span(starts[sel], span)
+            sel = torch.multinomial(item_w, a.batch, replacement=True, generator=g) if item_w is not None else torch.randint(len(starts), (a.batch,), device=dev, generator=g)
+            st_sel = starts[sel]
+            if a.start_jitter: st_sel = torch.minimum(torch.maximum(st_sel + torch.randint(-a.start_jitter, a.start_jitter + 1, (a.batch,), device=dev, generator=g), item_lo[sel]), item_hi[sel])
+            emb, act = cache.span(st_sel, span)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 if a.len_weight_gamma is not None:                                             # gamma-weighted loss over the length options
                     ds = list(range(a.d_min, a.d_max + 1)); w = torch.tensor([a.len_weight_gamma ** (d - a.d_min) for d in ds], device=dev); w = w / w.sum()
@@ -395,17 +662,27 @@ def main():
                         parts[f"pred_d{d}"] = float(p_d["pred"])
                         if d == min(ds, key=lambda x: abs(x - 2)): latent = lat_d
                 else:
-                    loss, parts, latent = level3_losses(jepa3, sigreg, emb, act, lens[sel], a)
+                    a._progress = step / max(1, total); loss, parts, latent = level3_losses(jepa3, sigreg, emb, act, lens[sel], a)
+            if startsC is not None:
+                if step % max(1, a.cmp_every) == 0:
+                    _eC, _aC = cache.span(startsC[torch.randint(len(startsC), (a.cmp_states,), device=dev, generator=g)], 2 * a.cmp_m * a.cmp_P + 2); _cl = compose_loss(jepa3, _eC, _aC, a.cmp_m, a.cmp_P, a)
+                    loss = loss + a.cmp_coeff * max(1, a.cmp_every) * (_cl["cmp_wp"] + _cl["cmp_end"] + a.cmp_ind_coeff * (_cl["ind_wp"] + _cl["ind_end"])); a._cmp_last = {k: float(v) for k, v in _cl.items()}
+                parts.update(getattr(a, "_cmp_last", {}))
+            if startsL is not None:
+                if step % max(1, a.fh_every) == 0:
+                    _eL, _aL = cache.span(startsL[torch.randint(len(startsL), (a.fh_states,), device=dev, generator=g)], 2 * a.fh_K + 2); _pl = plan_loss(jepa3, _eL, _aL, a.fh_K, a)
+                    loss = loss + a.fh_coeff * max(1, a.fh_every) * (_pl["fh_wp"] + a.fh_end_coeff * _pl["fh_end"] + a.fh_act_coeff * _pl["fh_act"]); a._fh_last = {k: float(v) for k, v in _pl.items()}
+                parts.update(getattr(a, "_fh_last", {}))
             opt.zero_grad(set_to_none=True); loss.backward()
             torch.nn.utils.clip_grad_norm_(params, float(cfg.trainer.gradient_clip_val)); opt.step(); sched.step(); step += 1
             if a.reg == "ema":
                 with torch.no_grad():
                     for pe, po in zip(a._ema_enc.parameters(), jepa3.encoder.parameters()): pe.mul_(a.ema_momentum).add_(po.detach(), alpha=1 - a.ema_momentum)
             jepa3._update_latent_action_queue(latent.detach().float())
-            for k, v in parts.items(): run[k] = run.get(k, 0.0) + float(v)
+            for k, v in parts.items(): run[k] = run.get(k, 0.0) + float(v); runc[k] = runc.get(k, 0) + 1                      # Dec 1: per-key counts (terms computed every Nth step were averaged over all steps and read N times too small)
             if (it + 1) % a.log_every == 0:
-                print(f"[Epoch {epoch}/{a.epochs}] step {it + 1}/{a.steps_per_epoch} " + " ".join(f"{k} {v / a.log_every:.4f}" for k, v in run.items()) +
-                      f" lr {sched.get_last_lr()[0]:.2e} ({(time.time() - t0) / step * 1000:.0f} ms/step)", flush=True); run = {}
+                print(f"[Epoch {epoch}/{a.epochs}] step {it + 1}/{a.steps_per_epoch} " + " ".join(f"{k} {v / max(1, runc.get(k, a.log_every)):.4f}" for k, v in run.items()) +
+                      f" lr {sched.get_last_lr()[0]:.2e} ({(time.time() - t0) / step * 1000:.0f} ms/step)", flush=True); run = {}; runc = {}
             if a.ckpt_every and (it + 1) % a.ckpt_every == 0 and (it + 1) < a.steps_per_epoch:
                 torch.save({"jepa3": jepa3.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "gen": g.get_state(), "table": tpath_now,
                             "epoch": epoch, "it": it + 1, "step": step, "ema": a._ema_enc.state_dict() if a.reg == "ema" else None}, resume_path + ".tmp"); os.replace(resume_path + ".tmp", resume_path)

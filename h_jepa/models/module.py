@@ -375,3 +375,15 @@ class CLSDecoder(nn.Module):
         img = img.reshape(B, 3, H * self.patch_size, W * self.patch_size)
 
         return img
+
+
+class ConstDur(nn.Module):
+    """Dec 6 ablation: the length input is replaced by a constant (length 2 of d_max), so the predictor never sees the true segment length.
+    Wraps the original duration MLP; saved with the object checkpoint, so planning uses it too."""
+    def __init__(self, inner, value):
+        super().__init__()
+        self.inner = inner
+        self.value = float(value)
+
+    def forward(self, x):
+        return self.inner(torch.full_like(x, self.value))
