@@ -1,0 +1,23 @@
+#!/bin/bash
+#SBATCH --account=torch_pr_236_cds
+#SBATCH --partition=h200_cds,h200_public,a100_cds,l40s_public
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=64G
+#SBATCH --time=01:30:00
+#SBATCH --output=/scratch/js16012/H-JEPA_official/logs/%x_%j.out
+# Dec 1: AntMaze evaluation tasks with the goal 5 and 7 maze cells from the start (the standard test is 3), reached by the OGBench ant expert. Rendering needs a GPU node.
+export HJEPA_HOME=/scratch/js16012/hjepa_home TMPDIR=/scratch/js16012/tmp PYTHONUNBUFFERED=1 MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
+export MUJOCO_EGL_DEVICE_ID=${CUDA_VISIBLE_DEVICES%%,*}
+cd /scratch/js16012/H-JEPA_official/h_jepa; rc=0
+for spec in 5:260 7:380; do d=${spec%:*}; b=${spec#*:}; o=assets/eval_trajs/ant/expert_grid_d${d}_n50.pt; [ -f $o ] && { echo "have $o"; continue; }
+  /scratch/js16012/envs/hjepa/bin/python scripts/generate_maze_expert_grid_eval_tasks.py --config-name ant_flat --output-path $o --d-low $d --d-high $d --num-episodes 50 --rollout-budget $b --seed 42 2>&1 | grep -v -i "warn\|deprecat" | tail -5 | cut -c1-300
+  [ -f $o ] && echo "TASKS_OK d=$d" || { echo "TASKS_FAIL d=$d"; rc=1; }
+done
+/scratch/js16012/envs/hjepa/bin/python - <<'P'
+import torch, glob, numpy as np
+for f in sorted(glob.glob('assets/eval_trajs/ant/expert_grid_d*_n50.pt')):
+    ep=torch.load(f, map_location='cpu', weights_only=False)['data']; L=[len(np.asarray(t['xy'])) for t in ep]; mv=[float(np.linalg.norm(np.asarray(t['xy'])[-1]-np.asarray(t['xy'])[0])) for t in ep]
+    print(f.split('/')[-1],'tasks',len(ep),'steps min/median/max',min(L),int(np.median(L)),max(L),'| straight-line start-to-goal median %.1f'%np.median(mv))
+P
+exit $rc
