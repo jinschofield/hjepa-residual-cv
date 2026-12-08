@@ -25,6 +25,26 @@ register(
 )
 
 register(
+    id='swm/OGBScene-v0',
+    entry_point='stable_worldmodel.envs.ogbench.scene_env:SceneEnv',
+)
+
+register(
     id='swm/OGBAntMaze-v0',
     entry_point='stable_worldmodel.envs.ogbench.antmaze_env:AntMazeEnv',
+)
+
+register(
+    id='swm/OGBHumanoidMaze-v0',
+    entry_point='stable_worldmodel.envs.ogbench.humanoidmaze_env:HumanoidMazeEnv',
+)
+
+register(
+    id='swm/OGBAntSoccer-v0',
+    entry_point='stable_worldmodel.envs.ogbench.antsoccer_env:AntSoccerEnv',
+)
+
+register(
+    id='swm/ReacherDMControl-v0',
+    entry_point='stable_worldmodel.envs.dmcontrol.reacher:ReacherDMControlWrapper',
 )

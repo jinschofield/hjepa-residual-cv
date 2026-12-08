@@ -1,0 +1,10 @@
+# DMC Reacher: flat LeWM baseline (a single level).
+defaults:
+- base/reacher
+- _self_
+output_model_name: reacher_lewm
+num_levels: 1
+trainer:
+  max_epochs: 10
+planning_eval:
+  config_name: reacher_flat

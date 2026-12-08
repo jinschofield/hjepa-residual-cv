@@ -1,0 +1,19 @@
+# DMC Reacher, segmented level 2 (Dec 3, from scene_l2_seg, same plan settings as cube_l2_seg).
+defaults:
+- reacher_l2
+- _self_
+hierarchical_plan_config:
+  receding_horizon: 6
+  schedule_receding_horizon: 2
+  level1:
+    horizon: 2
+    pre_decay_horizon: 2
+    action_block: 5
+    cost_last_n: 1
+    action_cost_weight: 0.2
+  level2:
+    horizon: 2
+    action_block: 1
+    action_dim: 4
+    num_subgoals: 1
+    cost_last_n: 1
