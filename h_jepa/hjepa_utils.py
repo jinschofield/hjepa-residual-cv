@@ -52,6 +52,41 @@ def _pred_component(pred, output, level, component):
     return pred.narrow(dim, pixel_size, pred.size(dim) - pixel_size)
 
 
+def _gradlog(self, output, stage):
+    """M1 (Nov 2): every N training steps (env HJEPA_GRADLOG=N, off by default) write the norm of the level-1 parameter gradient
+    from the level-1 loss and from the level-2 loss, and their cosine, to $HJEPA_GRADLOG_FILE (jsonl)."""
+    import os, json
+    n = int(os.environ.get("HJEPA_GRADLOG", "0") or 0)
+    if n <= 0 or "loss_level1" not in output or "loss_level2" not in output: return
+    if not (torch.is_grad_enabled() and output["loss_level2"].requires_grad): return          # training steps only
+    step = int(getattr(self, "global_step", 0))
+    if step % n: return
+    try: _gradlog_write(self, output, step)
+    except Exception as e:                                                          # never let the diagnostic stop training
+        print(f"gradlog skipped at step {step}: {e}", flush=True)
+
+
+def _gradlog_write(self, output, step):
+    import os, json
+    ps = [p for p in self.model.get_level(1).parameters() if p.requires_grad]
+    if not ps: return
+    g1 = torch.autograd.grad(output["loss_level1"], ps, retain_graph=True, allow_unused=True)
+    g2 = torch.autograd.grad(output["loss_level2"], ps, retain_graph=True, allow_unused=True)
+    v1 = torch.cat([(g if g is not None else torch.zeros_like(p)).flatten().float() for g, p in zip(g1, ps)])
+    v2 = torch.cat([(g if g is not None else torch.zeros_like(p)).flatten().float() for g, p in zip(g2, ps)])
+    n1, n2 = v1.norm().item(), v2.norm().item(); cos = (v1 @ v2).item() / max(n1 * n2, 1e-12)
+    rec = dict(step=step, norm_l1=n1, norm_l2=n2, cos=cos, loss_l1=float(output["loss_level1"]), loss_l2=float(output["loss_level2"]))
+    with open(os.environ.get("HJEPA_GRADLOG_FILE", "gradlog.jsonl"), "a") as f: f.write(json.dumps(rec) + "\n")
+
+
+def _fac(jepa, state, act_emb, eps, output, level_suffix):
+    """Nov 2: factored prediction at a level with factored_on_embed (u = embedded action, length 1). eps = the predictor's output."""
+    if not getattr(jepa, "factored_on_embed", False): return eps
+    if output is not None: output[f"eps_pen{level_suffix}"] = (eps.float() ** 2).mean()
+    one = torch.ones(state.shape[:2], device=state.device, dtype=state.dtype)
+    return jepa.factored_combine(state, act_emb, one, eps)
+
+
 def hjepa_forward(self, batch, stage, cfg, *, normalize_batch):
     """Encode HJEPA inputs, predict next states, and compute per-level losses."""
     normalize_batch(batch)
@@ -75,16 +110,17 @@ def hjepa_forward(self, batch, stage, cfg, *, normalize_batch):
             pred_emb = pred_passes.mean(dim=0)[:, 1:]
             tgt_emb = emb[:, 1:]
         elif rollout_n == 1:
-            teacher_pred = jepa.predict(emb[:, :history_size], act_emb[:, :history_size])
+            teacher_pred = _fac(jepa, emb[:, :history_size], act_emb[:, :history_size], jepa.predict(emb[:, :history_size], act_emb[:, :history_size]), output, level_suffix)
             pred_emb = teacher_pred
             tgt_emb = emb[:, 1 : history_size + 1]
         else:
-            teacher_pred = jepa.predict(emb[:, :history_size], act_emb[:, :history_size])
+            teacher_pred = _fac(jepa, emb[:, :history_size], act_emb[:, :history_size], jepa.predict(emb[:, :history_size], act_emb[:, :history_size]), output, level_suffix)
             rollout = emb[:, :history_size]
             for step in range(rollout_n):
                 pred_step = jepa.predict(
                     rollout[:, -history_size:], act_emb[:, step : step + history_size]
                 )[:, -1:]
+                pred_step = _fac(jepa, rollout[:, -1:], act_emb[:, step + history_size - 1 : step + history_size], pred_step, None, level_suffix)
                 rollout = torch.cat([rollout, pred_step], dim=1)
             pred_emb = rollout[:, history_size:]
             tgt_emb = emb[:, history_size : history_size + rollout_n]
@@ -164,6 +200,14 @@ def hjepa_forward(self, batch, stage, cfg, *, normalize_batch):
             output[f"idm_loss{level_suffix}"] = idm_loss
             level_loss = level_loss + idm_coeff * idm_loss
 
+        ppe_weight = float(level_cfg.get("ppe_weight", 0.0))                            # Nov 15: predicted-performance-error head as an auxiliary loss (Meirhaeghe 2026)
+        if ppe_weight > 0 and hasattr(jepa, "ppe_head") and nsteps is None:
+            _H = history_size; _e = ((teacher_pred.float() - emb[:, 1 : _H + 1].float()) ** 2).sum(-1).detach()
+            _p = jepa.ppe(emb[:, :_H], act_emb[:, :_H]).float(); _y = torch.log(_e + 1e-6)
+            ppe_loss = F.smooth_l1_loss(_p, _y); output[f"ppe_loss{level_suffix}"] = ppe_loss
+            with torch.no_grad(): output[f"ppe_corr{level_suffix}"] = torch.corrcoef(torch.stack([_p.reshape(-1), _y.reshape(-1)]))[0, 1]
+            level_loss = ppe_loss * ppe_weight if level_loss is None else level_loss + ppe_weight * ppe_loss
+
         if f"dur_logits_{level}" in output:            # segmented level: duration head, cross-entropy over lengths d_min .. d_max
             logits = output[f"dur_logits_{level}"]; target = output[f"seg_len_{level}"] - int(jepa.seg_d_min)
             dur_loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), target.reshape(-1).clamp(0, logits.shape[-1] - 1))
@@ -171,6 +215,8 @@ def hjepa_forward(self, batch, stage, cfg, *, normalize_batch):
             w = float(level_cfg.get("segmentation", {}).get("dur_loss_weight", 0.1))
             level_loss = dur_loss * w if level_loss is None else level_loss + w * dur_loss
 
+        if f"eps_pen{level_suffix}" in output and level_loss is not None:          # Nov 2: lambda * mean(eps^2) of the factored predictor
+            level_loss = level_loss + jepa.factored_lambda * output[f"eps_pen{level_suffix}"]
         if level_loss is None:
             continue
         output[f"loss{level_suffix}"] = level_loss
@@ -179,6 +225,7 @@ def hjepa_forward(self, batch, stage, cfg, *, normalize_batch):
         total_loss = level_loss if total_loss is None else total_loss + level_loss
 
     output["loss"] = total_loss
+    _gradlog(self, output, stage)                                                    # M1 (Nov 2): HJEPA_GRADLOG=N logs level-1 gradients every N steps
 
     losses_dict = {f"{stage}/{k}": v.detach() for k, v in output.items() if "loss" in k}
     self.log_dict(losses_dict, on_step=True, sync_dist=True)
@@ -308,10 +355,15 @@ def create_world_model(cfg):
                 action_encoder = SequenceEncoder(**action_encoder_kwargs)
 
         action_embed_kwargs = dict(level_cfg.get("action_embed", {}))
+        level1_segmented = level == 1 and "segmentation" in level_cfg
         if action_embed_kwargs.pop("type", None) == "identity":
             action_embed = torch.nn.Identity()
         else:
-            if level == 1:
+            if level == 1 and level1_segmented:
+                # variable-length env-action blocks: pooled by the sequence encoder, then embedded like an upper level's macro-action
+                action_embed_kwargs["input_dim"] = int(action_encoder.output_dim)
+                action_embed_kwargs.setdefault("patch_embed", False)
+            elif level == 1:
                 action_embed_kwargs["input_dim"] = (
                     cfg.data.dataset.level1.frameskip * cfg.level1.wm.action_dim
                 )
@@ -330,16 +382,27 @@ def create_world_model(cfg):
             target_length=target_length,
         )
 
+        jepa.input_grad_scale = float(level_cfg.get("input_grad_scale", 1.0))   # M1 (Nov 2): 1 = default, 0 = stop-gradient into the level below
+        if float(level_cfg.get("ppe_weight", 0.0)) > 0:                           # Nov 15: predicted-performance-error head trained with the level (override +levelN.ppe_weight=0.1 [+levelN.ppe_detach=true])
+            _cd = int(action_encoder.output_dim) if isinstance(action_embed, torch.nn.Identity) else int(embed_dim)
+            jepa.configure_ppe(int(embed_dim), _cd, detach=bool(level_cfg.get("ppe_detach", False)))
+        fac = level_cfg.get("factored", None)                                      # Nov 2: factored predictor at any level of the joint trainer (level 1: u = embedded action, l = 1)
+        if fac is not None:
+            jepa.configure_factored(int(embed_dim), int(embed_dim), float(fac.get("lam", 0.0)))
+            jepa.factored_mode = str(fac.get("mode", "full")); jepa.factored_on_embed = True
+            if not hasattr(jepa, "seg_d_max"): jepa.seg_d_max = 1
         if "segmentation" in level_cfg:
             seg = level_cfg.segmentation
-            jepa.configure_segmentation(int(seg.d_min), int(seg.d_max), embed_dim)
+            cond_dim = int(action_encoder.output_dim) if (isinstance(action_embed, torch.nn.Identity) and action_encoder is not None) else int(embed_dim)
+            jepa.configure_segmentation(int(seg.d_min), int(seg.d_max), embed_dim,
+                                        env_action_dim=int(cfg.level1.wm.action_dim) if level == 1 else None, cond_dim=cond_dim)
 
         if float(level_cfg.get("idm_coeff", 0.0)) > 0:
             jepa.idm_loss_fn = InverseDynamicsLoss(
                 InverseDynamicsModel(
                     state_dim=embed_dim,
                     hidden_dim=int(level_cfg.idm.hidden_dim),
-                    action_dim=int(level_cfg.predictor.action_dim),
+                    action_dim=int(level_cfg.idm.get("action_dim", 0) or level_cfg.predictor.action_dim),   # Nov 25: configs without predictor.action_dim pass the macro-action latent width through idm.action_dim
                 )
             )
 
