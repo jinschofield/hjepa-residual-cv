@@ -1,0 +1,26 @@
+# Visual HumanoidMaze: H-JEPA with 2 levels and a SEGMENTED level 2 (variable-length segments from a boundary table).
+# Select the segmentation rule with level2.segmentation.mode:
+#   fixed  (stride N; stride 2 = the paper's grid through the segment pipeline)
+#   rule   (error rule: cut where level 1's one-step error rises above its running average; lengths d_min..d_max,
+#           threshold bisected so the mean length is target_mean)
+#   split  (start from the fixed grid; where the chained two-step level-2 error exceeds the one-step error by more
+#           than a threshold, add a subgoal in the middle of the second segment; threshold bisected to target_mean)
+#   random (lengths i.i.d. from hist)
+defaults:
+- humanoid_hjepa_l2
+- _self_
+output_model_name: humanoid_hjepa_l2_seg
+planning_eval:
+  config_name: humanoid_l2_seg
+level2:
+  segmentation:
+    mode: rule
+    stride: 2            # fixed mode, and the initial grid of rule/split
+    d_min: 1
+    d_max: 3
+    target_mean: 2.0
+    quantile: 0.75       # used when target_mean is null
+    ema_decay: 0.8
+    hist: {"1": 0.25, "2": 0.5, "3": 0.25}
+    refresh: true
+    dur_loss_weight: 0.1

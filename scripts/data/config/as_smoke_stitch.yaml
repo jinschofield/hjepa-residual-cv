@@ -1,0 +1,27 @@
+# AntSoccer smoke test: 2 environments, 4 episodes, 201 steps (see /scratch/js16012/tmp/bypass/as_smoke_gpu.sbatch).
+cache_dir: /scratch/js16012/tmp/bypass/as_smoke
+dataset_type: stitch
+output_dataset_name: as_smoke_stitch
+world:
+  num_envs: 2
+  max_episode_steps: 201
+  image_shape:
+  - 64
+  - 64
+  maze_type: arena
+  dataset_type: stitch
+  ob_type: pixels
+  width: 64
+  height: 64
+  camera_name: back
+policy:
+  dataset_type: stitch
+  loco_restore_path: ${oc.env:HJEPA_HOME}/ogbench_experts/ant
+  loco_restore_epoch: 400000
+  ball_restore_path: ${oc.env:HJEPA_HOME}/ogbench_experts/antball
+  ball_restore_epoch: 12000000
+  noise: 0.2
+  seed: 0
+seed: 3072
+num_traj: 4
+options: null

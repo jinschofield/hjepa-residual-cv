@@ -1,0 +1,10 @@
+# OGBench Scene: flat LeWM baseline (a single level).
+defaults:
+- base/scene
+- _self_
+output_model_name: scene_lewm
+num_levels: 1
+trainer:
+  max_epochs: 10
+planning_eval:
+  config_name: scene_flat

@@ -1,0 +1,28 @@
+# Image version (64x64, 'back' camera) of OGBench antsoccer-arena-navigate-v0, validation split
+# (upstream: num_episodes // 10 = 100 extra episodes of 1001 steps).
+cache_dir: null
+dataset_type: navigate
+output_dataset_name: visual_antsoccer_arena_navigate_val
+world:
+  num_envs: 10
+  max_episode_steps: 1001
+  image_shape:
+  - 64
+  - 64
+  maze_type: arena
+  dataset_type: navigate
+  ob_type: pixels
+  width: 64
+  height: 64
+  camera_name: back
+policy:
+  dataset_type: navigate
+  loco_restore_path: ${oc.env:HJEPA_HOME}/ogbench_experts/ant
+  loco_restore_epoch: 400000
+  ball_restore_path: ${oc.env:HJEPA_HOME}/ogbench_experts/antball
+  ball_restore_epoch: 12000000
+  noise: 0.2
+  seed: 0
+seed: 4072
+num_traj: 100
+options: null

@@ -1,0 +1,10 @@
+# Visual HumanoidMaze: flat LeWM baseline (a single level).
+defaults:
+- base/humanoid
+- _self_
+output_model_name: humanoid_lewm
+num_levels: 1
+trainer:
+  max_epochs: 7
+planning_eval:
+  config_name: humanoid_flat
