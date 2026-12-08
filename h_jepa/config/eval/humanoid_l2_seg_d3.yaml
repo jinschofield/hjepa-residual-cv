@@ -1,0 +1,7 @@
+# Visual HumanoidMaze, goals 3 maze cells from the start (Dec 2: far-goal test; the standard test is 2 cells; planner unchanged).
+defaults:
+- humanoid_l2_seg
+- _self_
+load_eval_trajs_path: assets/eval_trajs/humanoid/expert_grid_d3_n50.pt
+eval:
+  eval_budget: 1000

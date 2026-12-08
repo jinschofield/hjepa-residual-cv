@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from collections.abc import Callable
 
+import os
 import numpy as np
 import torch
 from loguru import logger as logging
@@ -377,12 +378,37 @@ class WorldModelPolicy(BasePolicy):
         self._action_buffer = deque(maxlen=self.flatten_receding_horizon)
         self._steps_taken = 0
         self._policy_call_count = 0
+        if hasattr(self.solver, 'reset_prediction_error_state'): self.solver.reset_prediction_error_state()
 
     def _remaining_eval_steps(self) -> int | None:
         """Return the remaining environment-step budget, if one is set."""
         if self.eval_budget is None:
             return None
         return max(0, self.eval_budget - self._steps_taken)
+
+    def _oracle_raw(self, info: dict) -> dict:
+        """Dec 1: oracle waypoint (HJEPA_ORACLE=time|progress).  For each env, a frame of its stored expert route, HJEPA_ORACLE_DELTA frames ahead:
+        time = ahead of the current step; progress = ahead of the route frame nearest to the current state (never going back).  Returned in the
+        raw layout of the env's own goal, so that _prepare_info treats it as it treats the goal."""
+        g = np.asarray(info['goal']); B = g.shape[0]; D = int(os.environ.get('HJEPA_ORACLE_DELTA', 10)); mode = os.environ.get('HJEPA_ORACLE', 'time'); t = int(self._steps_taken)
+        if t == 0 or getattr(self, '_orc_idx', None) is None or len(self._orc_idx) != B: self._orc_idx = [0] * B
+        gs, ps, js = [], [], []
+        for b in range(B):
+            ep = self._orc_eps[b]; px = np.asarray(ep['pixels'] if 'pixels' in ep else ep['goal']); T = px.shape[0]
+            if mode == 'progress':
+                key = next((k for k in ('state', 'xy', 'qpos') if k in ep and k in info), None)
+                assert key is not None, f"oracle progress mode: no shared state column; route has {list(ep.keys())}, info has {list(info.keys())}"
+                ref = np.asarray(ep[key], dtype=np.float64).reshape(T, -1); cur = np.asarray(info[key], dtype=np.float64)[b].reshape(-1, ref.shape[1])[-1]
+                i0 = self._orc_idx[b]; j = i0 + int(np.argmin((((ref[i0:] - cur) / (ref.std(0) + 1e-6)) ** 2).sum(-1))); self._orc_idx[b] = j
+            else: j = int(round(t * float(os.environ.get('HJEPA_ORACLE_RATE', 1.0))))
+            i = min(j + D, T - 1); f = px[i]; js.append((j, i, T))
+            if g.shape[-1] == 3 and f.shape[0] == 3: f = np.transpose(f, (1, 2, 0))
+            gs.append(f.astype(g.dtype))
+            if 'goal_proprio' in info and 'proprio' in ep: ps.append(np.asarray(ep['proprio'])[i].astype(np.asarray(info['goal_proprio']).dtype))
+        out = {'goal': np.stack(gs).reshape(g.shape)}
+        if ps: out['goal_proprio'] = np.stack(ps).reshape(np.asarray(info['goal_proprio']).shape)
+        if t == 0 or os.environ.get('HJEPA_ORACLE_DEBUG'): print(f"oracle waypoint [{mode}] step {t}: (route frame now, frame used, route length) {js[:4]} | goal layout {g.shape} | mean abs diff to the final goal image {float(np.abs(out['goal'].astype(np.float32) - g.astype(np.float32)).mean()):.2f}", flush=True)
+        return out
 
     def get_action(self, info_dict: dict, **kwargs: Any) -> np.ndarray:
         """Get action via planning with the world model.
@@ -398,7 +424,29 @@ class WorldModelPolicy(BasePolicy):
         assert 'pixels' in info_dict, "'pixels' must be provided in info_dict"
         assert 'goal' in info_dict, "'goal' must be provided in info_dict"
 
+        _orc_raw = self._oracle_raw(info_dict) if (os.environ.get('HJEPA_ORACLE') and getattr(self, '_orc_eps', None) is not None and len(self._action_buffer) == 0) else None
         info_dict = self._prepare_info(info_dict)
+        if _orc_raw is not None:                                                          # Dec 1: oracle waypoint, processed exactly as the goal is
+            _p = self._prepare_info(_orc_raw); info_dict['orc_goal'] = _p['goal']
+            if 'goal_proprio' in _p: info_dict['orc_goal_proprio'] = _p['goal_proprio']
+
+        # early-stop rule: after each completed block of the current commit, compare the level-1 prediction with the encoded
+        # observation; environments whose prediction has gone bad get a fresh top-down plan now, the others keep their buffer
+        ab = self.execution_plan_config.action_block
+        if (len(self._action_buffer) > 0 and os.environ.get('HJEPA_EARLYSTOP') and hasattr(self.solver, 'prediction_error_check')
+                and (self._action_buffer.maxlen - len(self._action_buffer)) % ab == 0):
+            blocks_done = (self._action_buffer.maxlen - len(self._action_buffer)) // ab
+            trig = self.solver.prediction_error_check(info_dict, blocks_done)
+            if trig is not None and bool(trig.any()):
+                self._policy_call_count += 1
+                outputs = self.solver(info_dict, steps_taken=self._steps_taken, eval_budget=self.eval_budget)
+                actions = outputs['actions']; keep_horizon = min(self.cfg.receding_horizon, actions.shape[1])
+                plan = actions[:, :keep_horizon].reshape(self.env.num_envs, keep_horizon * ab, -1).transpose(0, 1)   # (steps, envs, A)
+                old = torch.stack(list(self._action_buffer), 0)                                                        # (remaining steps, envs, A)
+                n = min(old.shape[0], plan.shape[0]); mask = trig.to(old.device).view(1, -1, 1)
+                merged = torch.where(mask, plan[:n], old[:n])
+                self._action_buffer.clear(); self._action_buffer.extend(merged)                                        # triggered envs: new plan from now; others: their old remainder
+                self.solver.reset_prediction_error_state() if False else None
 
         # need to replan if action buffer is empty
         if len(self._action_buffer) == 0:

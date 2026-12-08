@@ -1,0 +1,7 @@
+# Push-T, segmented level 2, with 16 top-level actions per plan in place of 8 (Dec 1: does a longer plan remove the first-plan shortfall?).
+defaults:
+- pusht_l2_seg
+- _self_
+hierarchical_plan_config:
+  level2:
+    horizon: 16

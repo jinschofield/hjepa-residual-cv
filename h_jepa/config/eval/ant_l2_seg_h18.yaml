@@ -1,0 +1,7 @@
+# Visual AntMaze, segmented level 2, with 18 top-level actions per plan in place of 9 (Dec 1: plan all the way to the goal).
+defaults:
+- ant_l2_seg
+- _self_
+hierarchical_plan_config:
+  level2:
+    horizon: 18

@@ -1,0 +1,8 @@
+# OGBench Scene, two-level planning with a segmented top level, goal 80 raw steps ahead, tasks from the validation data (Dec 2: far-goal test; planner unchanged).
+defaults:
+- scene_l2_seg
+- _self_
+load_eval_trajs_path: assets/eval_trajs/scene/goal_offset_80_val.pt
+eval:
+  goal_offset_steps: 80
+  eval_budget: 120

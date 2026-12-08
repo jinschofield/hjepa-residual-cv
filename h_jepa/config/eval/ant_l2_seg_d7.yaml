@@ -1,0 +1,7 @@
+# Visual AntMaze, two-level planning with a segmented top level, goals 7 maze cells from the start (Dec 1: far-goal test; the standard test is 3 cells; planner unchanged).
+defaults:
+- ant_l2_seg
+- _self_
+load_eval_trajs_path: assets/eval_trajs/ant/expert_grid_d7_n50.pt
+eval:
+  eval_budget: 850
