@@ -29,7 +29,7 @@ Read `h_jepa/models/jepa.py` in this order.
    - `delta`: state + Delta(latent action, length). No state input to the change.
    - `noskip`: Delta + eps. Both networks, no copy of the state.
 5. `predict` (line 593) and `rollout` (line 614). The rollout steps the model forward over a planned sequence of latent actions.
-   - `embed_actions` (lines 642–657) adds the length embedding. At planning time the length comes from the head or from a forced value.
+   - `embed_actions` (lines 642–658) adds the length embedding. At planning time the length comes from the head or from a forced value.
    - The rollout calls `factored_combine` at lines 693–712, so the residual mode acts in planning as it does in training.
 
 ## How is the top level trained?
