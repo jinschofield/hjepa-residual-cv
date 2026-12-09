@@ -1,5 +1,5 @@
 \documentclass[10pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.8in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -10,7 +10,10 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \usepackage{enumitem}
-\setlist{itemsep=1pt,topsep=3pt}
+\setlist{itemsep=0pt,topsep=2pt,parsep=0pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\tbd}{\textcolor{red}{--}}
 \newcommand{\plain}{\textsc{plain}}
@@ -263,7 +266,7 @@ The fix above changes only level 2.
 Level 1 can also use the residual predictor.
 Table~\ref{tab:lower} crosses the two lower levels with the four top levels.
 
-\begin{table}[h]
+\begin{table}[t]
   \centering\small
   \caption{\textbf{Lower level $\times$ top level.} Tasks solved (\%), 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks. \todo{fill from the Bursting runs}}
   \label{tab:lower}
@@ -287,20 +290,15 @@ Table~\ref{tab:lower} crosses the two lower levels with the four top levels.
 \subsection{Single-level world models}
 \label{sec:single}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.66\linewidth]{figures/single_level.pdf}
-  \caption{\textbf{Single-level visual world models} (LeWM-style, no hierarchy, flat gradient planner). Ordinary LeWM against residual LeWM (CTWM's SIGReg ablation, not CTWM), same recipe per pair (4 epochs, batch 64; AntMaze 1 epoch). One training seed. Bars: mean over planner seeds 42/43/44; dots: single runs. ``pending'': not yet evaluated. Reacher: standard tolerance. Source: Bursting run logs, 9 Dec (\texttt{report/data/lower\_level\_dec9.json}). Push-T ran on Torch.}
-  \label{fig:single}
-\end{figure}
+
 
 I ask whether the residual predictor helps without the hierarchy and without latent actions.
 I train single-level, LeWM-style visual world models \cite{maes2026lewm}, ordinary and residual.
 The residual single-level model matches only the SIGReg-plus-residual ablation of CTWM \cite{hauri2026ctwm}. It is not CTWM: it has none of CTWM's other parts (Section~\ref{sec:related}).
 I plan with the flat gradient planner.
-Figure~\ref{fig:single} and Table~\ref{tab:single} show the results.
+Table~\ref{tab:single} and Figure~\ref{fig:single} (Appendix~\ref{app:figures}) show the results.
 
-\begin{table}[h]
+\begin{table}[t]
   \centering\small
   \caption{\textbf{Single-level models.} Tasks solved (\%), mean over planner seeds 42/43/44. Reacher: standard tolerance, o100. \todo{fill the three-training-seed columns}}
   \label{tab:single}
@@ -329,7 +327,7 @@ Figure~\ref{fig:single} and Table~\ref{tab:single} show the results.
 \subsection{Baselines}
 \label{sec:baselines}
 
-\begin{table}[h]
+\begin{table}[t]
   \centering\small
   \caption{\textbf{Baselines} on the standard tasks. Tasks solved (\%). \todo{fill from the baseline runs; state the seeds of each row}}
   \label{tab:baselines}
@@ -401,14 +399,9 @@ Thus only in \resid\ does the effect of an early latent action reach the end of 
 \subsection{Do the properties track success across models?}
 \label{sec:corr}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/correlations.pdf}
-  \caption{\textbf{Each property against success across the trained top levels} of one environment. One dot is one trained model. The models are the training variants of the whole programme: plain, residual, other predictor forms and other losses. Blue: the model has the copy. Orange: it does not. Titles give $n$ and Spearman's $\rho$ with a 95\% bootstrap interval. Source: \texttt{report/data/fws\_corr\_dec9.json}.}
-  \label{fig:corr}
-\end{figure}
 
-I ask whether the two properties predict success among all top levels trained in this programme, not only the two arms (Figure~\ref{fig:corr}).
+
+I ask whether the two properties predict success among all top levels trained in this programme, not only the two arms (Figure~\ref{fig:corr} in Appendix~\ref{app:figures}).
 Before the computation, I filed the expectation that the forward share correlates with success at $\rho \ge 0.3$ in at least three of the environments.
 The expectation was not met.
 \begin{itemize}
@@ -465,16 +458,16 @@ Under CEM, FourRoom should keep at most half of its gain, and less than Cube.
 The rule fails if the ratio $r$ = (CEM gain) / (gradient gain) is above 0.75 in FourRoom.
 Table~\ref{tab:cem} shows the results so far.
 
-\begin{table}[h]
+\begin{table}[t]
   \centering\small
-  \caption{\textbf{Gradient descent (GD) against CEM at the top level.} Tasks solved (\%), planner seed 42. GD: mean over training seeds 42/43/44. CEM: training seeds as stated. Partial: FourRoom \resid\ under CEM is 44 of 50 tasks. \todo{final CEM numbers}}
+  \caption{\textbf{Gradient descent (GD) against CEM at the top level.} Tasks solved (\%), planner seed 42. GD: mean over training seeds 42/43/44. CEM: training seeds as stated. FourRoom under CEM: training seed 42 only. \todo{final CEM numbers}}
   \label{tab:cem}
   \begin{tabular}{lcccccc}
     \toprule
      & \multicolumn{2}{c}{GD} & \multicolumn{2}{c}{CEM} & & \\
     Environment & \plain & \resid & \plain & \resid & CEM seeds & $r$ \\
     \midrule
-    FourRoom & 66.0 & 98.7 & 22 & 77 (partial) & 42 & 1.7 \\
+    FourRoom & 66.0 & 98.7 & 22 & 72 & 42 & 1.53 \\
     Push-T & 39.3 & 47.3 & \tbd & \tbd & \tbd & \tbd \\
     Cube & 38.7 & 58.7 & \tbd & \tbd & \tbd & \tbd \\
     \bottomrule
@@ -482,8 +475,8 @@ Table~\ref{tab:cem} shows the results so far.
 \end{table}
 
 \begin{itemize}
-  \item In FourRoom (one training seed), CEM lowers \plain\ from 66 to 22. \resid\ solves 77.
-  \item The gain under CEM (+55) is larger than under gradient descent (+33). The ratio is near 1.7.
+  \item In FourRoom (one training seed), CEM lowers \plain\ from 66 to 22. \resid\ solves 72.
+  \item The gain under CEM (+50) is larger than under gradient descent (+33). The ratio is 1.53.
   \item The filed rule fails, because the ratio is above 0.75.
 \end{itemize}
 Thus the residual predictor also helps a planner with no gradient.
@@ -521,7 +514,7 @@ The rule counts FourRoom, AntMaze, Push-T and Cube:
   \item Otherwise the test is inconclusive.
 \end{itemize}
 
-\begin{table}[h]
+\begin{table}[t]
   \centering\small
   \caption{\textbf{Transplant test.} Far-pair $D$, mean over training seeds 42/43/44 of the per-seed median (Scene: seed 42 only, not counted). Below 0.5: the prediction lies nearer the transplanted move than the transplanted destination. Source: \texttt{transplant\_table\_dec9\_out.txt}.}
   \label{tab:transplant}
@@ -610,6 +603,20 @@ On far goals, the residual predictor is one part of a recipe that also needs var
 \clearpage
 \section{Additional figures}
 \label{app:figures}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/correlations.pdf}
+  \caption{\textbf{Each property against success across the trained top levels} of one environment. One dot is one trained model. The models are the training variants of the whole programme: plain, residual, other predictor forms and other losses. Blue: the model has the copy. Orange: it does not. Titles give $n$ and Spearman's $\rho$ with a 95\% bootstrap interval. Source: \texttt{report/data/fws\_corr\_dec9.json}.}
+  \label{fig:corr}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.66\linewidth]{figures/single_level.pdf}
+  \caption{\textbf{Single-level visual world models} (LeWM-style, no hierarchy, flat gradient planner). Ordinary LeWM against residual LeWM (CTWM's SIGReg ablation, not CTWM), same recipe per pair (4 epochs, batch 64; AntMaze 1 epoch). One training seed. Bars: mean over planner seeds 42/43/44; dots: single runs. ``pending'': not yet evaluated. Reacher: standard tolerance. Source: Bursting run logs, 9 Dec (\texttt{report/data/lower\_level\_dec9.json}). Push-T ran on Torch.}
+  \label{fig:single}
+\end{figure}
 
 \begin{figure}[h]
   \centering
