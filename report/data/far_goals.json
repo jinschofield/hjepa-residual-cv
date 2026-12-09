@@ -1,0 +1,70 @@
+{
+ "FourRoom\n(3 doors)": [
+  [
+   "plain",
+   [
+    2.0,
+    2.0,
+    0.0
+   ]
+  ],
+  [
+   "length loss alone",
+   [
+    0.0,
+    2.0,
+    0.0
+   ]
+  ],
+  [
+   "residual alone",
+   [
+    22.0,
+    28.000000000000004,
+    22.0
+   ]
+  ],
+  [
+   "residual + length loss",
+   [
+    74.0,
+    60.0,
+    70.0
+   ]
+  ]
+ ],
+ "AntMaze\n(5 cells)": [
+  [
+   "plain",
+   [
+    8.0,
+    10.0,
+    8.0
+   ]
+  ],
+  [
+   "length loss alone",
+   [
+    8.0,
+    2.0,
+    4.0
+   ]
+  ],
+  [
+   "residual alone",
+   [
+    6.0,
+    4.0,
+    6.0
+   ]
+  ],
+  [
+   "residual + length loss",
+   [
+    32.0,
+    30.0,
+    24.0
+   ]
+  ]
+ ]
+}

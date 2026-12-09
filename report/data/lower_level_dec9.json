@@ -1,0 +1,9 @@
+{
+ "source": "Bursting run logs, 9 Dec 2026 (status pasted by the user; logs live on Bursting). Push-T from Torch, earlier. Single-level LeWM-style visual world models, ordinary then residual, same recipe per pair (4 epochs, batch 64; AntMaze 1 epoch), flat planner, one training seed, planner seeds 42/43/44, tasks solved (%).",
+ "FourRoom": {"ordinary": [10, 18, 16], "residual": [66, 60, 68]},
+ "Cube": {"ordinary": [18, 20, 26], "residual": [52, 50, 48]},
+ "Scene": {"ordinary": [48, 48, 40], "residual": [48, 48, 48]},
+ "AntMaze": {"ordinary": null, "residual": [28, 28, 34]},
+ "Push-T": {"ordinary": [37], "residual": [50]},
+ "Reacher": {"ordinary": null, "residual": [100, 96, 98], "residual_hard_o100": [88, 88, 86], "note": "standard tolerance o100 shown; o25 100/94/98, o50 98/100/100; hard tolerance o25 38/32/40, o50 64/70/78"}
+}
