@@ -134,13 +134,16 @@ ax[0, 0].scatter([], [], color=RESID, s=7, label="has the copy"); ax[0, 0].scatt
 ax[0, 0].legend(frameon=False, fontsize=6)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, "correlations.pdf")); plt.close(fig)
 
-# ---------- Figure 4: causal tests, tasks solved, mean over training seeds (planner seed 42) ----------
+# ---------- Figure 4: causal tests, tasks solved, planner seed 42, mean over the 3 training seeds (deck convention) ----------
 # Tags: wp = unchanged; idcut = residual with the identity gradient route blocked; erase = imagined states snapped to the
 # nearest real state; idadd = plain with an identity gradient route added (values unchanged).
 def tag(env, arm, t):
     vals, partial = [], False
     for s in SEEDS:
-        v, part = metric(os.path.join(R, "%s%s%s_fd2" % (PRE[env], arm, s), t, "p42"))
+        d = os.path.join(R, "%s%s%s_fd2" % (PRE[env], arm, s))
+        v, part = metric(os.path.join(d, t, "p42"))
+        if v is None and t == "wp":  # unchanged planner: the standard run at planner seed 42 when no wp-tag run exists (as cem2_table.py)
+            v, part = metric(os.path.join(d, "%sl2_seg" % (PRE[env] or "ant_"), "p42"))
         if v is not None:
             vals.append(v); partial |= part
     return vals, partial
@@ -164,7 +167,7 @@ for i, env in enumerate(caus):
         m = np.mean(vals)
         ax.bar(xk, m, w * 0.9, color=fc, edgecolor=ec or fc, linewidth=1.3, label=lab if i == 0 else None)
         ax.scatter([xk] * len(vals), vals, color="k", s=4, zorder=3)
-        ax.text(xk, m + 3, "%.0f" % m, ha="center", fontsize=6.5)
+        ax.text(xk, m + 3, "%.0f%s" % (m, "*" if part else ""), ha="center", fontsize=6.5)
 ax.set_xticks(range(len(caus)), [NAME[e] for e in caus]); ax.set_ylim(0, 112); ax.set_ylabel("tasks solved (%)")
 ax.legend(frameon=False, fontsize=6.5, ncol=5, loc="upper center", bbox_to_anchor=(0.5, 1.18))
 fig.tight_layout(); fig.savefig(os.path.join(FIG, "causal.pdf")); plt.close(fig)

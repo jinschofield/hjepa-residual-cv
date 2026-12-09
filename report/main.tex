@@ -69,7 +69,7 @@ Our contributions:
   \item \textbf{The problem.} We show that gradient planning over learned latent actions imagines moves that are too large, in five visual environments (Section~\ref{sec:props}).
   \item \textbf{The fix and its results.} The residual predictor raises the share of tasks solved in all six environments we test, and it is the larger part of a recipe that solves far goals in FourRoom and AntMaze (Section~\ref{sec:results}). It also helps a single-level visual world model (Section~\ref{sec:single}).
   \item \textbf{Why it works.} We measure two properties of the copied state: smaller imagined moves for oversized latent actions, and a small change of an imagined state that survives the next step. Across 321 trained models, each property is only weakly to moderately related to success, and mostly between the models that have the copy and those that do not (Section~\ref{sec:corr}).
-  \item \textbf{Causal tests at planning time.} We block the gradient route of the copy without changing any imagined value, add that route to \plain, and erase the kept changes without changing the gradient route. Blocking the route removes 50\% to 100\% of the gain; adding it to \plain\ recovers 92\% of the gain in FourRoom and none in Push-T or Cube (Section~\ref{sec:causal}).
+  \item \textbf{Causal tests at planning time.} We block the gradient route of the copy without changing any imagined value, add that route to \plain, and erase the kept changes without changing the gradient route. Blocking the route removes 50\% to 100\% of the gain; adding it to \plain\ recovers 90\% of the gain in FourRoom and none in Push-T or Cube (Section~\ref{sec:causal}).
   \item \textbf{What it is not.} The residual model is not more accurate, and its open-loop error does not grow faster (Section~\ref{sec:alt}).
 \end{enumerate}
 
@@ -242,7 +242,7 @@ This is why we turn to interventions.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/causal.pdf}
-  \caption{\textbf{Causal tests}, planner seed 42, mean over training seeds (dots). Route blocked: \resid\ with $\hat z_{t+1} = \mathrm{sg}(z_t) + P_\theta$, the same imagined values but no gradient through the copy. Plain + route: \plain\ with $\hat z_{t+1} = P_\theta + (z_t - \mathrm{sg}(z_t))$, the same values plus an identity gradient. Kept changes erased: every imagined state replaced by its nearest real state before the next step, with a straight-through gradient. The Push-T erase test is not comparable (n/c): its pool holds only 594 real states. FourRoom \resid\ is seed 42 only under this job script; shares of the gain in the text use these means.}
+  \caption{\textbf{Causal tests}, planner seed 42, mean over the three training seeds 42/43/44 (dots); every share of the gain in the text is computed from these means. Route blocked: \resid\ with $\hat z_{t+1} = \mathrm{sg}(z_t) + P_\theta$, the same imagined values but no gradient through the copy. Plain + route: \plain\ with $\hat z_{t+1} = P_\theta + (z_t - \mathrm{sg}(z_t))$, the same values plus an identity gradient. Kept changes erased: every imagined state replaced by its nearest real state before the next step, with a straight-through gradient. The Push-T erase test is not comparable (n/c): its pool holds only 594 real states. FourRoom \resid: 98, 98 and 100, the last on 49 of 50 tasks (marked *).}
   \label{fig:causal}
 \end{figure}
 
@@ -254,9 +254,9 @@ None retrains a model.
 
 Figure~\ref{fig:causal} shows the results.
 \begin{itemize}
-  \item \textbf{Block the route} (values unchanged). FourRoom 98 to 74, Push-T 47 to 23, Cube 59 to 49. This removes 75\% of the gain in FourRoom, all of it in Push-T (it falls below \plain's 39), and 50\% in Cube.
-  \item \textbf{Add the route to \plain} (values unchanged). FourRoom 66 to 95, which recovers 92\% of the gain. Push-T stays at 39 and Cube at 37 to 39: no recovery. In Scene, 11 to 12.
-  \item \textbf{Erase the kept changes} (route unchanged). FourRoom 98 to 85 (40\% of the gain); Cube 59 to 41 (90\%). \plain\ with erase in FourRoom: 66 to 75, so erasing does not harm \plain.
+  \item \textbf{Block the route} (values unchanged). FourRoom 99 to 74, Push-T 47 to 23, Cube 59 to 49. This removes 76\% of the gain in FourRoom, all of it in Push-T (it falls below \plain's 39), and 50\% in Cube.
+  \item \textbf{Add the route to \plain} (values unchanged). FourRoom 66 to 95, which recovers 90\% of the gain. Push-T stays at 39 and Cube at 37 to 39: no recovery. In Scene, 11 to 12.
+  \item \textbf{Erase the kept changes} (route unchanged). FourRoom 99 to 85 (41\% of the gain); Cube 59 to 41 (90\%). \plain\ with erase in FourRoom: 66 to 75, so erasing does not harm \plain.
 \end{itemize}
 In FourRoom the gradient route is necessary and nearly sufficient.
 In Push-T it is necessary but not sufficient.

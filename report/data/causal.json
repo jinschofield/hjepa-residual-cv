@@ -2,9 +2,11 @@
  "fourroom": {
   "residual": [
    [
-    98.0
+    98.0,
+    98.0,
+    100.0
    ],
-   false
+   true
   ],
   "route blocked": [
    [
