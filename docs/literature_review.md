@@ -753,3 +753,17 @@ What I think is new:
 - What it does: SVReg (sliced variance regularization) puts a variance floor on latent projections along random directions, in place of a stop-gradient target or a distributional regulariser. Latent trajectories become smooth and latent distances track progress. SVReg can drop slowly changing, hard-to-predict factors, such as a manipulated object's pose. Slow SVReg adds a slowness term and a gated residual predictor to keep them, and has the highest planning success in the hard settings of five visual control tasks.
 - Relation: Close prior work for Project 1. It already pairs a residual (gated) predictor with planning in JEPA world models; its reason is keeping slow factors, not the planning gradient. For Project 2 it is also related: its latent distances track progress, which is the opposite of long-range pessimism.
 - Verified: abstract at the arXiv record (export.arxiv.org API), 8 Dec 2026. Full text not yet read: the gate's form and whether it is a state-level skip are not checked.
+
+## Added on 9 Dec after the user asked about ResWM (each read at its arXiv record)
+
+**wang2026reswam.** *ResWAM: Learning What Changes, Not What Stays, for World-Action Models.* arXiv preprint, 2026. arXiv:2611.19559. https://arxiv.org/abs/2611.19559
+- What it does: It supervises only the feature change from the current frame to the future frame, in a frozen DINOv3 space, inside a world-action model for robot policies. The stated reason: full-future targets are dominated by copying static background. Top success on LIBERO-Plus, RoboTwin 2.0 and real-robot tasks.
+- Relation: Close in form to my residual predictor (predict the change). It is a policy-learning paper with a representation reason, not a planning paper. It does not study search gradients or off-data latent actions.
+- Verified: abstract at the arXiv record, 9 Dec 2026. Authors not copied here; check them before citing.
+
+**xu2026resdreamer.** *Self-supervised Hierarchical Visual Reasoning with World Model (ResDreamer).* arXiv preprint, 2026. arXiv:2605.17537. https://arxiv.org/abs/2605.17537
+- What it does: A hierarchical world model where each higher layer reconstructs the residuals of the layer below, for online RL in 3D open worlds.
+- Relation: "Residual" here means between levels of a hierarchy, not next = state + change. Different idea; listed to avoid confusion.
+- Verified: abstract at the arXiv record, 9 Dec 2026.
+
+ResWM (arXiv:2603.11110), re-read on 9 Dec: residual ACTIONS (increments over the previous action) plus an encoder of differences between adjacent frames, in a Dreamer-style model; reasons are control smoothness and a smaller search space. It does not predict next = state + change, and it does not study gradient planning.
