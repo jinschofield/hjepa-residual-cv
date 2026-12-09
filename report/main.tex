@@ -1,0 +1,345 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\plain}{\textsc{plain}}
+\newcommand{\resid}{\textsc{residual}}
+
+\title{Predict the Change: A Residual Predictor Against Wishful Thinking\\in Hierarchical Visual World Models}
+\author{\todo{authors, team name, NetIDs}\\ CSCI-GA 2271 Computer Vision, Fall 2026. \textbf{Track: Agent.}}
+\date{\todo{submission date}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+H-JEPA plans from pixels with a two-level world model.
+The top level does not act with real actions.
+An action encoder turns a segment of real actions into a latent action, and the planner searches these latent actions by gradient descent.
+Nothing ties a searched latent action to a real segment.
+With the usual predictor, the model then imagines moves the agent cannot make: a latent action at four times its training size gives an imagined move 1.4 to 2.6 times a real one.
+We call this failure \emph{wishful thinking}.
+We change one thing: the top-level predictor outputs the change of the state, so the next state is the state plus the prediction.
+In six visual control environments, this raises the share of tasks solved in every environment (for example FourRoom 70 to 100, Cube 43 to 56, AntMaze 35 to 49).
+It also helps a single-level visual world model with no hierarchy.
+The residual model is not more accurate.
+It has two other properties: its imagined move for an oversized latent action is smaller than a real move, and it passes a small change of the imagined state on to the next step.
+Causal tests at planning time show that most of the gain runs through the gradient route that the copied state gives the search.
+\end{abstract}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+A world model that plans from images must imagine what its actions do.
+Hierarchical world models make this cheaper for far goals: a top level imagines big steps, and a lower level fills them in with real actions \cite{zhang2026hwm,zhang2026hjepa}.
+In H-JEPA \cite{zhang2026hjepa}, every level is a joint-embedding predictive architecture (JEPA) trained from pixels.
+The top level acts with \emph{latent actions}.
+An action encoder turns a segment of real actions into one latent action.
+At planning time, gradient descent searches the latent actions of the top level, and each imagined top-level state becomes a waypoint for the lower level.
+
+This design has a weak point.
+The search is free to choose any latent action inside a box around the training latent actions.
+Nothing ties a chosen latent action to a real segment of actions.
+The planner therefore asks the model about latent actions it never saw, and the model answers.
+With the usual (\plain) predictor, the answer is often a large move that the agent cannot make.
+We measured this: a real latent action scaled to four times its distance from the mean gives an imagined move 1.4 to 2.6 times the model's move for the unscaled latent action (Figure~\ref{fig:properties}a).
+The planner then trusts a plan that looks short in imagination and does not exist in the world.
+We call this failure \emph{wishful thinking}.
+
+We study one change to the top-level predictor.
+The predictor outputs the change of the state, and the model adds it to the state:
+\begin{equation}
+  \hat z_{t+1} = z_t + P_\theta(z_t, u_t) \quad (\resid) \qquad\text{against}\qquad \hat z_{t+1} = P_\theta(z_t, u_t) \quad (\plain).
+\end{equation}
+Both models use the same network, the same loss, the same data and the same planner.
+Only the output differs.
+
+Our contributions:
+\begin{enumerate}
+  \item \textbf{The problem.} We show that gradient planning over learned latent actions imagines moves that are too large, in five visual environments (Section~\ref{sec:props}).
+  \item \textbf{The fix and its results.} The residual predictor raises the share of tasks solved in all six environments we test, and it is the larger part of a recipe that solves far goals in FourRoom and AntMaze (Section~\ref{sec:results}). It also helps a single-level visual world model (Section~\ref{sec:single}).
+  \item \textbf{Why it works.} We measure two properties of the copied state: smaller imagined moves for oversized latent actions, and a small change of an imagined state that survives the next step. Across 321 trained models, each property is only weakly to moderately related to success, and mostly between the models that have the copy and those that do not (Section~\ref{sec:corr}).
+  \item \textbf{Causal tests at planning time.} We block the gradient route of the copy without changing any imagined value, add that route to \plain, and erase the kept changes without changing the gradient route. Blocking the route removes 50\% to 100\% of the gain; adding it to \plain\ recovers 92\% of the gain in FourRoom and none in Push-T or Cube (Section~\ref{sec:causal}).
+  \item \textbf{What it is not.} The residual model is not more accurate, and its open-loop error does not grow faster (Section~\ref{sec:alt}).
+\end{enumerate}
+
+This report is one of two course projects on the same H-JEPA system.
+The companion project (Deep Learning, \todo{course number}) studies the second fix of the system, a loss that trains the top level on segments of variable length.
+We describe both fixes and their combined result on far goals as shared context; the question, the experiments and the claims of this report concern the residual predictor only.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Residual predictors in world models.}
+The residual form is not new.
+Model-based reinforcement learning in state space predicts the change of the state by default \cite{deisenroth2015pilco,nagabandi2018mbmf,chua2018pets}, and \citet{lambert2022compounding} compare change and direct targets for long rollouts with mixed results.
+C-SWM predicts additive updates of object latents \cite{kipf2020cswm}, and PLSM predicts the change of a latent state for control \cite{saanum2024plsm}.
+The closest prior work is CTWM \cite{hauri2026ctwm}: a JEPA world model with $\hat z' = z + T(z,a)$, motivated by latent geometry.
+CTWM compares it with a direct predictor on Reacher, Cube, Two-Room and Push-T, with CEM planning, and finds small and mixed gains (Reacher 83.3 to 81.8, Push-T 91.5 to 88.7, Cube 64.8 to 78.0 under SIGReg).
+Slow SVReg \cite{ren2026svreg} pairs a gated residual predictor with JEPA planning to keep slowly changing factors.
+ResWAM \cite{wang2026reswam} supervises only the change of frozen DINOv3 features inside a world-action model for robot policies.
+Our work differs in its setting and its question: a hierarchical model, latent actions from an action encoder, gradient-descent planning, and a causal account of the gain.
+Some methods share the name but not the idea: ResWM \cite{zhang2026reswm} makes the \emph{action} an increment over the previous action, ResDreamer \cite{xu2026resdreamer} passes residuals between levels of a hierarchy, and RLA-WM \cite{zhang2026rlawm} encodes the change of DINO features as a latent action.
+
+\paragraph{Gradient planning through learned models.}
+\citet{agrawal2025traintest} name two failures of gradient planning with JEPA-style models: the search reaches latent states outside the data, and the landscape has flat regions and poor minima.
+They fix both by fine-tuning on planner-made trajectories; we change the predictor.
+\citet{terver2025jepawms} find that gradient planners fail on navigation and contact-rich tasks, and they read the identity term of residual blocks as a source of error growth along rollouts.
+GRASP \cite{psenka2026grasp} stops gradients through state inputs because state Jacobians are brittle; our account relies on that route.
+The argument that an identity path carries gradients over many steps is the argument of residual networks \cite{he2016resnet,he2016identity}, LSTM \cite{hochreiter1997lstm} and shattered gradients \cite{balduzzi2017shattered}.
+
+\paragraph{Off-data actions in planning.}
+Optimisers exploit the errors of learned models \cite{boney2019regularizing,trabucco2021coms}.
+HWM \cite{zhang2026hwm} clips latent actions to the 2nd to 98th percentile of the training latent actions; H-JEPA uses the same box.
+Skill-JEPA \cite{coddou2026skilljepa} trains an action space whose prior matches the planner's draws, and ACID \cite{seo2026acid} penalises imagined transitions whose inferred action disagrees with the planned one.
+These methods change the action space or the cost.
+We change how the predictor responds to an off-data latent action.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Background: H-JEPA and its planner}
+\label{sec:background}
+
+\paragraph{Model.}
+An encoder maps each frame to a latent state.
+Level 1 predicts the next latent state from the current one and a real action.
+Level 2 predicts the latent state a segment later.
+Its action is a latent action $u = E_\phi(a_{t:t+k})$, made by an action encoder from the $k$ real actions of the segment.
+We use the H-JEPA encoder and level 1 of each environment as given, frozen, and train only level 2 on cached level-1 latent states, with segments of fixed length 2 (in level-1 steps).
+Both arms share this recipe.
+\todo{state the level-2 network size, optimiser, epochs and batch size from the configs}
+
+\paragraph{Planner.}
+Planning runs top down with a receding horizon \cite{zhang2026hjepa}.
+At level 2, gradient descent searches a short sequence of latent actions so that the last imagined state is close to the encoded goal image.
+The search starts from the per-dimension mean and spread of a stored set of training latent actions, plus noise.
+After every step it clips each latent action to the per-dimension 2nd to 98th percentile of that set \cite{zhang2026hwm}.
+The first imagined level-2 state is the waypoint for level 1, which searches real actions by gradient descent in the same way.
+
+\paragraph{Environments.}
+All six environments are planned from pixels: Visual AntMaze, FourRoom, Push-T, Cube and Scene \todo{cite the benchmark sources}, and Reacher.
+Each evaluation is 50 tasks.
+The standard tasks follow H-JEPA.
+For far goals, FourRoom goals are three doors from the start, and AntMaze goals are five maze cells from the start.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Method: the residual predictor}
+\label{sec:method}
+
+The residual model keeps the predictor network $P_\theta$ of \plain\ and changes its output to the change of the state (Eq.~1).
+The training loss is unchanged: the error between the predicted and the encoded next state.
+In the code this is \texttt{--factored\_mode resid} with \texttt{--factored\_lambda 0} (\texttt{h\_jepa/models/jepa.py}, \texttt{factored\_combine}).
+We call the term $z_t$ in Eq.~1 \emph{the copy}.
+
+The copy has two effects that a planner may use.
+First, it sets the default answer of the model to ``no move''.
+For an off-data latent action, the network output is the only source of motion, so the model need not produce a full-size move.
+Second, the copy has an identity Jacobian: $\partial \hat z_{t+1}/\partial z_t = I + \partial P_\theta/\partial z_t$.
+Over a plan of several steps, the gradient of the goal cost with respect to an early latent action passes through this identity at every later step.
+Section~\ref{sec:causal} tests which of these effects carries the gain.
+
+% ---------------------------------------------------------------------------------------------------
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Set-up}
+We compare \plain\ and \resid\ top levels trained with the same recipe.
+For AntMaze, FourRoom, Push-T and Cube we use three training seeds (42, 43, 44) and three planner seeds, 50 tasks each.
+Scene and Reacher use one training seed.
+The measure is the share of tasks solved (\%).
+Most planning runs and all diagnostics ran on the NYU Torch cluster; Reacher and the single-level models ran on NYU Cloud Bursting.
+All numbers in the figures are read from the result files by \texttt{report/scripts/make\_figures.py}.
+
+\subsection{Results}
+\label{sec:results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/success.pdf}
+  \caption{\textbf{Tasks solved.} (a) Standard goals, \plain\ against \resid. AntMaze to Cube: mean over 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks; Scene and Reacher: 1 training seed. (b) Far goals, training seed 42; bars are means over planner seeds 42/43/44, dots are single runs. The length loss is the companion project's fix (variable-length segments, lengths 1 to 3).}
+  \label{fig:success}
+\end{figure}
+
+Figure~\ref{fig:success}a shows that \resid\ solves more standard tasks than \plain\ in every environment: AntMaze 35 to 49, FourRoom 70 to 100, Push-T 39 to 48, Cube 43 to 56, Scene 12 to 16 and Reacher 97 to 100.
+The Scene and Reacher gains rest on one training seed; the Reacher gain is near the ceiling.
+
+Figure~\ref{fig:success}b shows far goals.
+\begin{itemize}
+  \item FourRoom, three doors: \plain\ 1.3, the length loss alone 0.7, \resid\ alone 24, both 68.
+  \item AntMaze, five cells: \plain\ 8.7, the length loss alone 4.7, \resid\ alone 5.3, both 28.7.
+  \item A flat planner without hierarchy solves 0 of 50 at FourRoom three doors, in all three planner seeds.
+\end{itemize}
+Thus on far goals the residual predictor is one part of a recipe.
+In FourRoom it carries most of the effect alone; in AntMaze neither fix helps alone and the two together lift success from 8.7 to 28.7.
+These far-goal numbers use one training seed.
+
+\subsection{Two properties of the copy}
+\label{sec:props}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/properties.pdf}
+  \caption{\textbf{Two properties}, \plain\ (orange) against \resid\ (blue); small dots are training seeds, large dots their mean. (a) Median imagined move for a latent action scaled to four times its distance from the mean, divided by the median move for the unscaled latent action (\texttt{diag\_anchor\_k.py}). (b) A real state is pushed a quarter of the way to a far real state; the share of the push still present after one step with the true latent actions (\texttt{diag\_why.py}).}
+  \label{fig:properties}
+\end{figure}
+
+We measure two properties on validation windows, with no planning (Figure~\ref{fig:properties}).
+
+\paragraph{Smaller imagined moves for oversized latent actions.}
+We take real latent actions $u$, scale them about their mean $\mu$ to $\mu + 4(u-\mu)$, and measure the imagined move $\lVert\hat z_{t+1} - z_t\rVert$.
+The ratio to the move for the unscaled latent action is the \emph{extra move}.
+\plain's extra move is 1.56 (AntMaze), 1.44 (FourRoom), 1.53 (Push-T), 1.38 (Cube) and 2.59 (Scene).
+\resid's is 0.80, 0.57, 0.76, 0.58 and 0.37.
+For \plain, a bigger latent action means a bigger imagined move.
+For \resid, it means a smaller one.
+This is the measured form of wishful thinking, and the residual removes it.
+
+\paragraph{Small changes survive a step.}
+We push a real state $z$ toward a far real state $g$, to $z + 0.25(g - z)$, roll both states one step with the true latent action, and project the difference of the two outputs on the push.
+This is the \emph{forward share}.
+\plain\ keeps 0.23, 0.31, 0.28, 0.12 and 0.65 of the push (AntMaze, FourRoom, Push-T, Cube, Scene).
+\resid\ keeps 0.79, 0.87, 0.91, 0.75 and 0.99.
+\plain\ must output a whole state, so it rebuilds a real-looking state at every step and erases a small change.
+\resid's copy passes the change on.
+A gradient is the effect of a small change, so this is also a statement about the search: only in \resid\ does the effect of an early latent action reach the end of the plan intact.
+
+\subsection{Do the properties track success across models?}
+\label{sec:corr}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/correlations.pdf}
+  \caption{\textbf{Each property against success across trained top levels} of one environment (training variants from the whole programme: plain, residual, other predictor forms and losses). Blue: the model has the copy. Titles give Spearman's $\rho$ with a 95\% bootstrap interval. Source: \texttt{report/data/fws\_corr\_dec9.json}.}
+  \label{fig:corr}
+\end{figure}
+
+We asked whether the two properties predict success among all top levels trained in this programme, not only the two arms (Figure~\ref{fig:corr}).
+Before computing, we filed the expectation that the forward share would correlate with success at $\rho \ge 0.3$ in at least three of the environments.
+It was not met.
+\begin{itemize}
+  \item Forward share: AntMaze $+0.38$ ($n=89$), FourRoom $+0.50$ ($n=44$), Push-T $-0.20$ ($n=110$), Cube $+0.23$ ($n=74$). Two of four reach 0.3.
+  \item Extra move: AntMaze $-0.27$, FourRoom $-0.41$, Push-T $-0.06$, Cube $-0.33$.
+\end{itemize}
+The relation is weak to moderate.
+Most of it is the split between the 66 models with the copy and the 255 without.
+Inside either group, neither property predicts success; in Cube, among the models with the copy, the models with the largest forward share solve the fewest tasks.
+Thus the properties say what the copy does, but a property value alone does not rank models.
+This is why we turn to interventions.
+
+\subsection{Causal tests at planning time}
+\label{sec:causal}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/causal.pdf}
+  \caption{\textbf{Causal tests}, planner seed 42, mean over training seeds (dots). Route blocked: \resid\ with $\hat z_{t+1} = \mathrm{sg}(z_t) + P_\theta$, the same imagined values but no gradient through the copy. Plain + route: \plain\ with $\hat z_{t+1} = P_\theta + (z_t - \mathrm{sg}(z_t))$, the same values plus an identity gradient. Kept changes erased: every imagined state replaced by its nearest real state before the next step, with a straight-through gradient. The Push-T erase test is not comparable (n/c): its pool holds only 594 real states. FourRoom \resid\ is seed 42 only under this job script; shares of the gain in the text use these means.}
+  \label{fig:causal}
+\end{figure}
+
+The two properties suggest two routes to the gain.
+The kept change could help through its \emph{value}: imagined states that differ from the real states.
+It could also help through the \emph{gradient}: the identity route that carries the effect of an early latent action to the goal cost.
+We separate them with three interventions at planning time (\texttt{ZSNAP\_MODE} in \texttt{h\_jepa/models/jepa.py}).
+None retrains a model.
+
+Figure~\ref{fig:causal} shows the results.
+\begin{itemize}
+  \item \textbf{Block the route} (values unchanged). FourRoom 98 to 74, Push-T 47 to 23, Cube 59 to 49. This removes 75\% of the gain in FourRoom, all of it in Push-T (it falls below \plain's 39), and 50\% in Cube.
+  \item \textbf{Add the route to \plain} (values unchanged). FourRoom 66 to 95, which recovers 92\% of the gain. Push-T stays at 39 and Cube at 37 to 39: no recovery. In Scene, 11 to 12.
+  \item \textbf{Erase the kept changes} (route unchanged). FourRoom 98 to 85 (40\% of the gain); Cube 59 to 41 (90\%). \plain\ with erase in FourRoom: 66 to 75, so erasing does not harm \plain.
+\end{itemize}
+In FourRoom the gradient route is necessary and nearly sufficient.
+In Push-T it is necessary but not sufficient.
+In Cube both the route and the kept values matter, and erasing hurts more than blocking.
+We read this as follows: the copy helps the search mainly by keeping its gradient alive over the plan, and in Cube the kept imagined values matter on their own.
+Two further tests point the same way.
+Bounding the latent actions of \plain\ more tightly recovers the gain only in Push-T ($+10$ against the residual's $+8$); in Cube it recovers 2 of 13 points, in AntMaze it costs 3 points and in FourRoom 5.
+Carrying the departure from the real states by value in \plain\ (\texttt{ZSNAP\_MODE=carry}) lowers FourRoom from 66 to 25.
+So the gain is not explained by keeping latent actions near the data, nor by imagined values alone.
+
+\subsection{Alternative explanations}
+\label{sec:alt}
+
+\paragraph{Better prediction.}
+The residual model is not more accurate.
+After six top-level steps with the model's own outputs fed back, its open-loop error relative to a no-change baseline equals \plain's in AntMaze (0.48/0.48/0.38 against 0.48/0.48/0.39) and Scene (0.157 both), and is slightly higher in FourRoom, Push-T and Cube (\texttt{diag\_compose2.py}).
+\citet{terver2025jepawms} read the identity of residual blocks as a cause of error growth.
+In our models the growth from one to six steps overlaps in AntMaze, FourRoom and Cube, and is smaller for \resid\ in Push-T (2.3 to 3.0 against 3.4 to 3.7).
+Our identity is one copy of the state at the output, not the identity inside the transformer blocks, which both arms share.
+
+\paragraph{Does the gain need a gradient?}
+If the gain runs through the search gradient, it should shrink under CEM, which uses none.
+We filed this prediction before the runs: under CEM, FourRoom should keep at most half of its gain, and less than Cube.
+\todo{CEM result, pending: so far one training seed in FourRoom, \plain\ 22 under CEM against 66 under gradient descent, \resid\ 77.8 on 36 of 50 tasks. Push-T and Cube are running. Report the ratio and whether the filed prediction passed.}
+CTWM \cite{hauri2026ctwm} saw small and mixed residual gains under CEM, which fits this account.
+
+\subsection{Does it generalise beyond H-JEPA?}
+\label{sec:single}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.66\linewidth]{figures/single_level.pdf}
+  \caption{\textbf{Single-level visual world models} (LeWM-style, no hierarchy, flat gradient planner). Ordinary against residual predictor, same recipe per pair (4 epochs, batch 64; AntMaze 1 epoch), one training seed, planner seeds 42/43/44 (dots). Reacher: standard tolerance. Source: Bursting run logs, 9 Dec (\texttt{report/data/lower\_level\_dec9.json}); Push-T ran on Torch.}
+  \label{fig:single}
+\end{figure}
+
+We asked whether the residual helps without the hierarchy and without latent actions.
+We trained single-level, LeWM-style visual world models \cite{maes2026lewm}, ordinary and residual, and planned with the flat gradient planner (Figure~\ref{fig:single}).
+\begin{itemize}
+  \item FourRoom: 14.7 to 64.7.
+  \item Cube: 21.3 to 50.0.
+  \item Push-T: 37 to 50.
+  \item Scene: 45.3 to 48.0.
+  \item AntMaze: residual 30.0; the ordinary model is still training. \todo{AntMaze ordinary}
+  \item Reacher: residual 98 (standard tolerance) and 87 (hard tolerance, o100); the ordinary model's evaluations are queued. \todo{Reacher ordinary}
+\end{itemize}
+The gain holds where there are no latent actions, so wishful thinking over latent actions cannot be the whole story.
+This fits the gradient account of Section~\ref{sec:causal}, which needs only a plan of several predicted steps.
+These models use one training seed each.
+\todo{extra move and forward share for the single-level models, to check that the two properties also appear there}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Limitations}
+\label{sec:limits}
+\begin{itemize}
+  \item Scene, Reacher, the far goals and the single-level models use one training seed. The causal tests use one planner seed.
+  \item The correlations across models are weak and mostly between groups (Section~\ref{sec:corr}). We do not claim that either property predicts success within a group.
+  \item Adding the gradient route to \plain\ recovers the gain only in FourRoom. We do not know what else \plain\ lacks in Push-T and Cube.
+  \item Blocking the route may be harsher than a return to \plain: in Push-T it falls below \plain.
+  \item The Push-T erase test is not comparable, because its pool of real states is small (594).
+  \item We have not explained why the residual's added change shrinks for oversized latent actions.
+  \item The CEM test is incomplete at the time of writing.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+In H-JEPA, the planner searches latent actions that no real segment produced, and a \plain\ predictor answers with moves the agent cannot make.
+Predicting the change of the state removes this wishful thinking and raises the share of tasks solved in six visual environments, in hierarchical and in single-level models.
+The residual model is not more accurate.
+Interventions at planning time show that most of its gain runs through the gradient route of the copied state, with a part in Cube that comes from the kept imagined values.
+On far goals, the residual predictor is one part of a recipe that also needs variable-length training.
+
+\paragraph{Individual contributions.}
+\todo{list each member's contributions}
+
+\paragraph{Code.}
+\url{https://github.com/jinschofield/hjepa-residual-cv} \todo{confirm grader access}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\input{agent_log}
+
+\end{document}
