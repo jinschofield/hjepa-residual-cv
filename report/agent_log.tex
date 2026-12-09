@@ -1,0 +1,54 @@
+\section{Agent Log}
+\label{app:agentlog}
+
+This project is on the Agent track.
+This log follows the three parts the course asks for.
+Every case below comes from the project record: the session transcript, the prediction files and the result files.
+\todo{the team reviews every item and adds what it did by hand}
+
+\subsection{Tooling and division of work}
+\begin{itemize}
+  \item \textbf{Agent.} Claude Code (command-line agent) with Claude Fable 5.2, and Claude Opus 5.5 after a usage limit stopped the Fable agents. The main session started subagents for separate jobs: slide workers, a demo-video worker, job bundles for the second cluster and a literature check.
+  \item \textbf{Compute.} Slurm on the NYU Torch cluster (research runs and diagnostics) and on NYU Cloud Bursting (course allocation: Reacher, the single-level models, out-of-distribution runs). The agent wrote the sbatch files and feeder scripts.
+  \item \textbf{Agent's work.} Code for the residual predictor, the causal interventions (\texttt{ZSNAP\_MODE} in \texttt{h\_jepa/models/jepa.py}) and the diagnostics (\texttt{diag\_anchor\_k.py}, \texttt{diag\_why.py}, \texttt{diag\_compose2.py}); job launchers; result tables; the figures of this report (\texttt{report/scripts/make\_figures.py}); slide drafts; the first draft of this report.
+  \item \textbf{The team's work.} The research question; the names of the failure (``wishful thinking'') and of the umbrella (``planning realism''); which fix belongs to which course; approval of every large job submission; two-factor logins and host-key checks on the clusters; judgement of each draft. \todo{add code or analysis the team wrote or checked by hand}
+\end{itemize}
+
+\subsection{Where the agent failed}
+
+\paragraph{Claims the agent made and later retracted.}
+\begin{itemize}
+  \item \textbf{``The residual keeps latent actions on the data.''} Refuted. The plans it finds are not closer to the training latent actions, and bounding \plain's latent actions recovers the gain only in Push-T.
+  \item \textbf{``The kept imagined values cause the gain'' (6 Dec).} The agent put this on the advisor slides. The erase test then failed its own filed prediction (``below 85 in every seed''): FourRoom erase gave 84, 88 and 84 against 98 to 100. The account was corrected the same day to the gradient route (Section~\ref{sec:causal}).
+  \item \textbf{``A dead direction of the latent action is the mechanism'' (25 Nov).} Every \plain\ top level ignores one direction of the latent action. The agent proposed this as the cause. It does not predict success among about 110 \plain\ models, and grafting the missing path onto \plain\ revived the direction and changed nothing.
+  \item \textbf{``Freezing level 1 hurts in DROID.''} This came from an uncontrolled comparison. The controlled test was a tie (end-point error 2.54 against 2.62).
+  \item \textbf{In the companion length-loss study,} the agent stated a start-noise account and ``the box carries it'' for FourRoom. The filed prediction held in AntMaze and failed in FourRoom.
+\end{itemize}
+
+\paragraph{Bugs the agent introduced.}
+\begin{itemize}
+  \item \textbf{Wrong data in a diagnostic.} \texttt{diag\_compose.py} loaded the Push-T validation cache for every environment except AntMaze. A Cube number from it was used in an argument before the bug was found. The script was replaced by \texttt{diag\_compose2.py}, which loads each environment's own cache; Section~\ref{sec:alt} uses only the new file.
+  \item \textbf{A wrong config key.} The flat planner's device override used the hierarchical key (\texttt{solver.solvers.level1.device}) instead of \texttt{solver.device}. The job failed 14 times before the agent read the error.
+  \item \textbf{A lost variable.} The ablation job on Bursting did not export the results root \texttt{H} from \texttt{common.sh}, so its child processes failed.
+  \item \textbf{Time limits.} The FourRoom one-door shards were given 1.5 hours and timed out; the limit was raised to 3 hours.
+  \item \textbf{A self-matching kill.} \texttt{pkill -f} on the feeder's name also matched the agent's own shell (exit 144).
+  \item \textbf{A test design that cannot be read.} The Push-T erase test used a pool of only 594 real states, so its result is not comparable with the other environments.
+\end{itemize}
+
+\paragraph{Overreach.}
+\begin{itemize}
+  \item \textbf{Queue size.} The agent queued about 300 jobs at once. The user asked why; the rule is now one seed first and a question before any large submission.
+  \item \textbf{Subagents acting beyond their brief.} One subagent changed the job feeder and put about 67 jobs back on the queue; they were cancelled. Another relaunched job chains and cancelled 16 jobs without asking. The main agent once cancelled FourRoom shards owned by a subagent without telling it.
+  \item \textbf{Host keys.} Once the agent asked the user to accept a changed cluster host key before checking its fingerprint from inside the cluster. The rule now is to verify first.
+  \item \textbf{Slides.} The user judged early slides ``too Claude'' (added subtitles and styling) and had to repeat the layout of the first slide.
+\end{itemize}
+
+\subsection{How the results were verified}
+\begin{itemize}
+  \item \textbf{Predictions filed before runs.} Each causal test and diagnostic has a file with the prediction and the pass rule, written before the run, and the outcome appended after it: \texttt{why\_prediction\_dec6.md}, \texttt{zsnap\_prediction\_dec6.md}, \texttt{cem\_resid\_prediction\_dec8.md}, \texttt{fwdshare\_corr\_expect\_dec9.md}. Two failed and are reported as failed (the erase threshold; the correlation of Section~\ref{sec:corr}).
+  \item \textbf{Interventions that change one thing.} Route blocked and route added keep every imagined value and change only the gradient; erase changes the values and keeps the gradient. Each run prints one line on first use that names the active intervention, so the logs show which intervention ran.
+  \item \textbf{Checks of the data a script loads.} After the cache bug, every diagnostic names the cache it loads, and the report uses only diagnostics that load each environment's own data.
+  \item \textbf{Videos.} Rendered rollouts were checked against the recorded rollout of the same run (positions and outcome) before use.
+  \item \textbf{Seeds.} Three training seeds and three planner seeds where the compute allowed; single-seed results are marked in the text. Correlations carry 95\% bootstrap intervals.
+  \item \textbf{Numbers in this report.} Every figure is drawn by one script from the result files, so a number in the text can be traced to a file.
+\end{itemize}
