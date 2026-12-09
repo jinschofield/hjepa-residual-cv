@@ -114,6 +114,7 @@ The closest prior work is CTWM \cite{hauri2026ctwm}.
 CTWM is a JEPA world model with $\hat z' = z + T(z,a)$, and its reason is latent geometry.
 It compares this form with a direct predictor on Reacher, Cube, Two-Room and Push-T, with CEM planning.
 Its gains are small and mixed under SIGReg: Reacher 83.3 to 81.8, Push-T 91.5 to 88.7, Cube 64.8 to 78.0.
+The full CTWM method adds more than the residual form: a log-determinant regulariser, a penalty of 0.1 on the size of $T$ with $(1+0.1)\,T$ at rollout, a predictor of width 64, and CEM planning (read from its released code).
 Slow SVReg \cite{ren2026svreg} pairs a gated residual predictor with JEPA planning to keep slowly changing factors.
 ResWAM \cite{wang2026reswam} supervises only the change of frozen DINOv3 features in a world-action model for robot policies.
 My setting differs: a hierarchical model, latent actions from an action encoder, gradient-descent planning, and a causal account of the gain.
@@ -289,12 +290,13 @@ Table~\ref{tab:lower} crosses the two lower levels with the four top levels.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.66\linewidth]{figures/single_level.pdf}
-  \caption{\textbf{Single-level visual world models} (LeWM-style, no hierarchy, flat gradient planner). Ordinary against residual predictor, same recipe per pair (4 epochs, batch 64; AntMaze 1 epoch). One training seed. Bars: mean over planner seeds 42/43/44; dots: single runs. ``pending'': not yet evaluated. Reacher: standard tolerance. Source: Bursting run logs, 9 Dec (\texttt{report/data/lower\_level\_dec9.json}). Push-T ran on Torch.}
+  \caption{\textbf{Single-level visual world models} (LeWM-style, no hierarchy, flat gradient planner). Ordinary LeWM against residual LeWM (CTWM's SIGReg ablation, not CTWM), same recipe per pair (4 epochs, batch 64; AntMaze 1 epoch). One training seed. Bars: mean over planner seeds 42/43/44; dots: single runs. ``pending'': not yet evaluated. Reacher: standard tolerance. Source: Bursting run logs, 9 Dec (\texttt{report/data/lower\_level\_dec9.json}). Push-T ran on Torch.}
   \label{fig:single}
 \end{figure}
 
 I ask whether the residual predictor helps without the hierarchy and without latent actions.
 I train single-level, LeWM-style visual world models \cite{maes2026lewm}, ordinary and residual.
+The residual single-level model matches only the SIGReg-plus-residual ablation of CTWM \cite{hauri2026ctwm}. It is not CTWM: it has none of CTWM's other parts (Section~\ref{sec:related}).
 I plan with the flat gradient planner.
 Figure~\ref{fig:single} and Table~\ref{tab:single} show the results.
 
@@ -337,10 +339,10 @@ Figure~\ref{fig:single} and Table~\ref{tab:single} show the results.
     \midrule
     H-JEPA, \plain\ top level & 35 & 70 & 39 & 43 & 12 & 97 \\
     H-JEPA, \resid\ top level & 49 & 100 & 48 & 56 & 16 & 100 \\
-    LeWM with CEM \cite{maes2026lewm} & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    LeWM with its own CEM planner \cite{maes2026lewm} & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
     LeWAM & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
-    GCBC & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
-    HIQL & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    GCBC (1 seed) & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    HIQL (if built) & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
     \bottomrule
   \end{tabular}
 \end{table}
