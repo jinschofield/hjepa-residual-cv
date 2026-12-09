@@ -33,7 +33,7 @@ In six visual control environments, this raises the share of tasks solved in eve
 It also helps a single-level visual world model with no hierarchy.
 The residual model is not more accurate.
 It has two other properties: its imagined move for an oversized latent action is smaller than a real move, and it passes a small change of the imagined state on to the next step.
-Causal tests at planning time show that most of the gain runs through the gradient route that the copied state gives the search.
+Causal tests with the gradient planner show that most of the gain runs through the gradient route that the copied state gives the search. A first test with a gradient-free planner suggests that this is not the only route.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------
@@ -280,8 +280,12 @@ Our identity is one copy of the state at the output, not the identity inside the
 \paragraph{Does the gain need a gradient?}
 If the gain runs through the search gradient, it should shrink under CEM, which uses none.
 We filed this prediction before the runs: under CEM, FourRoom should keep at most half of its gain, and less than Cube.
-\todo{CEM result, pending: so far one training seed in FourRoom, \plain\ 22 under CEM against 66 under gradient descent, \resid\ 77.8 on 36 of 50 tasks. Push-T and Cube are running. Report the ratio and whether the filed prediction passed.}
-CTWM \cite{hauri2026ctwm} saw small and mixed residual gains under CEM, which fits this account.
+The first CEM runs go against this prediction.
+With one training seed in FourRoom, CEM drops \plain\ from 66 to 22, while \resid\ solves 77 (44 of 50 tasks finished).
+The gain under CEM (+55) is then larger than under gradient descent (+33), a ratio near 1.7, and the filed rule fails at a ratio above 0.75.
+If this holds at three seeds, the residual also helps a planner with no gradient, and the gradient route is not the only way the copy helps.
+CTWM \cite{hauri2026ctwm} saw small and mixed residual gains under CEM, so the two results disagree.
+\todo{final CEM numbers for FourRoom seeds 43 and 44, Push-T and Cube, and the verdict on the filed prediction; then revisit the abstract and conclusion}
 
 \subsection{Does it generalise beyond H-JEPA?}
 \label{sec:single}
@@ -318,7 +322,7 @@ These models use one training seed each.
   \item Blocking the route may be harsher than a return to \plain: in Push-T it falls below \plain.
   \item The Push-T erase test is not comparable, because its pool of real states is small (594).
   \item We have not explained why the residual's added change shrinks for oversized latent actions.
-  \item The CEM test is incomplete at the time of writing.
+  \item The CEM test is incomplete. Its first result (FourRoom, one seed) fails our filed prediction and suggests that the copy also helps a planner with no gradient. The causal tests of Section~\ref{sec:causal} hold for the gradient planner only.
 \end{itemize}
 
 \section{Conclusion}
@@ -340,6 +344,7 @@ On far goals, the residual predictor is one part of a recipe that also needs var
 
 \clearpage
 \appendix
+\sloppy
 \input{agent_log}
 
 \end{document}
