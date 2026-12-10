@@ -33,3 +33,9 @@ Rule v2 (added 9 Dec, 19:25, after the valid scan of all 50 tasks):
 1. Result of rule v1: of the 6 tasks where plain fails and the residual succeeds, none has an imagined move through a wall (W = 0 in all 6); the best is task 44 (W 0, E 0.03). Rule v1 gives no task that shows the first failure mode.
 2. Over all tasks, plain's imagined moves go through a wall in 2.3% of plans (36 of 1550) and lose progress in 5.2%; both happen only in tasks where plain fails (25 tasks: mean W 0.045, mean E 0.103; 25 successes: 0 and 0).
 3. Rule v2: the same score, min(W, E), over all tasks where plain fails, whatever the residual does. The residual is re-run on the chosen task (one process) for the other half of the video, and its own W and E are reported.
+
+Rule v3 (added 9 Dec, 19:55, on the user's decision that the clip must show the residual reaching the goal):
+1. Candidates: the 6 rule-v1 tasks (plain fails in the valid sweep, residual succeeds in its normal evaluation): 6, 10, 20, 25, 44, 48.
+2. The residual is re-run on each candidate on CPU, one process per task; a candidate stays only if the residual also succeeds in this re-run.
+3. Take the remaining task with the largest plain E; ties: the larger plain max progress lost, then the lower task id. (Plain W is 0 on all 6.)
+4. Task 30 is not a candidate: in its valid sweep run plain succeeds (single CPU runs of one task can differ in outcome; the earlier task-30 run failed).
