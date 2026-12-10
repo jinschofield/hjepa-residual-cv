@@ -21,6 +21,7 @@ def _step(self):
         a0 = a[0] if a.ndim >= 1 and a.shape[0] == self.num_envs else a
         if np.size(a0) <= 512: rec[k] = np.array(a0, dtype=np.float32)
     rec['terminated'] = float(np.asarray(self.terminateds)[0]); rec['truncated'] = float(np.asarray(self.truncateds)[0])
+    rec['chunk_start'] = float(int(os.environ.get('HJEPA_WPLOG_CHUNK', 'tasks_-01')[6:9]))   # which evaluation task this step belongs to (sweep runs)
     STEPS.append(rec)
 W.World.step = _step
 def _save():
