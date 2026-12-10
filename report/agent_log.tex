@@ -32,6 +32,7 @@ Every case below comes from the project record: the session transcript, the pred
   \item \textbf{A lost variable.} The ablation job on Bursting did not export the results root \texttt{H} from \texttt{common.sh}, so its child processes failed.
   \item \textbf{Time limits.} The FourRoom one-door shards were given 1.5 hours and timed out; the limit was raised to 3 hours.
   \item \textbf{A self-matching kill.} \texttt{pkill -f} on the feeder's name also matched the agent's own shell (exit 144).
+  \item \textbf{A rendering bug in CPU evaluations.} On CPU nodes, MuJoCo renders through OSMesa. When one process evaluated several task chunks of AntMaze, every chunk after the first rendered from a freed framebuffer, so those tasks were invalid (later chunks: 1 of 45 solved, against 23 of 45 on GPU). The demo subagent found it when its position read-out did not match the recording. An audit subagent traced it to the order in which the evaluation loop frees the old renderer. GPU runs and the other five environments are not affected. No number in this report comes from an affected run.
   \item \textbf{A test design that cannot be read.} The Push-T erase test used a pool of only 594 real states, so its result is not comparable with the other environments.
 \end{itemize}
 
