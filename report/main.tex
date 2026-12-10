@@ -264,28 +264,9 @@ These far-goal numbers use one training seed.
 
 The fix above changes only level 2.
 Level 1 can also use the residual predictor.
-Table~\ref{tab:lower} crosses the two lower levels with the four top levels.
+Table~\ref{tab:lower} in Appendix~\ref{app:figures} crosses the two lower levels with the four top levels. \todo{move the table back here once it is filled}
 
-\begin{table}[t]
-  \centering\small
-  \caption{\textbf{Lower level $\times$ top level.} Tasks solved (\%), 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks. \todo{fill from the Bursting runs}}
-  \label{tab:lower}
-  \begin{tabular}{llcccc}
-    \toprule
-    Lower level & Top level & AntMaze & FourRoom & Push-T & Cube \\
-    \midrule
-    \plain & \plain & 35 & 70 & 39 & 43 \\
-    \plain & length loss & \tbd & \tbd & \tbd & \tbd \\
-    \plain & \resid & 49 & 100 & 48 & 56 \\
-    \plain & \resid\ + length loss & \tbd & \tbd & \tbd & \tbd \\
-    \midrule
-    \resid & \plain & \tbd & \tbd & \tbd & \tbd \\
-    \resid & length loss & \tbd & \tbd & \tbd & \tbd \\
-    \resid & \resid & \tbd & \tbd & \tbd & \tbd \\
-    \resid & \resid\ + length loss & \tbd & \tbd & \tbd & \tbd \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+
 
 \subsection{Single-level world models}
 \label{sec:single}
@@ -329,23 +310,23 @@ Table~\ref{tab:single} and Figure~\ref{fig:single} (Appendix~\ref{app:figures}) 
 
 \begin{table}[t]
   \centering\small
-  \caption{\textbf{Baselines} on the standard tasks. Tasks solved (\%), mean over planner seeds 42/43/44 (single runs in brackets). Push-T: the same 50 tasks in my harness for every row. H-JEPA rows: 3 training seeds $\times$ 3 planner seeds. LeWAM source: \texttt{results/lewam\_pusht/}. \todo{fill the other environments; state the seeds of each row}}
+  \caption{\textbf{Baselines} on the standard tasks. Tasks solved (\%), mean over planner seeds 42/43/44 (single runs in brackets). Push-T: the same 50 tasks in my harness for every row. H-JEPA rows: 3 training seeds $\times$ 3 planner seeds, gradient planner. LeWM + CEM: LeWM's published settings unless stated. LeWAM: released checkpoint. LeWAM source: \texttt{results/lewam\_pusht/}. \todo{fill the other environments; state the seeds of each row}}
   \label{tab:baselines}
   \begin{tabular}{lcccccc}
     \toprule
     Method & AntMaze & FourRoom & Push-T & Cube & Scene & Reacher \\
     \midrule
     \multicolumn{7}{l}{\emph{World model and planner}} \\
-    H-JEPA, \plain\ top level, gradient planner & 35 & 70 & 39 & 43 & 12 & 97 \\
-    H-JEPA, \resid\ top level, gradient planner & 49 & 100 & 48 & 56 & 16 & 100 \\
-    LeWM + CEM, LeWM's settings, ordinary \cite{maes2026lewm} & \tbd & \tbd & 5.3 (6/6/4) & \tbd & \tbd & \tbd \\
-    LeWM + CEM, LeWM's settings, residual & \tbd & \tbd & 7.3 (2/12/8) & \tbd & \tbd & \tbd \\
-    LeWM + CEM, horizon 15, my replanning, residual & \tbd & \tbd & 12 (seed 42) & \tbd & \tbd & \tbd \\
+    H-JEPA, \plain\ top level & 35 & 70 & 39 & 43 & 12 & 97 \\
+    H-JEPA, \resid\ top level & 49 & 100 & 48 & 56 & 16 & 100 \\
+    LeWM + CEM, ordinary \cite{maes2026lewm} & \tbd & \tbd & 5.3 (6/6/4) & \tbd & \tbd & \tbd \\
+    LeWM + CEM, residual & \tbd & \tbd & 7.3 (2/12/8) & \tbd & \tbd & \tbd \\
+    LeWM + CEM, residual, horizon 15 & \tbd & \tbd & 12 (seed 42) & \tbd & \tbd & \tbd \\
     LeWAM, policy off (Gaussian proposals) & \tbd & \tbd & 6.0 (10/6/2) & \tbd & \tbd & \tbd \\
     LeWAM dynamics + my planner & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
     \midrule
     \multicolumn{7}{l}{\emph{Uses a learned goal-conditioned policy}} \\
-    LeWAM, policy proposals (released checkpoint) & \tbd & \tbd & 70.7 (70/70/72) & \tbd & \tbd & \tbd \\
+    LeWAM, policy proposals & \tbd & \tbd & 70.7 (70/70/72) & \tbd & \tbd & \tbd \\
     GCBC (1 seed) & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
     HIQL (if built) & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
     \bottomrule
@@ -630,6 +611,27 @@ The rule counts FourRoom, AntMaze, Push-T and Cube:
 
 \section{Additional figures}
 \label{app:figures}
+
+\begin{table}[h]
+  \centering\small
+  \caption{\textbf{Lower level $\times$ top level.} Tasks solved (\%), 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks. \todo{fill from the Bursting runs}}
+  \label{tab:lower}
+  \begin{tabular}{llcccc}
+    \toprule
+    Lower level & Top level & AntMaze & FourRoom & Push-T & Cube \\
+    \midrule
+    \plain & \plain & 35 & 70 & 39 & 43 \\
+    \plain & length loss & \tbd & \tbd & \tbd & \tbd \\
+    \plain & \resid & 49 & 100 & 48 & 56 \\
+    \plain & \resid\ + length loss & \tbd & \tbd & \tbd & \tbd \\
+    \midrule
+    \resid & \plain & \tbd & \tbd & \tbd & \tbd \\
+    \resid & length loss & \tbd & \tbd & \tbd & \tbd \\
+    \resid & \resid & \tbd & \tbd & \tbd & \tbd \\
+    \resid & \resid\ + length loss & \tbd & \tbd & \tbd & \tbd \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \begin{figure}[h]
   \centering
