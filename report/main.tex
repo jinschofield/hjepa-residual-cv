@@ -329,21 +329,39 @@ Table~\ref{tab:single} and Figure~\ref{fig:single} (Appendix~\ref{app:figures}) 
 
 \begin{table}[t]
   \centering\small
-  \caption{\textbf{Baselines} on the standard tasks. Tasks solved (\%). \todo{fill from the baseline runs; state the seeds of each row}}
+  \caption{\textbf{Baselines} on the standard tasks. Tasks solved (\%), mean over planner seeds 42/43/44 (single runs in brackets). Push-T: the same 50 tasks in my harness for every row. H-JEPA rows: 3 training seeds $\times$ 3 planner seeds. LeWAM source: \texttt{results/lewam\_pusht/}. \todo{fill the other environments; state the seeds of each row}}
   \label{tab:baselines}
   \begin{tabular}{lcccccc}
     \toprule
     Method & AntMaze & FourRoom & Push-T & Cube & Scene & Reacher \\
     \midrule
-    H-JEPA, \plain\ top level & 35 & 70 & 39 & 43 & 12 & 97 \\
-    H-JEPA, \resid\ top level & 49 & 100 & 48 & 56 & 16 & 100 \\
-    LeWM with its own CEM planner \cite{maes2026lewm} & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
-    LeWAM & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    \multicolumn{7}{l}{\emph{World model and planner}} \\
+    H-JEPA, \plain\ top level, gradient planner & 35 & 70 & 39 & 43 & 12 & 97 \\
+    H-JEPA, \resid\ top level, gradient planner & 49 & 100 & 48 & 56 & 16 & 100 \\
+    LeWM + CEM, LeWM's settings, ordinary \cite{maes2026lewm} & \tbd & \tbd & 5.3 (6/6/4) & \tbd & \tbd & \tbd \\
+    LeWM + CEM, LeWM's settings, residual & \tbd & \tbd & 7.3 (2/12/8) & \tbd & \tbd & \tbd \\
+    LeWM + CEM, horizon 15, my replanning, residual & \tbd & \tbd & 12 (seed 42) & \tbd & \tbd & \tbd \\
+    LeWAM, policy off (Gaussian proposals) & \tbd & \tbd & 6.0 (10/6/2) & \tbd & \tbd & \tbd \\
+    LeWAM dynamics + my planner & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    \midrule
+    \multicolumn{7}{l}{\emph{Uses a learned goal-conditioned policy}} \\
+    LeWAM, policy proposals (released checkpoint) & \tbd & \tbd & 70.7 (70/70/72) & \tbd & \tbd & \tbd \\
     GCBC (1 seed) & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
     HIQL (if built) & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+Table~\ref{tab:baselines} compares the H-JEPA planners with other methods on Push-T.
+\begin{itemize}
+  \item I checked the data split: 0 of the 50 task episodes appear in the training file.
+  \item LeWM with CEM at LeWM's published settings solves 5.3 (ordinary) and 7.3 (residual). LeWAM's own paper reports LeWM with CEM at 3.3\% for 75-step Push-T goals, so this low level is not an error of my harness.
+  \item LeWM with CEM at horizon 15 and my replanning schedule solves 12 with the residual model (seed 42 only).
+  \item LeWAM with its policy switched off solves 6.0. Here LeWAM draws 32 Gaussian proposals in its normalised action space, with its horizon of 15, 5 refinement steps and a trust region of 0.01. Its released code offers random proposals only for best-of-$K$, so I added this switch in my adapter.
+  \item LeWAM with its learned policy proposals solves 70.7. This method uses a learned goal-conditioned policy, so I list it in a separate group.
+\end{itemize}
+Among the methods that plan with a world model alone, the H-JEPA planners solve the most Push-T tasks.
+\todo{LeWAM dynamics + my planner (running on Bursting)}
 
 % ---------------------------------------------------------------------------------------------------
 \section{Why the residual predictor helps}
