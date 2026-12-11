@@ -1,9 +1,109 @@
 {
  "source": "Bursting run logs, 9 Dec 2026 (status pasted by the user; logs live on Bursting). Push-T from Torch, earlier. Single-level LeWM-style visual world models, ordinary then residual, same recipe per pair (4 epochs, batch 64; AntMaze 1 epoch), flat planner, one training seed, planner seeds 42/43/44, tasks solved (%).",
- "FourRoom": {"ordinary": [10, 18, 16], "residual": [66, 60, 68]},
- "Cube": {"ordinary": [18, 20, 26], "residual": [52, 50, 48]},
- "Scene": {"ordinary": [48, 48, 40], "residual": [48, 48, 48]},
- "AntMaze": {"ordinary": null, "residual": [28, 28, 34]},
- "Push-T": {"ordinary": [37], "residual": [50]},
- "Reacher": {"ordinary": null, "residual": [100, 96, 98], "residual_hard_o100": [88, 88, 86], "note": "standard tolerance o100 shown; o25 100/94/98, o50 98/100/100; hard tolerance o25 38/32/40, o50 64/70/78"}
+ "FourRoom": {
+  "ordinary": [
+   10,
+   18,
+   16
+  ],
+  "residual": [
+   66,
+   60,
+   68
+  ]
+ },
+ "Cube": {
+  "ordinary": [
+   18,
+   20,
+   26
+  ],
+  "residual": [
+   52,
+   50,
+   48
+  ]
+ },
+ "Scene": {
+  "ordinary": [
+   48,
+   48,
+   40
+  ],
+  "residual": [
+   48,
+   48,
+   48
+  ]
+ },
+ "AntMaze": {
+  "ordinary": [
+   22,
+   30,
+   16
+  ],
+  "residual": [
+   28,
+   28,
+   34
+  ],
+  "note": "ordinary: Bursting log tr_ant_lewm_68121.out (RESULT ant_lewm ant_flat 22 30 16); residual: Bursting log tr_ant_lewm_resid_68122.out (28 28 34); pasted by the user 10 Dec"
+ },
+ "Push-T": {
+  "ordinary": [
+   37
+  ],
+  "residual": [
+   50
+  ]
+ },
+ "Reacher": {
+  "ordinary": null,
+  "residual": [
+   100,
+   96,
+   98
+  ],
+  "residual_hard_o100": [
+   88,
+   88,
+   86
+  ],
+  "note": "standard tolerance o100 shown; o25 100/94/98, o50 98/100/100; hard tolerance o25 38/32/40, o50 64/70/78",
+  "ordinary_hard_o25_o50_o100": [
+   [
+    46,
+    42,
+    42
+   ],
+   [
+    64,
+    82,
+    72
+   ],
+   [
+    84,
+    88,
+    86
+   ]
+  ],
+  "residual_hard_o25_o50_o100": [
+   [
+    38,
+    32,
+    40
+   ],
+   [
+    64,
+    70,
+    78
+   ],
+   [
+    88,
+    88,
+    86
+   ]
+  ],
+  "note_hard": "Bursting logs evlh_reacher_lewm_68148 (ordinary) and evlh_reacher_lewm_resid_68149 (residual), pasted by the user 10 Dec"
+ }
 }
