@@ -46,10 +46,10 @@ Every case below comes from the project record: the session transcript, the pred
 
 \subsection{How the results were verified}
 \begin{itemize}
-  \item \textbf{Predictions filed before runs.} Each causal test and diagnostic has a file with the prediction and the pass rule, written before the run, and the outcome appended after it: \texttt{why\_prediction\_dec6.md}, \texttt{zsnap\_prediction\_dec6.md}, \texttt{cem\_resid\_prediction\_dec8.md}, \texttt{fwdshare\_corr\_expect\_dec9.md}. Two failed and are reported as failed (the erase threshold; the correlation of Section~\ref{sec:corr}).
+  \item \textbf{Predictions filed before runs.} Each causal test and diagnostic has a file with the prediction and the pass rule, written before the run, and the outcome appended after it: \texttt{why\_prediction\_dec6.md}, \texttt{zsnap\_prediction\_dec6.md}, \texttt{cem\_resid\_prediction\_dec8.md}, \texttt{fwdshare\_corr\_expect\_dec9.md}. Five failed and are reported as failed: the erase threshold, the correlation of Section~\ref{sec:corr}, the CEM rule (Section~\ref{sec:cem}), the collapse-test verdict, and the carry prediction.
   \item \textbf{Interventions that change one thing.} Route blocked and route added keep every imagined value and change only the gradient; erase changes the values and keeps the gradient. Each run prints one line on first use that names the active intervention, so the logs show which intervention ran.
   \item \textbf{Checks of the data a script loads.} After the cache bug, every diagnostic names the cache it loads, and the report uses only diagnostics that load each environment's own data.
   \item \textbf{Videos.} Rendered rollouts were checked against the recorded rollout of the same run (positions and outcome) before use.
   \item \textbf{Seeds.} Three training seeds and three planner seeds where the compute allowed; single-seed results are marked in the text. Correlations carry 95\% bootstrap intervals.
-  \item \textbf{Numbers in this report.} Every figure is drawn by one script from the result files, so a number in the text can be traced to a file.
+  \item \textbf{Numbers in this report.} Every figure is drawn by a script from the result files, except the standard-goal panel of Figure~\ref{fig:success}, whose values are typed into the script with their source. A separate claim audit (\texttt{report/CLAIM\_AUDIT.md}) traces each number in the text to its file and lists what could not be traced.
 \end{itemize}

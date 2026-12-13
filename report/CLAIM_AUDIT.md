@@ -1,0 +1,182 @@
+# Claim audit: report/main.tex (+ agent_log.tex, graveyard.tex, refs.bib)
+
+Audit date: 2026-12-13. Report text and cited paths were not trusted. Each claim was checked against the primary file, code line or paper.
+- Result trees: `/scratch/js16012/hjepa_home/results` (abbreviated `R/`).
+- Diagnostics: `/scratch/js16012/tmp/bypass` (abbreviated `B/`).
+- Planning logs: `/scratch/js16012/hjepa_talks/cv_thu/hijack` (abbreviated `H/`).
+
+Recomputation:
+- Means over seeds come from the `metrics.yaml` files (`success_rate`).
+- Keep shares come from `B/collapse_dec10_table.py`, run unchanged.
+- Real-pair shares come from `B/forward_share_truth_dec10_*.json`.
+- Planning-log figures come from `H/pooled_table_full.md`, `H/paired_full.md` and `H/reach_q_full.json`.
+- Compute comes from the planning_compute.json files, re-summed, plus `flops_pusht_resid.json`.
+- Correlations and within-group Spearman come from `report/data/fws_corr_dec9.json` (scipy).
+- References were checked by a separate pass that read each arXiv abs or html page.
+
+Status: **V** = VERIFIED, **M** = MISMATCH, **U** = UNSUPPORTED (no primary source found on Torch), **A** = AMBIGUOUS (the number is right, but the wording overclaims or can mislead), **P** = PENDING.
+
+## Table
+
+| line | claim | source | recomputed | status | fix suggestion |
+|---|---|---|---|---|---|
+| 47 | Plain L2 keeps 11% of off-data change, L1 38% (AntMaze) | `B/collapse_dec10_ant_{l1,up}.json`, table script | L2 0.106/0.111/0.109 (median 0.11); L1 0.375 (one training seed) | V | — |
+| 48 | On real data plain keeps differences at real rate | `B/forward_share_truth_dec10_*.json` | see 233-234 | V | — |
+| 49 | One in four new plans reverses | `H/pooled_table_full.md` row 2 | 24% | V | — |
+| 49 | Plans need moves agent cannot make | `H/reach_q_full.json`, pooled row 4/5 | 31% reached; 99% beyond p95 | V | — |
+| 52 | Residual keeps 81%; reversed 24%→16% | collapse json; pooled row 2 | 0.8345/0.8364/0.7712, mean 0.814; 24%/16% | V | 81% is a mean over seeds, but the table uses medians (0.83). State which one. |
+| 53 | Residual raises success "in all six visual control environments" | Scene: `R/scene_l2o_*_fd2/{scene_l2_seg,cpu,cpu_o80,scene_l2_seg_o80}/p4?/metrics.yaml`; Reacher: none on Torch | Scene at the default H-JEPA goal offset of 20 steps (config `scene_l2.yaml` default): plain 48/52/48 = **49.3**, residual 36/42/48 = **42.0** (GPU); CPU run 45.3 against 45.3. The reported "12 to 16" is the 80-step variant (`cpu_o80`): 12/12/12 against 12/12/24; the GPU 80-step run gives 11.3 against 15.3. | **M** | Say Scene at 80-step goals, one training seed. Report the 20-step result (residual is worse or equal). Drop "all six". |
+| 54 | Residual's chosen latent actions are "as far from the data" | `H/paired_full.md` row 4 | 25.4x→33.9x, paired +8.45 [+5.62, +11.39], residual farther in 39/50 | A | They are *farther*, not "as far". |
+| 56 | "Most of the gain with the gradient planner runs through the gradient route" | `report/data/causal.json` | share removed by block: FourRoom 76%, Push-T >100%, Cube 50%; planner seed 42 only | A | Say "50% to 100%, one planner seed". |
+| 65-66, 186 | H-JEPA/HWM hierarchical, top-down receding horizon | arXiv 2610.06805, 2604.03208 | — | V | — |
+| 76 | Schematic caption: plain and residual share network, loss, data | `h_jepa/models/jepa.py:281-300` | the residual arm also builds an unused `delta_net` (MLP), never used in `resid` mode | V | Optional footnote |
+| 90-95 | Residual: ẑ' = z + P(z,u); same network/loss/data/planner | `jepa.py:297` `if mode == "resid": return state + eps`; `train_l3.py:507,593-596` | matches | V | — |
+| 110 | Block removes 50–100% of gain; add-route recovers 90% FourRoom, none Push-T/Cube | `causal.json` (from `R/*_fd2/{wp,idcut,idadd,erase}/p42`) | 76%/>100%/50%; 29.3/32.7 = 89.8%; Push-T 39.3→39.3; Cube 38.7→37.3 | V | — |
+| 123 | State-space MBRL predicts change by default (PILCO, MBMF, PETS) | papers | delta targets in all three | V | — |
+| 124 | Lambert 2022: delta vs direct targets, mixed results | arXiv 2203.09637 | — | V | — |
+| 125-126 | C-SWM additive updates; PLSM latent change | papers | — | V | — |
+| 127-130 | CTWM: z' = z + T(z,a), latent geometry; Reacher/Cube/Two-Room/Push-T with CEM; SIGReg 83.3→81.8, 91.5→88.7, 64.8→78.0 | arXiv 2610.01373 Table 7 | numbers correct; Two-Room 88.8→90.3 left out | V | Optionally add Two-Room so the list is complete |
+| 131 | CTWM extras "read from its released code"; "a predictor of width 64" | CTWM App. A Table 3, Sec 3.3 eq. 35 | β = 0.1 and the (1+β)T rollout are stated in the paper. 64 is the latent dimension D, and the predictor has "width D". The full method uses log-det at D = 64. | **M** | Cite the paper. Say "latent dimension 64". |
+| 132-138 | Slow SVReg, ResWAM, ResWM, ResDreamer, RLA-WM descriptions | arXiv pages | all match | V | Bib: `wang2026reswam` has no author field and the key is wrong (first author Chongyu Fan); `xu2026resdreamer` has no author field |
+| 141-143 | Agrawal et al. two failures (off-data states; flat regions/poor minima) | arXiv 2512.09929 | — | V | — |
+| 144 | "They fix both by fine-tuning on planner-made trajectories" | same | The main method (AWM) fine-tunes on *adversarially perturbed expert* trajectories. OWM (planner-corrected trajectories, needs a simulator) barely changes the landscape. | **M** | "They fine-tune on planner-made (OWM) or adversarially perturbed expert trajectories (AWM)." |
+| 146 | Terver: gradient planners fail on navigation and contact-rich tasks | arXiv 2512.24497 | — | V | — |
+| 147, 653 | Terver "read the identity term of residual blocks as a source of error growth" | same, App. D Remark 2 | The remark is about the whole block Jacobian I+J (spectral norm > 1), offered with spectral normalisation as a fix. It is not about the identity term alone. | A | "argue in an appendix remark that residual blocks (Jacobian I+J) make rollout error expansive" |
+| 148 | GRASP stops gradients through state inputs (brittle Jacobians) | arXiv 2602.00475 | — | V | — |
+| 150 | ResNet, identity mappings, LSTM, shattered gradients | papers | — | V | — |
+| 153 | Optimisers exploit model errors (Boney; COMs) | papers | COMs is offline design optimisation, not control | V | — |
+| 154, 191 | HWM clips to 2nd–98th percentile; H-JEPA uses the same box | HWM App. B; H-JEPA App. E; `config/train/*_hjepa_l2.yaml` queue_size 4000 | HWM clips at each CEM iteration, H-JEPA after each optimiser step | V | Optionally cite H-JEPA at L191 as well |
+| 155-157 | Skill-JEPA, ACID, ID-WM descriptions | arXiv pages | — | V | — |
+| 178-180 | Frozen L1; only L2 trained, segments fixed length 2 | `config/train/*_hjepa_l2.yaml` (stride 2); arms `l2o_fixed2*` | — | V | — |
+| 181 | `--factored_mode resid --factored_lambda 0`, `factored_combine` | `train_l3.py:507-508,593-596`; `jepa.py:293-300` | matches | V | — |
+| 183 | MLP encoder "width 384 in AntMaze, 192 elsewhere" | `config/train/<env>_hjepa_l2.yaml` | encoder `hidden_dim` is **384 in every environment**; the *output* (`level2.wm.embed_dim`) is 384 in AntMaze and 192 elsewhere | A | "MLP encoder (hidden 384) to a 384-d (AntMaze) or 192-d state" |
+| 183 | depth/heads per env; AdamW, lr 1e-5, batch 128, 5 × 71,875 steps "(train_l3.py defaults)" | `train_l3.py:457-458,538,603`; configs | depth/heads match (5/12, 4/8, 6/16). Batch 128, 5 epochs and 71,875 steps are defaults. The lr default is `None`, taken from config `level2.lr: 1.0e-05`. | V | Say lr comes from the config |
+| 190 | Search starts from mean/spread of stored set plus noise | H-JEPA App. E; queue_size 4000 | — | V | — |
+| 196 | Six environments, sources of data | configs; OGBench paper | — | V | — |
+| 197-199 | 50 tasks; far goals 3 doors / 5 cells; standard tasks follow H-JEPA | eval_config `num_eval: 50`; `fourroom_tp35_cross3_goal115_n50_d1.pt`, `expert_grid_d5_n50.pt`; authors' `ant_l2.yaml`/`fourroom_l2.yaml` use d3 / cross2 | matches | V | — |
+| 201 | 3 training × 3 planner seeds for AntMaze/FourRoom/Push-T/Cube | `R/fourroom_l2o_fact_fixed2_resid{,_ts43,_ts44}_fd2/fourroom_l2_seg/p4?` | **4 of 9 FourRoom residual runs are unfinished**: no metrics.yaml, 48/46/49/47 of 50 tasks done | A | State that 4 runs are partial, or finish them |
+| 205 | "Two scripts ... read every number in the figures from the result files" | `report/scripts/make_figures.py` | Figure 3a numbers are **hard-coded** (`NEAR = {...}`, "Source: advisor deck slide") | **M** | Read them from `R/<arm>_fd2/<env>_l2_seg/p4?/metrics.yaml`, or change the sentence |
+| 213-218 | Keep-share definition, push 0.1, validation data, nothing trained | `B/collapse_prediction_dec10.md` (B1); `collapse_dec10.py` | matches | V | — |
+| 223 | AntMaze plain L1 38%, L2 11% (all three seeds) | collapse table | 0.38; 0.106/0.111/0.109 | V | — |
+| 224 | plain L2 7–21%; plain L1 38–69% | collapse table | L2 0.21/0.11/0.20/0.07; L1 0.69/0.38/0.67/0.51 | V | Say that L1 is one training seed |
+| 225 | Three-level plain: L3 < L2 in all four (AntMaze 7% vs 42%) | collapse table P4 | 0.10<0.39, 0.07<0.42, 0.14<0.33, 0.03<0.13 | V | — |
+| 233 | AntMaze real 58%, plain 59% | forward_share_truth ant | mean over seeds of median: 0.580 / 0.587 | V | — |
+| 234 | Pooled real share 0.40–0.80; both models within 0.03 except Cube plain s42 (0.04) | same, 4 envs | real 0.402–0.803; abs diff ≤ 0.030 except Cube plain s42 0.041 | V | — |
+| 239 | Filed test: keep conditions held in all four; verdict FAIL; action-only condition failed at every level | `B/collapse_prediction_dec10.md`; table output | P1/P3 keep parts hold 4/4; the R² parts fail 4/4; P2 3/4; verdict FAIL | V | — |
+| 243 | 50 tasks, 1,550 planning steps | pooled table | 50 / 1550 | V | — |
+| 245 | Reversal = >90° (cos<0); 24% | pooled row 2 | 24% | V | — |
+| 246 | Agent reaches 31% of subgoals | `B/hijack/reach_q.py`; reach_q_full.json | 0.305. "Reached" means the next real latent is within half the planned distance (squared-distance ratio < 0.25), judged at the next planning call. | A | Give the definition |
+| 246 | 99% of chosen latent actions beyond p95 NN distance | pooled row 4 | 99% | V | — |
+| 246 | 98%: chosen plan beats snapped plan and 64 real-latent plans | `hijack_analyze.py` (win = cost < min(snapped, 64 random)); pooled row 5 | 98%. The comparison uses the planner's *own imagined* cost. | V | Say "by the model's imagined cost" |
+| 249, 262 | Task chosen by a fixed rule (plain fails, residual solves, max promised progress) | `scripts/demo_video/README.md`, `RULE_failure_task.md` | Task 30 meets the rule on the p42 runs (`R/l2o_fixed2_fd2/ant_l2_seg/p4{2,3,4}` all fail task 30). In RULE_failure_task.md (line 41), task 30 is *not* a candidate under the valid sweep, where plain succeeds. | A | The caption already says "Plain solved this task in a later run". Add that the later rule excludes it. |
+| 252-254 | Median 9% promised per plan; gap shrinks 8% after 35 plans; residual reaches goal at step 284 | demo README (secondary); `R/l2o_fact_fixed2_resid_fd2/ant_l2_seg/p42/chunks/tasks_030-031.json` | the standard run gives `steps_to_success: 285` and the demo run 284. The 9% and 8% come from the README only. | V | Note that the demo is a re-run |
+| 283 | Fig. properties caption (k=4 ratio; push 0.25 via diag_why) | `make_figures.py` Fig 2; `data/anchor_k_*.json`, `fws_corr_dec9.json` | matches | V | — |
+| 290 | Residual 81% (83.5, 83.6, 77.1); plain 11% | collapse ant_up | 0.8345/0.8364/0.7712 | V | — |
+| 291 | Residual 78–93%; plain 7–21% | collapse table medians | 0.89/0.83/0.93/0.78; 0.21/0.11/0.20/0.07 | V | — |
+| 292 | Push 0.25: plain .23/.31/.28/.12/.65; residual .79/.87/.91/.75/.99 | `data/properties.json` (means) | 0.226/0.314/0.276/0.119/0.652; 0.786/0.869/0.913/0.752/0.989 | V | — |
+| 294 | Residual on real pairs 60% vs real 60% | forward_share_truth ant resid | 0.596 / 0.596 | V | — |
+| 296 | Cube residual 0.78 off data; real Cube 0.38 | collapse table; truth cube plain real median mean | 0.78; 0.379 (0.395 on the residual's pairs) | V | — |
+| 306 | Extra move plain 1.56/1.44/1.53/1.38/2.59 | properties.json | 1.561/1.436/1.534/1.375/2.586 | V | — |
+| 307 | Extra move residual 0.80/0.57/0.76/0.58/0.37 | properties.json | 0.805/0.575/0.757/0.580/0.372 | V | — |
+| 311 | "For residual, a bigger latent action gives a smaller move" | properties.json per seed | FourRoom seed 44 **1.03** and Push-T seed 43 **1.04** are above 1 | A | "on average; not in every seed" |
+| 316-318 | 24%/16%; paired −7 pts, CI −11 to −3; 35 of 50 | paired_full row 2 | −0.069 [−0.112, −0.025]; 35/15 | V | CI upper −2.5 can round to −2 or −3 |
+| 319 | Plain solves 21, residual 25 in these runs | paired_full header | 21 / 25 | V/A | The GPU twins at training 42 / planner 42 (`R/{l2o_fixed2,l2o_fact_fixed2_resid}_fd2/ant_l2_seg/p42`) give plain **50**, residual **46**. Say that these CPU log runs differ from the GPU evaluation. |
+| 331 | Subgoals 31%→24%; paired −7, CI −11 to −2; better 17, worse 28 | reach_q_full.json | −0.065 [−0.112, −0.019]; 17/28/5 | V | — |
+| 332 | 99% / 100% beyond p95 | pooled row 4 | 99% / 100% | V | — |
+| 333 | Median NN ratio 25x / 34x; uniform box 32x; Gaussian 13–14x | paired row 4; pooled ref row | 25.4/33.9 are *means over tasks of per-task medians* (pooled medians 24.5/31.6); 31.5/32.4; 12.9/14.2 | V | Say "mean over tasks of the per-task median" |
+| 334 | Chosen plan beats every real plan in 98% (both) | pooled row 5 | 98% / 98% | V | — |
+| 335 | Plan tracks reality "median 0.53 against 0.56"; path efficiency 0.22/0.24 | pooled row 1 / paired row 1 | pooled medians **0.53 / 0.54**; 0.56 is the paired mean over tasks (0.531/0.562); path efficiency 0.22/0.24 | M (minor) | Use 0.53 against 0.54 (pooled median), or label as task means |
+| 336 | Plain snapped before execution 26/50 vs 21 (one run) | pooled table footnote | 26/50 against 21/50 | V | — |
+| 354 | Fig. success caption: AntMaze–Cube 3×3×50 | metrics.yaml | FourRoom residual has 5 finished runs and 4 partial | A | As for L201 |
+| 361 | AntMaze 35→49 | `R/l2o_{fixed2,fact_fixed2_resid}{,_ts43,_ts44}_fd2/ant_l2_seg/p4?` | 35.1 → 49.1 (9 runs each) | V | — |
+| 362 | FourRoom 70→100 | `R/fourroom_*_fd2/fourroom_l2_seg` | plain 70.0. Residual 99.6 over the 5 finished runs; pooled over finished tasks 436/440 = **99.1**. The causal section uses 98.7 at p42. | A | Report 99, flag the partial runs, and make 100 / 99 / 98.7 consistent |
+| 363 | Push-T 39→48 | same | 39.3 → 47.6 | V | — |
+| 364 | Cube 43→56 | same | 43.1 → 56.0 | V | — |
+| 365 | Scene 12→16 | see L53 | 80-step goals (cpu_o80) 12.0 → 16.0, where 16 rests on one planner seed at 24. At the default 20-step goals: 49.3 → 42.0 (GPU), 45.3 → 45.3 (CPU). | **M** | See L53 |
+| 366 | Reacher 97→100 | no result file on Torch (`/scratch/js16012/burst_results` has no Reacher) | — | **U** | Copy the Bursting metrics to Torch and cite them |
+| 372-376 | ID-WM 50% at d=75 (vision); up to 15 replans; 2,000 steps state-based; no vision step budget; DINO-WM metric | arXiv 2610.42146 Table 3, Sec 4.4, 4.6, Table 10, Sec 6.11.1 | all match | V | — |
+| 373 vs 665 | "I did not run ID-WM" vs Table caption "ID-WM: my re-implementation ..., training seed 42" | main.tex | contradict each other | **M** (internal) | Keep one. The row is still `\tbd`. |
+| 378 | 47.6% ± 2.4 SEM, 9 runs | Push-T residual metrics.yaml | mean 47.56; SD 7.13; SEM 2.38 | V | SEM treats the 9 runs as independent (3 models only) |
+| 379 | 1.83e6 fwd-equiv; L1 33,876; L2 587,558; weights 2× and 3× | planning_compute.json × 9 (re-summed: horizon × samples × iters / 50); `flops_pusht_resid.json` | L1 33,876.3; L2 **587,557.3**; r1 = 2.000, r2 = 3.000; total 1,830,424 | V | 587,557, not 587,558 (rounding) |
+| 380 | ID-WM 1.35e6 per plan; ×8–15 = 1.08e7–2.03e7 | `compute/src/plot_scatter.py` | 1,125,000 + 225,000 = 1.35e6; 1.08e7; 2.025e7 | V | — |
+| 382 | "Similar success with 6 to 11 times fewer forward passes" | above | 5.9–11.1 | A | Forward passes of models of different size; ID-WM count derived; different task draws. Add "derived, not FLOP-matched". |
+| 388-389 | Single-level residual = CTWM's SIGReg+residual ablation, not CTWM | CTWM Table 7 | — | V | — |
+| 391 | Training seed 42, planner seeds 42/43/44 | `data/lower_level_dec9.json` | Push-T is stored as single means (37, 50) | V | — |
+| 394 | FourRoom 15→65, Cube 21→50, Push-T 37→50, AntMaze 23→30, Scene 45→48 | lower_level_dec9.json; Push-T `R/pusht_lewm{,_resid}/cpu_flat/p4?` | 14.7→64.7, 21.3→50.0, 37.3→50.0, 22.7→30.0, 45.3→48.0. Only Push-T has a primary file on Torch; the rest are pasted Bursting log lines. The GPU Push-T ordinary run (`pusht_flat`) gives 40.7. | V (values) / U (primary for non-Push-T) | Copy the Bursting metrics.yaml to Torch |
+| 396 | Reacher hard o25/o50/o100 values; residual does not help | lower_level_dec9.json (pasted logs) | match the JSON; means 46.7/72.7/86.0 against 36.7/70.7/87.3 | V (JSON) / U (primary) | As above |
+| 397 | Gain holds without latent actions | L394 | Reacher no gain; Scene roughly a tie | A | "in four of six" |
+| 406 | FourRoom 3 doors: 1.3 / 0.7 / 24 / 68 | `R/fourroom_*_fd2/cpu_c3/p4?`; data/far_goals.json | 1.33 / 0.67 / 24.0 / 68.0 | V | — |
+| 407 | AntMaze 5 cells: 8.7 / 4.7 / 5.3 / 28.7 | `R/*_fd2/ant_l2_seg_d5/p4?` (GPU, 50 chunks) | 8.67 / 4.67 / 5.33 / 28.67 | V | — |
+| 408 | Flat planner 0/50 at FourRoom 3 doors, all three planner seeds | `R/fourroom_hjepa_l2/cpu_flat_c3/p4?` | 0/0/0 | V | — |
+| 410 | "In FourRoom it [residual] gives most of the effect alone" | far_goals.json | residual alone +22.7 of the combined +66.7 (34%) | **M** | "Residual alone gives a third of the combined gain; the two interact" |
+| 414 | 6 cells plain 4.7, recipe 6.0; 9 cells 0 and 1.3 | `/scratch/js16012/burst_results/l2o_fixed2_fd2/ant_l2_seg_c{6,9}_burst` | plain 2/6/6 = 4.67 ✓, 0/0/0 ✓. Full-recipe runs are not on Torch (only pasted log names). | V (plain) / U (recipe) | Copy the recipe metrics |
+| 429-430 | LeWM+CEM 5.3 / 7.3; LeWAM off 6.0, on 70.7 | `R/pusht_lewm{,_resid}/pusht_flat_lewmcem`, `R/lewam_pusht/{pusht_flat_gaussprop,pusht_flat}` | 6/6/4, 2/12/8, 10/6/2, 70/70/72 | V | — |
+| 432, 694 | H-JEPA planners solve most among world-model-only methods | table | 39/48 against ≤12 | V | — |
+| 449 | "Across 321 trained top levels ... |ρ| ≤ 0.50" | fws_corr_dec9.json | 321 = 317 in the four correlated envs + 4 Scene points; max |ρ| 0.500 | A | Say 317 models in four environments |
+| 449, 636 | Relation "not within either group"; "Inside either group, neither property predicts success" | fws_corr_dec9.json, within-group Spearman | Within-group correlations exist: Push-T no-copy fwd ρ = **−0.43** (n = 90, p < 0.001); AntMaze no-copy fwd **+0.28** (p = 0.015); Cube copy fwd **−0.72** (p < 0.001); Cube no-copy extra +0.32 (p = 0.018) | **M** | "Within groups the sign is inconsistent and sometimes reversed" |
+| 458 | Caption: FourRoom residual 98/98/100, last on 49 of 50; Push-T pool 594 | `R/fourroom_l2o_fact_fixed2_resid_ts44_fd2/fourroom_l2_seg/p42` (49 chunks, all solved); causal1_notes | matches | V | — |
+| 465 | `ZSNAP_MODE` in jepa.py; block = sg(z)+P; add = P+(z−sg z); erase = nearest real state, straight-through | `jepa.py:660-685` | matches | V | — |
+| 469 | Block: FourRoom 99→74, Push-T 47→23, Cube 59→49; 76% / all / 50% | causal.json | 98.7→74.0 (75.5%); 47.3→23.3 (300%); 58.7→48.7 (50%) | V | — |
+| 470 | Add: FourRoom 66→95 (90%); Push-T 39; Cube 37–39; **Scene 11 to 12** | causal.json; `R/scene_l2o_fixed2_fd2/{wp80,idadd}/p42` | 66→95.3 ✓; Scene plain p42 = 12, idadd = 12 → **12 to 12** (80-step goals, one seed; the deck notes say "Scene 12 to 12") | M (minor) | "Scene (80-step goals, one seed): 12 to 12" |
+| 471 | Erase: FourRoom 99→85 (41%), Cube 59→41 (90%); plain+erase 66→75 | causal.json; `R/fourroom_l2o_fixed2*_fd2/erase/p42` | 85.3 (40.8%); 40.7 (90%); 76/72/76 = 74.7 | V | — |
+| 482 | Bound on plain's latent actions: Push-T +10 vs +8; Cube 2 of 13; AntMaze −3; FourRoom −5 | only `hjepa_talks/deck_advisor/m1fix/causal1_notes.txt` (deck notes) | no result dir identified. AntMaze CPU `snap`/`q2` dirs are invalid (OSMesa bug); confirm this AntMaze number is not from one. | **U** | Cite the result dirs and check the device and chunking |
+| 483 | Carry: FourRoom 66→25 (34/26/14) | `R/fourroom_l2o_fixed2*_fd2/carry/p42` | 34/26/14 = 24.7 | V | — |
+| 492-494 | Filed CEM prediction and rule | `B/cem_resid_prediction_dec8.md` | matches | V | — |
+| 498-500 | FourRoom CEM plain 22, residual 72; gain +50 vs +33; r = 1.53 | `R/fourroom_*_fd2/cem2/p42` | 22/72 at seed 42; 50/32.67 = 1.53. This mixes a seed-42 CEM gain with a 3-seed GD gain; the seed-matched figure is 50/32 = 1.56. **Newer data exist**: seed 43 CEM 22 against 78; seed 44 plain 38, residual 10/50 tasks done. | V (stale) | Update with seed 43 (2-seed gain 53, r ≈ 1.6) |
+| 505 | CTWM saw "small and mixed residual gains under CEM" | CTWM Table 7 | true only under SIGReg; under log-det (the full method) residual wins all four (mean 86.4→91.6) | **M** | "small and mixed under SIGReg; consistent under its log-det regulariser" |
+| 513-514, 575-584 | Transplant: inconclusive by rule; D < 0.5 everywhere; diffs 0.002–0.015; FourRoom 98%, cos 0.77/0.81; R² ≤ 0.09 | `B/transplant_table_dec9_out.txt`; `transplant_prediction_dec9.md` l.33-34 | matches (max R² 0.09, Scene) | V | — |
+| 517, 646-655 | Six-step error: AntMaze 0.48/0.48/0.38 vs 0.48/0.48/0.39; Scene 0.157; FourRoom 0.018/0.015; Push-T 0.65/0.57; Cube 0.075/0.069; growth Push-T 2.3–3.0 vs 3.4–3.7, overlap elsewhere | `data/compose2.json` | all match (FourRoom 0.0183/0.0154; Cube 0.0747/0.0688) | V | — |
+| 609-617 | Transplant table values | transplant_table_dec9_out.txt | match | V | — |
+| 628-632 | Filed ρ ≥ 0.3 in 3 of 4; fwd .38/.50/−.20/.23 (n 89/44/110/74); extra −.27/−.41/−.06/−.33 | fws_corr_dec9.json | match | V | — |
+| 635 | 66 with copy, 255 without | fws_corr_dec9.json | 66 / 255 (sum includes 4 Scene points) | V | — |
+| 637 | Cube copy group: largest forward share solves fewest | within-group ρ | −0.72 | V | — |
+| 672-673 | H-JEPA Push-T 39 / 48 | metrics.yaml | 39.3 / 47.6 | V | — |
+| 674-677, 681 | LeWM+CEM, LeWAM rows | as L429 | match | V | — |
+| 676, 690 | LeWM+CEM horizon 15: 12 (seed 42) | no file (report says so) | — | U | Find the file or drop the row |
+| 678 | ID-WM row | — | `\tbd` | P | — |
+| 688 | "0 of the 50 task episodes appear in the training file" | no script or output cited | — | U | Cite the check script/output |
+| 689 | LeWAM paper reports LeWM+CEM 3.3% at d=75 | LeWAM (arXiv 2610.12818) Table 5 | 3.3 ± 2.3 | V | Add `\cite{fu2026lewam}` (already in the bib) |
+| 691 | LeWAM policy-off: 32 Gaussian proposals, horizon 15, 5 refinement steps, trust region 0.01 | `baselines/lewam/lewam/eval/planners.py` (default `num_proposals=32`); eval_config horizon 15 | the refinement steps and the trust region are not recorded in `R/lewam_pusht/pusht_flat_gaussprop/p42/eval_config.yaml` | A/U | Log the adapter settings with the run |
+| 702-714 | Single-level table values | lower_level_dec9.json | match (Reacher residual 98) | V | — |
+| 722-733 | CEM table: GD 66.0/98.7, 39.3/47.3, 38.7/58.7; CEM 22/72 | causal.json; cem2 | match | V | — |
+| 745-747 | Lower-level table rows | metrics.yaml | match (FourRoom 100 caveat as L362) | V/A | — |
+| 761 | Corr figure caption, Spearman + 95% bootstrap | fws_corr_dec9.json `ci` | present (percentile bootstrap) | V | — |
+| 768 | Single-level recipe "4 epochs, batch 64; AntMaze 1 epoch" | only the note in lower_level_dec9.json | no training log on Torch | U | Cite the train configs/logs |
+| 775, 782 | Overshoot and error-growth captions (sources, 125 vs 2,800–4,000 windows) | make_figures_extra.py; compose2.json `n` | 125; 2,800–4,000 | V | — |
+| AL 22 | Erase failed its own prediction "below 85 in every seed": 84/88/84 | `B/zsnap_prediction_dec6.md` l.12; erase p42 metrics | matches | V | — |
+| AL 35 | OSMesa bug: later chunks 1/45 against 23/45; "No number in this report comes from an affected run" | memory `osmesa-multichunk-eval-bug.md` | the AntMaze figures checked are GPU (d5, ant_l2_seg) or one process per task (hijack). The AntMaze bound result (L482) is unchecked. | A | Confirm L482 |
+| AL 49 | Prediction files: "Two failed and are reported as failed" | cem_resid_prediction_dec8.md; collapse_prediction_dec10.md; zsnap file pred 3 | The CEM rule also failed (main.tex L500), as did the collapse verdict (L239). The zsnap carry prediction (plain + carry +10) failed too. | **M** | Count all failed filed predictions |
+| AL 54 | "Every figure is drawn by one script from the result files" | make_figures.py | Fig 3a hard-coded (see L205) | **M** | As L205 |
+| GY 77 | Six-step AntMaze 0.448 vs 0.449; Push-T 0.65 vs 0.57 | compose2.json | 0.448 / 0.449 | V | The test covers 5 envs, but Scene has 1 seed, not 3 |
+| GY 87-91 | Erase 84/88/84; carry 34/26/14; idadd 66/72/60→96/90/100, Push-T 40/36/42, Cube 42/36/34; CEM 22/72, gain 32.7, r 1.53; transplant D; ρ values | result files above | match | V | — |
+| GY other rows | Numbers cited to memory notes (`hjepa-*.md`, `hier-jepa-project.md`, etc.) | memory notes, not result files | not traced to primary files in this audit | U (not checked) | Trace each to its result file, or label them "from the project notes" |
+
+### PENDING (red placeholders)
+- L37 authors/team/NetIDs; L38 date; L399 single-level extra move and keep share; L421 lower-level table; L507 final CEM numbers; L543 individual contributions; L546 grader access.
+- L678 ID-WM row; L702/709-714 three-training-seed single-level columns and Reacher ordinary; L722/730-731 CEM Push-T and Cube; L739/746-753 lower-level rows.
+- agent_log.tex L7, L14 team items.
+
+## Ranked problems (MISMATCH / UNSUPPORTED / AMBIGUOUS)
+
+1. **L53, L365 (and L109, L359, L537): Scene "12 to 16" is the 80-step goal variant.** At H-JEPA's default 20-step Scene goals, the residual is worse or equal: 49.3 against 42.0 on GPU, 45.3 against 45.3 on CPU. The 80-step gain rests on one planner seed (24 against 12). "Raises success in all six environments" is not supported. Reacher (97 to 100) has no result file on Torch.
+2. **L205, agent_log L54: Figure 3a is hard-coded** in `make_figures.py` (`NEAR`, "advisor deck"). It is not read from result files, which contradicts the reproducibility claim. Most values agree with metrics.yaml. FourRoom residual and Scene do not.
+3. **L449, L636: "neither property predicts success inside either group" is false.** There are significant within-group correlations, several with the opposite sign: Push-T no-copy −0.43, Cube copy −0.72, AntMaze no-copy +0.28.
+4. **L144: Agrawal et al. is mis-described.** Their main fix (AWM) uses adversarially perturbed expert trajectories, not planner-made ones.
+5. **L505: CTWM under CEM is "small and mixed" only under SIGReg.** Its full method (log-det) shows consistent residual gains, so the stated disagreement is overstated.
+6. **L373 against L665: the ID-WM statements contradict each other** ("did not run" against "my re-implementation").
+7. **L410: "in FourRoom it gives most of the effect alone" is wrong.** The residual alone gives 22.7 of the combined 66.7 points.
+8. **L201, L354, L362: FourRoom residual "3×3" has 4 partial runs** (46–49 of 50 tasks). "100" should be about 99. The value is inconsistent with 98.7 in the causal section.
+9. **L131: CTWM details are wrongly attributed to code.** The paper states them, and 64 is the latent dimension, not the predictor width.
+10. **agent_log L49: "Two [filed predictions] failed".** At least three more failed: the CEM rule, the collapse verdict and the zsnap carry prediction.
+11. **L482: bound-test numbers trace only to deck notes.** The AntMaze value must be checked against the CPU OSMesa-invalid `snap`/`q2` dirs (agent_log L35 claims none are used).
+12. **L319: the planning-log runs (21 against 25) differ from the GPU twins at the same seeds** (50 against 46). The text should say these are separate CPU runs.
+13. **L54: "as far from the data".** The residual's latent actions are significantly *farther* (25x to 34x, CI excludes 0).
+14. **L183: "encoder width 384/192" confuses hidden and output width.** The hidden width is 384 everywhere. The lr comes from the config, not from the train_l3 default.
+15. **L311: "bigger latent action gives a smaller move" fails in two residual seeds** (1.03 and 1.04).
+16. **L246: "reaches 31% of subgoals" needs its threshold stated.** The threshold is a squared-distance ratio < 0.25, which means within half the planned distance.
+17. **L147/L653: Terver is described as blaming the identity term.** Their remark is about the full I+J block Jacobian.
+18. **L335: "median 0.53 against 0.56" mixes conventions.** Pooled medians are 0.53 against 0.54. **L470:** Scene add-route is 12 to 12, not 11 to 12.
+19. **L382: "6 to 11 times fewer forward passes"** compares forward passes of different models, counted from derived settings on different task draws. Say "derived, not FLOP-matched".
+20. **Unsupported on Torch:** Reacher (L366, L396), the single-level non-Push-T results (L394; only pasted Bursting log lines in `data/lower_level_dec9.json`), the AntMaze 6/9-cell full recipe (L414), LeWM+CEM horizon 15 (L676), the data-split check (L688), the LeWAM adapter refinement and trust-region settings (L691), the single-level training recipe (L768), and most graveyard rows (memory notes only).
+21. **Bib:** `wang2026reswam` has no authors and the key is wrong (Chongyu Fan et al.). `xu2026resdreamer` has no authors. L689 has no citation (`fu2026lewam`). Minor: `nagabandi2018mbmf` year 2017, `he2016resnet` year 2015 (arXiv versions). All 28 cited references are real papers, and no reference is invented.
+22. **Stale:** L498-500 and the CEM table. FourRoom CEM seed 43 is finished (22 against 78). Seed 44 is partly done.

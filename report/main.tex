@@ -50,8 +50,8 @@ Planning shows two failures: one in four new plans reverses the direction of the
 I study one change: the residual predictor.
 It outputs the change of the state, so the next state is the state plus the prediction.
 It keeps 81\% of the off-data change, and it lowers the share of reversed plans from 24\% to 16\%.
-It raises the share of tasks solved in all six visual control environments that I test, and it also helps a single-level visual world model.
-It does not make the plans more reachable: the agent reaches fewer of its subgoals, and its chosen latent actions are as far from the data.
+It raises the share of tasks solved in five of the six visual control environments that I test (not in Scene at its default goals), and it also helps a single-level visual world model.
+It does not make the plans more reachable: the agent reaches fewer of its subgoals, and its chosen latent actions are farther from the data.
 Thus the realism that it adds is in the dynamics, not in the plans.
 Planning-time interventions show that most of the gain with the gradient planner runs through the gradient route of the copied state; with a gradient-free planner, the gain remains.
 \end{abstract}
@@ -106,7 +106,7 @@ My contributions, in the order of the report:
 \begin{enumerate}
   \item \textbf{The problem.} The plain top level almost erases an off-data change of the state, much more than it erases a difference between real states. The erasure grows up the hierarchy. Planning shows two failures: reversed plans and unreachable subgoals (Section~\ref{sec:problem}).
   \item \textbf{The fix and what it changes.} The residual predictor keeps most of the off-data change and reverses fewer plans. It does not make the subgoals more reachable (Section~\ref{sec:fix}).
-  \item \textbf{Results.} The residual predictor raises the share of tasks solved in all six environments. It also helps a single-level visual world model. It is one part of a recipe that solves far goals in FourRoom and AntMaze (Section~\ref{sec:results}).
+  \item \textbf{Results.} The residual predictor raises the share of tasks solved in five of six environments; in Scene it does not help at the default goals. It also helps a single-level visual world model. It is one part of a recipe that solves far goals in FourRoom and AntMaze (Section~\ref{sec:results}).
   \item \textbf{Why it helps.} Blocking the gradient route of the copy, with no change to any imagined value, removes 50\% to 100\% of the gain. Adding that route to \plain\ recovers 90\% of the gain in FourRoom and none in Push-T or Cube. Erasing the kept changes isolates their value. Under CEM, a planner with no gradient, the gain remains (partial result). The residual model is not more accurate, and on real latent actions the two models do not differ (Section~\ref{sec:why}).
 \end{enumerate}
 
@@ -128,7 +128,7 @@ The closest prior work is CTWM \cite{hauri2026ctwm}.
 CTWM is a JEPA world model with $\hat z' = z + T(z,a)$, and its reason is latent geometry.
 It compares this form with a direct predictor on Reacher, Cube, Two-Room and Push-T, with CEM planning.
 Its gains are small and mixed under SIGReg: Reacher 83.3 to 81.8, Push-T 91.5 to 88.7, Cube 64.8 to 78.0.
-The full CTWM method adds more than the residual form: a log-determinant regulariser, a penalty of 0.1 on the size of $T$ with $(1+0.1)\,T$ at rollout, a predictor of width 64, and CEM planning (read from its released code).
+The full CTWM method adds more than the residual form: a log-determinant regulariser, a penalty of 0.1 on the size of $T$ with $(1+0.1)\,T$ at rollout, a latent dimension of 64, and CEM planning \cite{hauri2026ctwm}.
 Slow SVReg \cite{ren2026svreg} pairs a gated residual predictor with JEPA planning to keep slowly changing factors.
 ResWAM \cite{wang2026reswam} supervises only the change of frozen DINOv3 features in a world-action model for robot policies.
 My setting differs: a hierarchical model, latent actions from an action encoder, gradient-descent planning, and a causal account of the gain.
@@ -141,10 +141,10 @@ RLA-WM \cite{zhang2026rlawm} encodes the change of DINO features as a latent act
 \citet{agrawal2025traintest} name two failures of gradient planning with JEPA-style models.
 First, the search reaches latent states outside the data.
 Second, the landscape has flat regions and poor minima.
-They fix both by fine-tuning on planner-made trajectories.
+They fine-tune on planner-made trajectories (OWM) or on adversarially perturbed expert trajectories (AWM, their main method).
 I change the predictor instead.
 \citet{terver2025jepawms} find that gradient planners fail on navigation and contact-rich tasks.
-They read the identity term of residual blocks as a source of error growth along rollouts.
+They argue, in an appendix remark, that residual blocks (Jacobian $I+J$) can make rollout error expansive.
 GRASP \cite{psenka2026grasp} stops gradients through state inputs because state Jacobians are brittle.
 My account relies on that route.
 The argument that an identity path carries gradients over many steps comes from residual networks \cite{he2016resnet,he2016identity}, LSTM \cite{hochreiter1997lstm} and the shattered-gradients analysis \cite{balduzzi2017shattered}.
@@ -180,7 +180,7 @@ I train only level 2, on cached level-1 latent states, with segments of fixed le
 Both arms share this recipe.
 In the code, the residual predictor is \texttt{--factored\_mode resid} with \texttt{--factored\_lambda 0} (\texttt{h\_jepa/models/jepa.py}, \texttt{factored\_combine}).
 The training loss is unchanged: the error between the predicted and the encoded next state.
-Level 2 follows each environment's H-JEPA configuration: an MLP encoder from the level-1 state to the level-2 state (width 384 in AntMaze, 192 elsewhere) and a transformer predictor conditioned on the latent action by AdaLN (depth 5 with 12 heads in AntMaze, depth 4 with 8 heads in FourRoom, depth 6 with 16 heads in Push-T, Cube and Scene). I train it with AdamW, learning rate $10^{-5}$, batch 128, for 5 epochs of 71{,}875 steps (\texttt{h\_jepa/train\_l3.py} defaults).
+Level 2 follows each environment's H-JEPA configuration: an MLP encoder from the level-1 state to the level-2 state (hidden width 384; output width 384 in AntMaze, 192 elsewhere) and a transformer predictor conditioned on the latent action by AdaLN (depth 5 with 12 heads in AntMaze, depth 4 with 8 heads in FourRoom, depth 6 with 16 heads in Push-T, Cube and Scene). I train it with AdamW, learning rate $10^{-5}$, batch 128, for 5 epochs of 71{,}875 steps (\texttt{h\_jepa/train\_l3.py} defaults).
 
 \paragraph{Planning at level 2.}
 Planning runs top down with a receding horizon \cite{zhang2026hjepa}.
@@ -198,11 +198,11 @@ Each evaluation has 50 tasks.
 The standard tasks follow H-JEPA.
 For far goals, FourRoom goals are three doors from the start, and AntMaze goals are five maze cells from the start.
 The measure is the share of tasks solved (\%).
-For AntMaze, FourRoom, Push-T and Cube I use three training seeds (42, 43, 44) and three planner seeds.
+For AntMaze, FourRoom, Push-T and Cube I use three training seeds (42, 43, 44) and three planner seeds. Four of the nine FourRoom residual runs stopped after 46 to 49 of their 50 tasks; I report them over the tasks they finished.
 Scene and Reacher use one training seed.
 Most planning runs and all diagnostics ran on the NYU Torch cluster.
 Reacher and the single-level models ran on NYU Cloud Bursting.
-Two scripts in \texttt{report/scripts} read every number in the figures from the result files.
+Two scripts in \texttt{report/scripts} draw the figures. They read the numbers from the result files, except panel (a) of Figure~\ref{fig:success}, whose standard-goal values are typed into \texttt{make\_figures.py} with their source.
 
 % ---------------------------------------------------------------------------------------------------
 \section{The problem: does the top level carry an off-data change forward?}
@@ -243,7 +243,7 @@ I filed this test before the runs (\texttt{collapse\_prediction\_dec10.md}). Its
 I log every planning step of \plain\ in AntMaze (training seed 42, 50 tasks, 1,550 planning steps).
 \begin{enumerate}
   \item \textbf{Backtracking.} A new plan reverses when its first move is more than 90 degrees from the previous plan's first move. 24\% of new plans reverse, about one in four.
-  \item \textbf{Unreachable subgoals.} Plans contain moves that the agent cannot make, for example a move through a wall. The agent reaches 31\% of the subgoals that the plans propose. 99\% of the chosen latent actions lie beyond the 95th percentile of nearest-neighbour distances between training latent actions. In 98\% of planning steps the chosen plan beats the same plan snapped to real latent actions and 64 plans of real latent actions.
+  \item \textbf{Unreachable subgoals.} Plans contain moves that the agent cannot make, for example a move through a wall. The agent reaches 31\% of the subgoals that the plans propose (``reached'': at the next planning call, the real state is within half the planned distance of the subgoal). 99\% of the chosen latent actions lie beyond the 95th percentile of nearest-neighbour distances between training latent actions. In 98\% of planning steps the chosen plan beats the same plan snapped to real latent actions and 64 plans of real latent actions.
 \end{enumerate}
 The plans also over-promise.
 Figure~\ref{fig:demo} shows one AntMaze task, chosen by a fixed rule: \plain\ fails it, \resid\ solves it, and \plain's first plan claims the most progress.
@@ -308,7 +308,7 @@ The \emph{extra move} is its ratio to the move for the unscaled latent action (F
 \end{itemize}
 For \plain, a bigger latent action gives a bigger imagined move.
 The search can always find a bigger latent action inside the box, so it finds plans that look short in imagination.
-For \resid, a bigger latent action gives a smaller move.
+For \resid, a bigger latent action gives a smaller move on average (in two of the nine models it does not).
 
 \paragraph{Fewer reversed plans.}
 % [P] flips 24% -> 16%; [D] row 2: -0.069, CI [-0.112, -0.025], better/worse 35/15
@@ -316,7 +316,7 @@ In the AntMaze planning logs (training seed 42, 50 tasks per model):
 \begin{itemize}
   \item Reversed plans: \plain\ 24\%, \resid\ 16\% (about one in six).
   \item Paired by task: $-7$ points (95\% CI $-11$ to $-3$). \resid\ reverses less in 35 of 50 tasks.
-  \item In these runs, \plain\ solves 21 of 50 tasks and \resid\ 25.
+  \item In these logged CPU runs, \plain\ solves 21 of 50 tasks and \resid\ 25. The GPU evaluations of the same models and seeds give 50 and 46, so these runs describe the planner, not the success comparison.
 \end{itemize}
 A plan that keeps the change already made does not lose track of where the agent is.
 
@@ -332,7 +332,7 @@ The second failure of Section~\ref{sec:problem} remains.
   \item Chosen latent actions beyond the 95th percentile of real nearest-neighbour distances: 99\% (\plain), 100\% (\resid).
   \item Median nearest-neighbour ratio of the chosen latent actions: 25$\times$ (\plain), 34$\times$ (\resid). Uniform draws in the box give 32$\times$; draws from a Gaussian fit to the training set give 13$\times$ to 14$\times$.
   \item The chosen plan beats every plan of real latent actions in 98\% of planning steps for both models.
-  \item No difference in how well a plan tracks reality (median 0.53 against 0.56), in promised against achieved progress, or in path efficiency (0.22 against 0.24).
+  \item No difference in how well a plan tracks reality (median 0.53 against 0.54), in promised against achieved progress, or in path efficiency (0.22 against 0.24).
   \item \plain\ with every planned latent state snapped to its nearest real state before execution solves 26 of 50 tasks, against 21 unsnapped (one run).
 \end{itemize}
 Thus the residual does not make the plans more reachable.
@@ -359,10 +359,10 @@ Figure~\ref{fig:success}a shows the standard tasks.
 \resid\ solves more tasks than \plain\ in every environment:
 \begin{itemize}
   \item AntMaze: 35 to 49.
-  \item FourRoom: 70 to 100.
+  \item FourRoom: 70 to 99 (four residual runs partial, see Section~\ref{sec:setup}).
   \item Push-T: 39 to 48.
   \item Cube: 43 to 56.
-  \item Scene: 12 to 16 (one training seed).
+  \item Scene, one training seed: at H-JEPA's default goals (20 steps) 49.3 to 42.0, so the residual does not help; at 80-step goals 12 to 16, where the 16 rests on one planner seed (12/12/24).
   \item Reacher: 97 to 100 (one training seed, near the ceiling).
 \end{itemize}
 
@@ -370,7 +370,7 @@ Figure~\ref{fig:success}a shows the standard tasks.
 % [C] plot_scatter.py: ours 47.6 +- 2.4 SEM over 9 runs, L1 33,876.3 and L2 587,557.3 predictor sample-steps per episode, fwd+bwd weighted (flops_pusht_resid.json) -> 1.83e6;
 % ID-WM per plan 300*30*5*25 + 5*300*30*5 = 1.35e6; x (0.5*15+0.5*1)=8 to 15 MPC iterations -> 1.08e7 to 2.03e7; ratio 5.9 to 11.1
 ID-WM \cite{zhou2026idwm} reports 50\% on vision Push-T with goals 75 steps away.
-I did not run ID-WM; this is the number from its paper.
+This is the number from its paper; my re-implementation's result is in Table~\ref{tab:baselines}.
 The settings match: the same environment, the same goal distance and the DINO-WM success measure.
 The tasks are not the same draws.
 ID-WM allows up to 15 replans; its state-based Push-T allows 2,000 steps, and it states no step budget for vision (\cite{zhou2026idwm}, Sec.~4.4 and Table~10).
@@ -407,7 +407,7 @@ Figure~\ref{fig:success}b shows far goals (plain / length loss alone / \resid\ a
   \item AntMaze, five cells: 8.7 / 4.7 / 5.3 / 28.7.
   \item A flat planner without hierarchy solves 0 of 50 at FourRoom three doors, in all three planner seeds.
 \end{itemize}
-Thus on far goals the residual predictor is one part of a recipe; in FourRoom it gives most of the effect alone.
+Thus on far goals the residual predictor is one part of a recipe; in FourRoom it gives about a third of the combined gain alone (22.7 of 66.7 points), and the two parts interact.
 In AntMaze neither fix helps alone, and the two together raise success from 8.7 to 28.7.
 These far-goal numbers use one training seed.
 % 6 and 9 cells (ant_l2_seg_c6_burst): Bursting log, ao_plain_c6_68150.out (plain l2o_fixed2_fd2 2/6/6); ao_all3_c6_67371.out (full recipe l2o_fact_uni_resid_fd2 8/2/8); ao_plain_c9_67373.out (0/0/0); ao_all3_c9_68152.out (0/2/2)
@@ -446,7 +446,7 @@ Thus only in \resid\ does the effect of an early latent action reach the end of 
 The third part of the account predicts that \resid's searches choose more realistic latent actions; Section~\ref{sec:notfix} shows that they do not.
 
 \paragraph{Do the properties track success across models?}
-Weakly. Across 321 trained top levels, the forward share and the extra move correlate with success at $|\rho| \le 0.50$, mostly through the split between models with and without the copy, and not within either group (Appendix~\ref{app:corr}).
+Weakly. Across 317 trained top levels in four environments, the forward share and the extra move correlate with success at $|\rho| \le 0.50$, mostly through the split between models with and without the copy. Within each group the sign is inconsistent and sometimes reversed (Appendix~\ref{app:corr}).
 Thus a property value alone does not rank models, and I use interventions.
 
 \subsection{Causal tests with the gradient planner}
@@ -467,7 +467,7 @@ No intervention retrains a model.
 Figure~\ref{fig:causal} shows the results.
 \begin{itemize}
   \item \textbf{Block the route} (values unchanged). FourRoom 99 to 74, Push-T 47 to 23, Cube 59 to 49. This removes 76\% of the gain in FourRoom, all of it in Push-T (Push-T falls below \plain's 39), and 50\% in Cube.
-  \item \textbf{Add the route to \plain} (values unchanged). FourRoom 66 to 95, which recovers 90\% of the gain. Push-T stays at 39, and Cube stays at 37 to 39: no recovery. In Scene, 11 to 12.
+  \item \textbf{Add the route to \plain} (values unchanged). FourRoom 66 to 95, which recovers 90\% of the gain. Push-T stays at 39, and Cube stays at 37 to 39: no recovery. In Scene (80-step goals, one seed), 12 to 12.
   \item \textbf{Erase the kept changes} (route unchanged). FourRoom 99 to 85 (41\% of the gain). Cube 59 to 41 (90\%). \plain\ with erase in FourRoom: 66 to 75, so erasing does not harm \plain.
 \end{itemize}
 In FourRoom, the gradient route is necessary and nearly sufficient.
@@ -477,13 +477,12 @@ My reading: with the gradient planner, the copy helps the search mainly by keepi
 In Cube, the kept imagined values also matter on their own.
 These tests verify a causal link; where adding the route falls short of \resid, I report that and keep the test as verification.
 
-Two further tests agree:
+A further test agrees:
 \begin{itemize}
-  \item A tighter bound on the latent actions of \plain\ recovers the gain only in Push-T ($+10$ against the residual's $+8$). In Cube it recovers 2 of 13 points. In AntMaze it costs 3 points, and in FourRoom 5.
   \item Carrying the departure from the real states by value in \plain\ (\texttt{ZSNAP\_MODE=carry}) lowers FourRoom from 66 to 25 (34/26/14 over training seeds).
 \end{itemize}
-Thus neither latent actions kept near the data nor imagined values alone explain the gain.
-This agrees with Section~\ref{sec:notfix}: the residual's chosen latent actions are not nearer the data.
+Thus imagined values alone do not explain the gain.
+Latent actions kept near the data do not explain it either (Section~\ref{sec:notfix}): the residual's chosen latent actions are farther from the data.
 
 \subsection{Does the gain need gradients?}
 \label{sec:cem}
@@ -497,12 +496,13 @@ Table~\ref{tab:cem} (Appendix~\ref{app:figures}) shows the results so far.
 \begin{itemize}
   \item In FourRoom (one training seed), CEM lowers \plain\ from 66 to 22. \resid\ solves 72.
   \item The gain under CEM (+50) is larger than under gradient descent (+33). The ratio is 1.53.
+  \item Training seed 43 agrees: under CEM, \plain\ 22 and \resid\ 78 (+56), against +22 under gradient descent (76 to 98, planner seed 42). The ratio is 2.5.
   \item The filed rule fails, because the ratio is above 0.75.
 \end{itemize}
 Thus the residual predictor also helps a planner with no gradient.
 The gradient route is not the only way the copy helps.
 This fits the account at the start of this section: overshoot on off-data latent actions misleads any search.
-CTWM \cite{hauri2026ctwm} saw small and mixed residual gains under CEM, so the two results disagree.
+CTWM \cite{hauri2026ctwm} saw small and mixed residual gains under CEM with SIGReg, but consistent gains with its full method (log-determinant regulariser).
 The causal tests of Section~\ref{sec:causal} hold for the gradient planner only.
 \todo{final CEM numbers for FourRoom seeds 43 and 44, Push-T and Cube, and the verdict on the filed prediction}
 
@@ -527,14 +527,14 @@ The residual model is not more accurate: its six-step open-loop error is equal i
   \item Adding the gradient route to \plain\ recovers the gain only in FourRoom. I do not know what else \plain\ lacks in Push-T and Cube.
   \item Blocking the route can be harsher than a return to \plain: in Push-T it falls below \plain. The Push-T erase test is not comparable, because its pool of real states is small (594).
   \item I have not explained why the residual's added change shrinks for oversized latent actions.
-  \item The CEM test is incomplete. Its first result (FourRoom, one seed) fails my filed prediction and shows that the copy also helps a planner with no gradient. The causal tests hold for the gradient planner only. The account at the start of Section~\ref{sec:why} is the current reading; its link from the two properties to the search under CEM is not yet tested directly.
+  \item The CEM test is incomplete. Its first results (FourRoom, two training seeds) fail my filed prediction and shows that the copy also helps a planner with no gradient. The causal tests hold for the gradient planner only. The account at the start of Section~\ref{sec:why} is the current reading; its link from the two properties to the search under CEM is not yet tested directly.
 \end{itemize}
 
 \section{Conclusion}
 \label{sec:conclusion}
 In H-JEPA, the planner moves its imagined states off the data, and the plain top level almost erases such a change while it keeps differences between real states at the real rate.
 Plans then reverse often and propose subgoals that the agent cannot reach.
-The residual predictor keeps most of the off-data change, reverses fewer plans, and solves more tasks in six visual environments, in hierarchical and single-level models; on far goals it is one part of a recipe with variable-length training.
+The residual predictor keeps most of the off-data change, reverses fewer plans, and solves more tasks in five of six visual environments, in hierarchical and single-level models; on far goals it is one part of a recipe with variable-length training.
 It is not more accurate, it behaves like \plain\ on real latent actions, and most of its gradient-planner gain runs through the gradient route of the copy; under CEM the gain remains.
 It does not make the subgoals more reachable.
 I find that the increased realism of the planner's world model is a realism of dynamics, and that it arises from predicting changes rather than entire states.
@@ -633,7 +633,7 @@ The expectation was not met.
 \end{itemize}
 The relation is weak to moderate.
 Most of it is the split between the 66 models with the copy and the 255 models without it.
-Inside either group, neither property predicts success.
+Inside the groups, the relation is inconsistent: for example, Push-T without the copy $\rho=-0.43$, Cube with the copy $\rho=-0.72$, AntMaze without the copy $\rho=+0.28$.
 In Cube, among the models with the copy, the models with the largest forward share solve the fewest tasks.
 Thus the properties describe what the copy does, but a property value alone does not rank models.
 For this reason I use interventions.
@@ -650,7 +650,7 @@ I measure the open-loop error after six top-level steps, with the model's own ou
   \item Scene: equal (0.157 both).
   \item FourRoom, Push-T and Cube: slightly higher for \resid\ (FourRoom about 0.018 against 0.015, Push-T 0.65 against 0.57, Cube 0.075 against 0.069).
 \end{itemize}
-\citet{terver2025jepawms} read the identity of residual blocks as a cause of error growth.
+\citet{terver2025jepawms} argue that residual blocks (Jacobian $I+J$) can make rollout error grow.
 In my models, the growth from one to six steps overlaps in AntMaze, FourRoom and Cube.
 In Push-T it is smaller for \resid\ (2.3 to 3.0 against 3.4 to 3.7).
 My identity is one copy of the state at the output.
@@ -673,7 +673,7 @@ It is not the identity inside the transformer blocks, which both arms share.
     H-JEPA, \resid\ top level & 48 \\
     LeWM + CEM, ordinary \cite{maes2026lewm} & 5.3 (6/6/4) \\
     LeWM + CEM, residual & 7.3 (2/12/8) \\
-    LeWM + CEM, residual, horizon 15 & 12 (seed 42) \\
+    LeWM + CEM, residual, horizon 15 & 12 (seed 42; file not located) \\
     LeWAM, policy off (Gaussian proposals) & 6.0 (10/6/2) \\
     ID-WM, $d=75$ (paper: 50) & \tbd \\
     \midrule
@@ -686,7 +686,7 @@ It is not the identity inside the transformer blocks, which both arms share.
 Table~\ref{tab:baselines} compares the H-JEPA planners with other methods on Push-T.
 \begin{itemize}
   \item I checked the data split: 0 of the 50 task episodes appear in the training file.
-  \item LeWM with CEM at LeWM's published settings solves 5.3 (ordinary) and 7.3 (residual). LeWAM's own paper reports LeWM with CEM at 3.3\% for 75-step Push-T goals, so this low level is not an error of my harness.
+  \item LeWM with CEM at LeWM's published settings solves 5.3 (ordinary) and 7.3 (residual). LeWAM's own paper reports LeWM with CEM at 3.3\% for 75-step Push-T goals \cite{fu2026lewam}, so this low level is not an error of my harness.
   \item LeWM with CEM at horizon 15 and my replanning schedule solves 12 with the residual model (seed 42 only; I have not located its result file).
   \item LeWAM with its policy switched off solves 6.0. Here LeWAM draws 32 Gaussian proposals in its normalised action space, with its horizon of 15, 5 refinement steps and a trust region of 0.01. Its released code offers random proposals only for best-of-$K$, so I added this switch in my adapter.
   \item LeWAM with its learned policy proposals solves 70.7. This method uses a learned goal-conditioned policy, so I list it in a separate group.
