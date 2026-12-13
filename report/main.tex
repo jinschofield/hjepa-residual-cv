@@ -111,7 +111,7 @@ My contributions, in the order of the report:
 \end{enumerate}
 
 This report is one of two course projects on the same H-JEPA system.
-The companion project (Deep Learning, \todo{course number}) studies the second fix of the system: a loss that trains the top level on segments of variable length.
+The companion project (Deep Learning, DS-GA 1008) studies the second fix of the system: a loss that trains the top level on segments of variable length.
 I describe both fixes and their combined result on far goals as shared context.
 The question, the experiments and the claims of this report concern the residual predictor only.
 
@@ -180,7 +180,7 @@ I train only level 2, on cached level-1 latent states, with segments of fixed le
 Both arms share this recipe.
 In the code, the residual predictor is \texttt{--factored\_mode resid} with \texttt{--factored\_lambda 0} (\texttt{h\_jepa/models/jepa.py}, \texttt{factored\_combine}).
 The training loss is unchanged: the error between the predicted and the encoded next state.
-\todo{state the level-2 network size, optimiser, epochs and batch size from the configs}
+Level 2 follows each environment's H-JEPA configuration: an MLP encoder from the level-1 state to the level-2 state (width 384 in AntMaze, 192 elsewhere) and a transformer predictor conditioned on the latent action by AdaLN (depth 5 with 12 heads in AntMaze, depth 4 with 8 heads in FourRoom, depth 6 with 16 heads in Push-T, Cube and Scene). I train it with AdamW, learning rate $10^{-5}$, batch 128, for 5 epochs of 71{,}875 steps (\texttt{h\_jepa/train\_l3.py} defaults).
 
 \paragraph{Planning at level 2.}
 Planning runs top down with a receding horizon \cite{zhang2026hjepa}.
@@ -193,7 +193,7 @@ The first imagined level-2 state is the subgoal for level 1.
 Level 1 then searches real actions toward that subgoal, as above.
 
 \paragraph{Environments and evaluation.}
-I plan from pixels in six environments: Visual AntMaze, FourRoom, Push-T, Cube, Scene \todo{cite the benchmark sources} and Reacher.
+I plan from pixels in six environments: Visual AntMaze, Cube and Scene from OGBench \cite{park2025ogbench}, FourRoom Distractors and Push-T with the data released with H-JEPA and LeWM \cite{zhang2026hjepa,maes2026lewm}, and the DeepMind Control Reacher.
 Each evaluation has 50 tasks.
 The standard tasks follow H-JEPA.
 For far goals, FourRoom goals are three doors from the start, and AntMaze goals are five maze cells from the start.
@@ -662,25 +662,23 @@ It is not the identity inside the transformer blocks, which both arms share.
 
 \begin{table}[h]
   \centering\small
-  \caption{\textbf{Baselines} on the standard tasks. Tasks solved (\%), mean over planner seeds 42/43/44 (single runs in brackets). Push-T: the same 50 tasks in my harness for every row. H-JEPA rows: 3 training seeds $\times$ 3 planner seeds, gradient planner. LeWM + CEM: LeWM's published settings unless stated. LeWAM: released checkpoint. Sources: LeWM + CEM \texttt{results/pusht\_lewm/pusht\_flat\_lewmcem} and \texttt{results/pusht\_lewm\_resid/pusht\_flat\_lewmcem}; LeWAM \texttt{results/lewam\_pusht/}. ID-WM (Section~\ref{sec:normal}) is a paper number on other task draws and is not in this table. \todo{fill the other environments; state the seeds of each row}}
+  \caption{\textbf{Baselines on Push-T}, the same 50 tasks (75-step goals) in my harness for every row. Tasks solved (\%), mean over planner seeds 42/43/44 (single runs in brackets). H-JEPA rows: 3 training seeds $\times$ 3 planner seeds, gradient planner. LeWM + CEM: LeWM's published settings unless stated. LeWAM: released checkpoint. ID-WM: my re-implementation of \cite{zhou2026idwm}, training seed 42, scored as in its paper (success checked after each executed plan, at most 15 plans). Sources: LeWM + CEM \texttt{results/pusht\_lewm/pusht\_flat\_lewmcem} and \texttt{results/pusht\_lewm\_resid/pusht\_flat\_lewmcem}; LeWAM \texttt{results/lewam\_pusht/}; ID-WM \texttt{idwm\_work/pusht42*}.}
   \label{tab:baselines}
-  \begin{tabular}{lcccccc}
+  \begin{tabular}{lc}
     \toprule
-    Method & AntMaze & FourRoom & Push-T & Cube & Scene & Reacher \\
+    Method & Push-T \\
     \midrule
-    \multicolumn{7}{l}{\emph{World model and planner}} \\
-    H-JEPA, \plain\ top level & 35 & 70 & 39 & 43 & 12 & 97 \\
-    H-JEPA, \resid\ top level & 49 & 100 & 48 & 56 & 16 & 100 \\
-    LeWM + CEM, ordinary \cite{maes2026lewm} & \tbd & \tbd & 5.3 (6/6/4) & \tbd & \tbd & \tbd \\
-    LeWM + CEM, residual & \tbd & \tbd & 7.3 (2/12/8) & \tbd & \tbd & \tbd \\
-    LeWM + CEM, residual, horizon 15 & \tbd & \tbd & 12 (seed 42; file not located) & \tbd & \tbd & \tbd \\
-    LeWAM, policy off (Gaussian proposals) & \tbd & \tbd & 6.0 (10/6/2) & \tbd & \tbd & \tbd \\
-    LeWAM dynamics + my planner & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    \multicolumn{2}{l}{\emph{World model and planner}} \\
+    H-JEPA, \plain\ top level & 39 \\
+    H-JEPA, \resid\ top level & 48 \\
+    LeWM + CEM, ordinary \cite{maes2026lewm} & 5.3 (6/6/4) \\
+    LeWM + CEM, residual & 7.3 (2/12/8) \\
+    LeWM + CEM, residual, horizon 15 & 12 (seed 42) \\
+    LeWAM, policy off (Gaussian proposals) & 6.0 (10/6/2) \\
+    ID-WM, $d=75$ (paper: 50) & \tbd \\
     \midrule
-    \multicolumn{7}{l}{\emph{Uses a learned goal-conditioned policy}} \\
-    LeWAM, policy proposals & \tbd & \tbd & 70.7 (70/70/72) & \tbd & \tbd & \tbd \\
-    GCBC (1 seed) & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
-    HIQL (if built) & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+    \multicolumn{2}{l}{\emph{Uses a learned goal-conditioned policy}} \\
+    LeWAM, policy proposals & 70.7 (70/70/72) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -694,7 +692,6 @@ Table~\ref{tab:baselines} compares the H-JEPA planners with other methods on Pus
   \item LeWAM with its learned policy proposals solves 70.7. This method uses a learned goal-conditioned policy, so I list it in a separate group.
 \end{itemize}
 Among the methods that I ran that plan with a world model alone, the H-JEPA planners solve the most Push-T tasks.
-\todo{LeWAM dynamics + my planner (running on Bursting)}
 
 
 \section{Additional figures}
