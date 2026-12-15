@@ -392,6 +392,7 @@ Table~\ref{tab:single} and Figure~\ref{fig:single} (Appendix~\ref{app:figures}) 
 
 \begin{itemize}
   \item The residual model solves more tasks in FourRoom (15 to 65), Cube (21 to 50), Push-T (37 to 50) and AntMaze (23 to 30), and about the same in Scene (45 to 48).
+  \item Over three training seeds, the gain holds in FourRoom (14 to 63) and Cube (29 to 55). In AntMaze the residual model averages 33 over three seeds; the ordinary model ran at seed 42 only.
   % Reacher hard: Bursting log, evlh_reacher_lewm_68148 (ordinary) and evlh_reacher_lewm_resid_68149 (residual)
   \item Reacher, hard tolerance, ordinary against residual: o25 46/42/42 against 38/32/40; o50 64/82/72 against 64/70/78; o100 84/88/86 against 88/88/86. The residual does not help Reacher.
   \item The gain holds without latent actions, so the off-data latent actions of the hierarchy are not the whole story; the account of Section~\ref{sec:why} needs only a plan of several predicted steps.
@@ -522,7 +523,7 @@ The residual model is not more accurate: its six-step open-loop error is equal i
 \begin{itemize}
   \item \textbf{Plan realism is not solved.} The residual does not raise the share of subgoals reached (31\% to 24\%), and its chosen latent actions are as far from the data as \plain's. A planner whose subgoals the agent can reach is open work.
   \item The residual errs toward keeping changes (Cube: 0.78 off the data against 0.38 on real data), so it is not a faithful off-data model either.
-  \item Seeds: the planning-log measures use AntMaze and one training seed. The ID-WM comparison uses its paper number, a derived compute count and other task draws. Scene, Reacher, the far goals and the single-level models use one training seed. The causal tests use one planner seed.
+  \item Seeds: the planning-log measures use AntMaze and one training seed. The ID-WM comparison uses its paper number, a derived compute count and other task draws. Scene, Reacher and the far goals use one training seed; the single-level models use three in FourRoom and Cube and one elsewhere. The causal tests use one planner seed.
   \item The correlations across models are weak and mostly between groups (Appendix~\ref{app:corr}). I do not claim that either property predicts success within a group.
   \item Adding the gradient route to \plain\ recovers the gain only in FourRoom. I do not know what else \plain\ lacks in Push-T and Cube.
   \item Blocking the route can be harsher than a return to \plain: in Push-T it falls below \plain. The Push-T erase test is not comparable, because its pool of real states is small (594).
@@ -699,19 +700,19 @@ Among the methods that I ran that plan with a world model alone, the H-JEPA plan
 
 \begin{table}[h]
   \centering\small
-  \caption{\textbf{Single-level models.} Tasks solved (\%), mean over planner seeds 42/43/44. Reacher: standard tolerance, o100; residual at standard tolerance: 100/96/98 at o100, 100/94/98 at o25, 98/100/100 at o50. Source: \texttt{report/data/lower\_level\_dec9.json}. \todo{fill the three-training-seed columns}}
+  \caption{\textbf{Single-level models.} Tasks solved (\%), mean over planner seeds 42/43/44. Reacher: standard tolerance, o100. 3 training seeds: 3 training seeds $\times$ 3 planner seeds; ``--'': only training seed 42 was run. Push-T: CPU runs (the GPU run of the ordinary model gives 40.7). Sources: Bursting result files copied to \texttt{/scratch/js16012/burst\_results/<env>\_lewm\{,\_resid\}\{,\_s43,\_s44\}/<env>\_flat/p4?/metrics.yaml}; Push-T \texttt{results/pusht\_lewm\{,\_resid\}/cpu\_flat}.}
   \label{tab:single}
   \begin{tabular}{lcccc}
     \toprule
      & \multicolumn{2}{c}{Training seed 42} & \multicolumn{2}{c}{3 training seeds} \\
     Environment & Ordinary & Residual & Ordinary & Residual \\
     \midrule
-    FourRoom & 14.7 & 64.7 & \tbd & \tbd \\
-    Cube & 21.3 & 50.0 & \tbd & \tbd \\
-    Push-T & 37 & 50 & \tbd & \tbd \\
-    Scene & 45.3 & 48.0 & \tbd & \tbd \\
-    AntMaze & 22.7 & 30.0 & \tbd & \tbd \\
-    Reacher & \tbd\ (queued) & 98 & \tbd & \tbd \\
+    FourRoom & 14.7 & 64.7 & 14.0 & 62.9 \\
+    Cube & 21.3 & 50.0 & 28.9 & 54.7 \\
+    Push-T & 37.3 & 50.0 & -- & -- \\
+    Scene & 45.3 & 48.0 & -- & -- \\
+    AntMaze & 22.7 & 30.0 & -- & 33.1 \\
+    Reacher & 97.3 & 98.0 & -- & -- \\
     \bottomrule
   \end{tabular}
   % AntMaze: Bursting log, tr_ant_lewm_68121.out (ordinary 22/30/16) and tr_ant_lewm_resid_68122.out (residual 28/28/34); copied to data/lower_level_dec9.json
