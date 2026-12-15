@@ -529,7 +529,13 @@ The residual keeps imagined states realistic off the data (Section~\ref{sec:fix}
 
 I test two predictions, filed before the runs.
 \begin{itemize}
-  \item \textbf{Exploitation gap.} For each chosen plan, the learned distance of the imagined endpoint minus that of the real state the agent reaches. Prediction: larger for \plain\ than for \resid. \todo{result}
+  \item \textbf{Exploitation gap.} For each chosen plan, how much closer to the goal the imagined endpoint looks than the real state the agent reaches, both scored by the same QRL head, relative to the start-to-goal distance (training seed 42, planner seed 42, 50 tasks; paired bootstrap 95\% intervals). Prediction: larger for \plain\ than for \resid.
+  \begin{itemize}
+    \item The premise holds: with the learned distance, imagined endpoints are optimistic (AntMaze \plain\ 1.28 [0.86, 1.79]; FourRoom 0.32 [0.30, 0.34]).
+    \item The prediction is not confirmed. \plain\ minus \resid: AntMaze $+0.42$ [$-0.09$, $+1.00$], FourRoom $-0.02$ [$-0.05$, $0.00$].
+    \item The search does lean on the learned distance less with \resid. Switching the cost from the latent distance to QRL raises optimism by $+0.86$ (AntMaze) and $+0.34$ (FourRoom) for \plain, against $+0.28$ and $+0.13$ for \resid. One step ahead, \resid's imagined endpoints are half as optimistic in AntMaze (0.17 against 0.36).
+    \item Tasks solved with QRL: AntMaze 76 (\plain) and 80 (\resid); FourRoom 100 and 100.
+  \end{itemize}
   \item \textbf{Success with a weaker distance.} QRL heads trained on 100\%, 25\% and 10\% of the training episodes. Prediction: \resid\ + QRL loses less than \plain\ + QRL as the data shrinks. \todo{result}
 \end{itemize}
 For reference, \plain\ + QRL solves 82.7\% of AntMaze tasks and 68.7\% at five cells (training seed 42), against 42.0\% and 8.7\% for \plain\ alone.
