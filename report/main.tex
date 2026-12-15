@@ -113,6 +113,7 @@ My contributions, in the order of the report:
 This report is one of two course projects on the same H-JEPA system.
 The companion project (Deep Learning, DS-GA 1008) studies the second fix of the system: a loss that trains the top level on segments of variable length.
 I describe both fixes and their combined result on far goals as shared context.
+Both projects also use a set of learned goal distances (CRL, QRL, HILP and distances trained on positive pairs only). The companion project presents them as alternatives to its loss; this report uses them only to ask whether the residual's dynamics realism still matters once the planner's objective is learned (Section~\ref{sec:learneddist}).
 The question, the experiments and the claims of this report concern the residual predictor only.
 
 % ---------------------------------------------------------------------------------------------------
@@ -516,6 +517,22 @@ Thus the two models differ on off-data changes of the state (the keep share) and
 
 \paragraph{Alternative explanation: better prediction.}
 The residual model is not more accurate: its six-step open-loop error is equal in AntMaze and Scene and slightly higher in FourRoom, Push-T and Cube (Appendix~\ref{app:acc}).
+
+% ---------------------------------------------------------------------------------------------------
+\section{Does dynamics realism still matter with a learned objective?}
+\label{sec:learneddist}
+A planner can also be helped from the other side: replace the latent goal distance with a learned one.
+A learned goal distance, such as QRL's quasimetric \cite{wang2023qrl}, is a network trained on real latent states.
+The planner, however, applies it to imagined plan endpoints.
+If the world model's imagined states leave the data, the learned distance is evaluated where it was never trained, and the search can exploit it: a plan can look close to the goal in imagination and not in reality.
+The residual keeps imagined states realistic off the data (Section~\ref{sec:fix}), so I expect it to make a learned distance more trustworthy.
+
+I test two predictions, filed before the runs.
+\begin{itemize}
+  \item \textbf{Exploitation gap.} For each chosen plan, the learned distance of the imagined endpoint minus that of the real state the agent reaches. Prediction: larger for \plain\ than for \resid. \todo{result}
+  \item \textbf{Success with a weaker distance.} QRL heads trained on 100\%, 25\% and 10\% of the training episodes. Prediction: \resid\ + QRL loses less than \plain\ + QRL as the data shrinks. \todo{result}
+\end{itemize}
+For reference, \plain\ + QRL solves 82.7\% of AntMaze tasks and 68.7\% at five cells (training seed 42), against 42.0\% and 8.7\% for \plain\ alone.
 
 % ---------------------------------------------------------------------------------------------------
 \section{Limitations and open problems}
