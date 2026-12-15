@@ -754,21 +754,21 @@ Among the methods that I ran that plan with a world model alone, the H-JEPA plan
 
 \begin{table}[h]
   \centering\small
-  \caption{\textbf{Lower level $\times$ top level.} Tasks solved (\%), 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks. \todo{fill from the Bursting runs}}
+  \caption{\textbf{Lower level $\times$ top level.} Tasks solved (\%), 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks. The plain lower level is H-JEPA's own level 1; the residual lower level is a level 1 trained alone with the residual predictor (Cloud Bursting). FourRoom with the plain lower level and the residual top: over finished tasks (four runs partial). The residual lower level was run in AntMaze and FourRoom only. \todo{FourRoom residual-lower rows: seeds 43/44 running}}
   \label{tab:lower}
   \begin{tabular}{llcccc}
     \toprule
     Lower level & Top level & AntMaze & FourRoom & Push-T & Cube \\
     \midrule
-    \plain & \plain & 35 & 70 & 39 & 43 \\
-    \plain & length loss & \tbd & \tbd & \tbd & \tbd \\
-    \plain & \resid & 49 & 100 & 48 & 56 \\
-    \plain & \resid\ + length loss & \tbd & \tbd & \tbd & \tbd \\
+    \plain & \plain & 35.1 & 70.0 & 39.3 & 43.1 \\
+    \plain & length loss & 64.2 & 88.7 & 37.1 & 49.8 \\
+    \plain & \resid & 49.1 & 99 & 47.5 & 56.0 \\
+    \plain & \resid\ + length loss & 69.8 & 100 & 45.5 & 64.0 \\
     \midrule
-    \resid & \plain & \tbd & \tbd & \tbd & \tbd \\
-    \resid & length loss & \tbd & \tbd & \tbd & \tbd \\
-    \resid & \resid & \tbd & \tbd & \tbd & \tbd \\
-    \resid & \resid\ + length loss & \tbd & \tbd & \tbd & \tbd \\
+    \resid & \plain & 45.6 & \tbd & -- & -- \\
+    \resid & length loss & 58.0 & \tbd & -- & -- \\
+    \resid & \resid & 47.1 & \tbd & -- & -- \\
+    \resid & \resid\ + length loss & 64.0 & \tbd & -- & -- \\
     \bottomrule
   \end{tabular}
 \end{table}
