@@ -536,7 +536,7 @@ I test two predictions, filed before the runs.
     \item The search does lean on the learned distance less with \resid. Switching the cost from the latent distance to QRL raises optimism by $+0.86$ (AntMaze) and $+0.34$ (FourRoom) for \plain, against $+0.28$ and $+0.13$ for \resid. One step ahead, \resid's imagined endpoints are half as optimistic in AntMaze (0.17 against 0.36).
     \item Tasks solved with QRL: AntMaze 76 (\plain) and 80 (\resid); FourRoom 100 and 100.
   \end{itemize}
-  \item \textbf{Success with a weaker distance.} QRL heads trained on 100\%, 25\% and 10\% of the training episodes. Prediction: \resid\ + QRL loses less than \plain\ + QRL as the data shrinks. \todo{result}
+  \item \textbf{Success with a weaker distance.} QRL heads trained on 100\%, 25\% and 10\% of the training episodes. Prediction: \resid\ + QRL loses less than \plain\ + QRL as the data shrinks. The premise fails: \plain\ + QRL does not degrade (AntMaze 82.7\% with 100\% and with 10\% of the episodes). The length loss with \resid\ + QRL does worse than \plain\ + QRL at 10\% ($-13.3$ [$-21.3$, $-4.7$] points). \todo{residual-only + QRL cells}
 \end{itemize}
 For reference, \plain\ + QRL solves 82.7\% of AntMaze tasks and 68.7\% at five cells (training seed 42), against 42.0\% and 8.7\% for \plain\ alone.
 
