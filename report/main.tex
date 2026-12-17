@@ -458,7 +458,8 @@ Farther AntMaze goals fail for every model: at six cells plain solves 4.7 and th
 
 The fix above changes only level 2.
 Level 1 can also use the residual predictor.
-Table~\ref{tab:lower} in Appendix~\ref{app:figures} crosses the two lower levels with the four top levels. \todo{move the table back here once it is filled}
+Table~\ref{tab:lower} in Appendix~\ref{app:figures} crosses the two lower levels with the four top levels.
+A residual lower level does not add to a residual top level. In AntMaze and FourRoom the best cell is the same with either lower level (69.8 and 64.0; 100 and 99.8). In Push-T and Cube (one training seed) the residual lower level helps the \plain\ top (37.3 to 44.7; 44.7 to 49.3) and hurts the tops with the length loss (Push-T 43.3 to 32.7; Cube 64.0 to 54.0).
 
 \subsection{How do other world-model planners compare?}
 \label{sec:baselines}
@@ -612,7 +613,7 @@ For reference, \plain\ + QRL solves 82.7\% of AntMaze tasks and 68.7\% at five c
 \end{enumerate}
 
 \paragraph{Things I am waiting on.}
-The final CEM numbers (Section~\ref{sec:cem}); the two properties in the single-level models (Section~\ref{sec:single}); the residual-only + QRL cells (Section~\ref{sec:learneddist}); the open cells of Table~\ref{tab:lower}.
+The final CEM numbers (Section~\ref{sec:cem}); the two properties in the single-level models (Section~\ref{sec:single}); the residual-only + QRL cells (Section~\ref{sec:learneddist}); training seeds 43 and 44 for the Push-T and Cube cells of Table~\ref{tab:lower}.
 
 \paragraph{Individual contributions.}
 \todo{list each member's contributions}
@@ -810,7 +811,7 @@ Among the methods that I ran that plan with a world model alone, the H-JEPA plan
 
 \begin{table}[h]
   \centering\small
-  \caption{\textbf{Lower level $\times$ top level.} Tasks solved (\%), 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks. The plain lower level is H-JEPA's own level 1; the residual lower level is a level 1 trained alone with the residual predictor (Cloud Bursting). FourRoom with the plain lower level and the residual top: over finished tasks (four runs partial). The residual lower level was run in AntMaze and FourRoom only.}
+  \caption{\textbf{Lower level $\times$ top level.} Tasks solved (\%), 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks. The plain lower level is H-JEPA's own level 1; the residual lower level is a level 1 trained alone with the residual predictor (Cloud Bursting). FourRoom with the plain lower level and the residual top: over finished tasks (four runs partial). $^\ast$Training seed 42 only (Torch); the same seed with the plain lower level gives Push-T 37.3 / 39.3 / 45.3 / 43.3 and Cube 44.7 / 47.3 / 53.3 / 64.0 (\plain\ / length loss / \resid\ / both).}
   \label{tab:lower}
   \begin{tabular}{llcccc}
     \toprule
@@ -821,10 +822,10 @@ Among the methods that I ran that plan with a world model alone, the H-JEPA plan
     \plain & \resid & 49.1 & 99 & 47.5 & 56.0 \\
     \plain & \resid\ + length loss & 69.8 & 100 & 45.5 & 64.0 \\
     \midrule
-    \resid & \plain & 45.6 & 64.7 & -- & -- \\
-    \resid & length loss & 58.0 & 81.8 & -- & -- \\
-    \resid & \resid & 47.1 & 88.9 & -- & -- \\
-    \resid & \resid\ + length loss & 64.0 & 99.8 & -- & -- \\
+    \resid & \plain & 45.6 & 64.7 & 44.7$^\ast$ & 49.3$^\ast$ \\
+    \resid & length loss & 58.0 & 81.8 & 34.0$^\ast$ & 46.0$^\ast$ \\
+    \resid & \resid & 47.1 & 88.9 & 47.3$^\ast$ & 51.3$^\ast$ \\
+    \resid & \resid\ + length loss & 64.0 & 99.8 & 32.7$^\ast$ & 54.0$^\ast$ \\
     \bottomrule
   \end{tabular}
 \end{table}
