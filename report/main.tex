@@ -591,7 +591,7 @@ For reference, \plain\ + QRL solves 82.7\% of AntMaze tasks and 68.7\% at five c
 \section{Limitations and open problems}
 \label{sec:limits}
 \begin{itemize}
-  \item \textbf{Plan realism is not solved.} The residual does not raise the share of subgoals reached (31\% to 24\%), and its chosen latent actions are as far from the data as \plain's. A planner whose subgoals the agent can reach is open work.
+  \item \textbf{Plan realism is not solved.} The residual does not raise the share of subgoals reached (31\% to 24\%), and its chosen latent actions are farther from the data than \plain's. A planner whose subgoals the agent can reach is open work.
   \item The residual errs toward keeping changes (Cube: 0.78 off the data against 0.38 on real data). Thus it is not a faithful off-data model either.
   \item Seeds: the planning-log measures use AntMaze and one training seed. The ID-WM comparison uses its paper number, a derived compute count and other task draws. Scene, Reacher and the far goals use one training seed. The single-level models use three in FourRoom and Cube and one elsewhere. The causal tests use one planner seed.
   \item The correlations across models are weak and mostly between groups (Appendix~\ref{app:corr}). I do not claim that either property predicts success within a group.
