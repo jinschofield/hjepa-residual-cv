@@ -1,0 +1,30 @@
+Style rewrite diff check. Old = main.tex / agent_log.tex at HEAD before the rewrite; new = this commit.
+Method: every numeric token (integers, decimals, {,}/comma thousands, signs, % suffix) from \title onward, compared as multisets;
+every \cite/\citet/\citep key with its count; \todo text; \label set; % number-provenance comments; tabular blocks.
+Expected, layout-only changes (not content): preamble margin 0.8in -> 0.7in, tighter heading spacing, float fractions, list indent,
+figure widths old ['width=0.8\\linewidth', 'width=0.7\\linewidth', 'width=0.88\\linewidth', 'width=0.85\\linewidth', 'width=0.82\\linewidth', 'width=\\linewidth', 'width=0.66\\linewidth', 'width=\\linewidth', 'width=\\linewidth'] -> new ['width=0.6\\linewidth', 'width=0.5\\linewidth', 'width=0.66\\linewidth', 'width=0.68\\linewidth', 'width=0.62\\linewidth', 'width=\\linewidth', 'width=0.66\\linewidth', 'width=\\linewidth', 'width=\\linewidth'] (needed to fit the main text in 9 pages).
+OVERALL: PASS
+
+== main.tex: PASS ==
+numeric tokens in old (from \title on, figure widths excluded): 378 distinct, 861 occurrences
+tokens that occur fewer times in new than in old: NONE
+tokens that occur more times in new (repeats in the new Takeaways/waiting-on lists): none
+\cite keys: 30 keys, 44 uses; count mismatches: NONE
+\todo placeholders: old 10, new 10, same text: True
+\label removed: NONE
+% provenance comments missing: NONE
+tabular blocks byte-identical: True
+old number tokens (token:count): +0.1:1, +0.13:1, +0.23:1, +0.28:2, +0.34:1, +0.38:1, +0.42:1, +0.5:1, +0.50:1, +0.86:1, +1.00:1, +11.4:1, +22:1, +33:1, +5.6:1, +50:1, +56:1, -0.019:1, -0.02:1, -0.025:1, -0.05:1, -0.06:1, -0.065:1, -0.069:1, -0.09:1, -0.112:2, -0.20:1, -0.27:1, -0.33:1, -0.41:1, -0.43:1, -0.72:1, -11:2, -13.3:1, -2:1, -21.3:1, -3:1, -4.7:1, -5:1, -7:2, 0:24, 0.00:1, 0.002:1, 0.01:1, 0.015:2, 0.018:1, 0.03:1, 0.04:1, 0.068:1, 0.069:1, 0.07:1, 0.075:1, 0.09:1, 0.1:3, 0.106:1, 0.109:1, 0.11:1, 0.111:1, 0.12:1, 0.151:1, 0.155:1, 0.157:1, 0.17:1, 0.2:1, 0.20:1, 0.21:1, 0.22:1, 0.23:1, 0.239:1, 0.24:1, 0.25:2, 0.28:1, 0.3:2, 0.30:1, 0.305:1, 0.31:1, 0.32:1, 0.34:1, 0.355:1, 0.36:1, 0.362:1, 0.365:1, 0.367:1, 0.37:1, 0.375:1, 0.379:1, 0.38:3, 0.380:1, 0.388:1, 0.39:1, 0.391:1, 0.40:1, 0.406:1, 0.42:1, 0.48:4, 0.5:8, 0.50:1, 0.507:1, 0.509:1, 0.53:1, 0.54:1, 0.57:2, 0.58:1, 0.580:1, 0.587:1, 0.596:2, 0.613:1, 0.619:1, 0.627:1, 0.628:1, 0.65:2, 0.7:1, 0.75:3, 0.76:1, 0.77:1, 0.7712:1, 0.78:4, 0.79:1, 0.80:2, 0.81:1, 0.814:1, 0.83:1, 0.8345:1, 0.8364:1, 0.86:1, 0.87:1, 0.89:1, 0.91:1, 0.93:1, 0.99:1, 00:2, 015:1, 016:2, 017:1, 018:2, 019:1, 020:1, 021:1, 022:1, 023:1, 024:1, 025:4, 026:27, 0\%:1, 1:34, 1,550:1, 1.08:2, 1.28:1, 1.3:2, 1.35:2, 1.38:1, 1.44:1, 1.53:3, 1.56:1, 1.79:1, 1.83:2, 10:11, 100:5, 100%:1, 1008:1, 100\%:4, 10\%:4, 11:1, 11.1:1, 110:1, 11\%:3, 12:9, 12.9:1, 125:1, 128:1, 13:1, 14:3, 14.0:1, 14.2:1, 14.7:1, 15:12, 1550:1, 16:4, 16%:1, 16\%:2, 17:2, 1875:1, 192:1, 2:36, 2,000:1, 2,800:1, 2.03:2, 2.3:1, 2.4:2, 2.5:1, 2.59:1, 20:1, 2026:1, 21:3, 21.3:1, 21\%:2, 22:4, 22.7:2, 2271:1, 23:2, 24:2, 24%:1, 24\%:5, 25:7, 25.4:1, 255:1, 25\%:1, 26:2, 28:4, 28.7:2, 28.9:1, 284:2, 29:1, 3:19, 3.0:1, 3.3\%:1, 3.4:1, 3.7:1, 30:7, 30.0:1, 300:4, 3000:1, 31.5:1, 317:1, 31\%:3, 32:3, 32.4:1, 33:1, 33,876:1, 33,876.3:1, 33.1:1, 33.9:1, 34:3, 35:5, 35.1:1, 350:2, 37:2, 37.1:1, 37.3:1, 38:1, 38.7:1, 384:2, 38\%:3, 39:6, 39.3:2, 4:10, 4,000:1, 4.4:1, 4.7:2, 40:1, 40.7:1, 41:1, 41\%:1, 42:36, 42.0:1, 42.0\%:1, 42\%:1, 43:12, 43.1:1, 44:11, 45:1, 45.3:1, 45.5:1, 45.6:1, 46:3, 47:1, 47.1:1, 47.3:1, 47.5:1, 47.6:1, 47.6\%:1, 48:3, 48.0:1, 49:4, 49.1:1, 49.3:1, 49.8:1, 5:14, 5.3:4, 5.9:1, 50:23, 50.0:2, 50\%:4, 54.7:1, 55:1, 56:1, 56.0:1, 58.0:1, 58.7:1, 587,557.3:1, 587,558:1, 58\%:1, 59:2, 594:2, 59\%:1, 6:12, 6.0:4, 60:1, 6012:1, 60\%:2, 62.9:1, 63:1, 64:5, 64.0:2, 64.2:1, 64.7:2, 64.8:1, 65:1, 66:5, 66.0:1, 66.7:1, 68:1, 68.7\%:1, 69.8:1, 69\%:1, 7:2, 7.3:3, 70:4, 70.0:1, 70.7:3, 71{,}875:1, 72:4, 7371:1, 7373:1, 74:2, 75:6, 76:2, 76\%:1, 77.1\%:1, 78:2, 78.0:1, 78\%:1, 7\%:3, 8:6, 8.7:2, 8.7\%:1, 80:3, 81.8:2, 8121:1, 8122:1, 8148:1, 8149:1, 8150:1, 8152:1, 81\%:2, 82:1, 82.7\%:2, 83.3:1, 83.5\%:1, 83.6\%:1, 84:1, 85:1, 86:2, 88:3, 88.7:2, 88.9:1, 89:1, 8\%:1, 9:4, 90:3, 90\%:3, 91.5:1, 93\%:1, 95:3, 95\%:4, 97:1, 97.3:1, 98:5, 98%:2, 98.0:1, 98.7:1, 98\%:3, 99:4, 99%:1, 99.8:1, 997:1, 99\%:2, 9\%:1
+old cite keys: agrawal2025traintest, balduzzi2017shattered, boney2019regularizing, chua2018pets, coddou2026skilljepa, deisenroth2015pilco, fu2026lewam, hauri2026ctwm, he2016identity, he2016resnet, hochreiter1997lstm, kipf2020cswm, lambert2022compounding, maes2026lewm, nagabandi2018mbmf, park2025ogbench, psenka2026grasp, ren2026svreg, saanum2024plsm, seo2026acid, terver2025jepawms, trabucco2021coms, wang2023qrl, wang2026reswam, xu2026resdreamer, zhang2026hjepa, zhang2026hwm, zhang2026reswm, zhang2026rlawm, zhou2026idwm
+
+== agent_log.tex: PASS ==
+numeric tokens in old (from \title on, figure widths excluded): 24 distinct, 27 occurrences
+tokens that occur fewer times in new than in old: NONE
+tokens that occur more times in new (repeats in the new Takeaways/waiting-on lists): none
+\cite keys: 0 keys, 0 uses; count mismatches: NONE
+\todo placeholders: old 2, new 2, same text: True
+\label removed: NONE
+% provenance comments missing: NONE
+tabular blocks byte-identical: True
+old number tokens (token:count): 1:2, 1.5:1, 100:1, 110:1, 14:1, 144:1, 16:1, 2.54:1, 2.62:1, 23:1, 25:1, 3:1, 300:1, 45:2, 5.2:1, 5.5:1, 594:1, 6:1, 67:1, 84:2, 85:1, 88:1, 95\%:1, 98:1
+old cite keys: 

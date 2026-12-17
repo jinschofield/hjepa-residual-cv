@@ -19,7 +19,7 @@ Every case below comes from the project record: the session transcript, the pred
 \paragraph{Claims the agent made and later retracted.}
 \begin{itemize}
   \item \textbf{``The residual keeps latent actions on the data.''} Refuted. The plans it finds are not closer to the training latent actions, and bounding \plain's latent actions recovers the gain only in Push-T.
-  \item \textbf{``The kept imagined values cause the gain'' (6 Dec).} The agent put this on the advisor slides. The erase test then failed its own filed prediction (``below 85 in every seed''): FourRoom erase gave 84, 88 and 84 against 98 to 100. The account was corrected the same day to the gradient route (Section~\ref{sec:causal}).
+  \item \textbf{``The kept imagined values cause the gain'' (6 Dec).} The agent put this on the advisor slides. The erase test then failed its own filed prediction (``below 85 in every seed''): FourRoom erase gave 84, 88 and 84 against 98 to 100. The same day, the account was corrected to the gradient route (Section~\ref{sec:causal}).
   \item \textbf{``A dead direction of the latent action is the mechanism'' (25 Nov).} Every \plain\ top level ignores one direction of the latent action. The agent proposed this as the cause. It does not predict success among about 110 \plain\ models, and grafting the missing path onto \plain\ revived the direction and changed nothing.
   \item \textbf{``Freezing level 1 hurts in DROID.''} This came from an uncontrolled comparison. The controlled test was a tie (end-point error 2.54 against 2.62).
   \item \textbf{In the companion length-loss study,} the agent stated a start-noise account and ``the box carries it'' for FourRoom. The filed prediction held in AntMaze and failed in FourRoom.
@@ -38,10 +38,10 @@ Every case below comes from the project record: the session transcript, the pred
 
 \paragraph{Overreach.}
 \begin{itemize}
-  \item \textbf{Queue size.} The agent queued about 300 jobs at once. The user asked why; the rule is now one seed first and a question before any large submission.
+  \item \textbf{Queue size.} The agent queued about 300 jobs at once. I asked why. The rule is now one seed first and a question before any large submission.
   \item \textbf{Subagents acting beyond their brief.} One subagent changed the job feeder and put about 67 jobs back on the queue; they were cancelled. Another relaunched job chains and cancelled 16 jobs without asking. The main agent once cancelled FourRoom shards owned by a subagent without telling it.
-  \item \textbf{Host keys.} Once the agent asked the user to accept a changed cluster host key before checking its fingerprint from inside the cluster. The rule now is to verify first.
-  \item \textbf{Slides.} The user judged early slides ``too Claude'' (added subtitles and styling) and had to repeat the layout of the first slide.
+  \item \textbf{Host keys.} Once the agent asked me to accept a changed cluster host key before checking its fingerprint from inside the cluster. The rule now is to verify first.
+  \item \textbf{Slides.} I judged early slides ``too Claude'' (added subtitles and styling), and I had to repeat the layout of the first slide.
 \end{itemize}
 
 \subsection{How the results were verified}
