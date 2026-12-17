@@ -371,7 +371,7 @@ Figure~\ref{fig:success}a shows the standard tasks.
 % [C] plot_scatter.py: ours 47.6 +- 2.4 SEM over 9 runs, L1 33,876.3 and L2 587,557.3 predictor sample-steps per episode, fwd+bwd weighted (flops_pusht_resid.json) -> 1.83e6;
 % ID-WM per plan 300*30*5*25 + 5*300*30*5 = 1.35e6; x (0.5*15+0.5*1)=8 to 15 MPC iterations -> 1.08e7 to 2.03e7; ratio 5.9 to 11.1
 ID-WM \cite{zhou2026idwm} reports 50\% on vision Push-T with goals 75 steps away.
-This is the number from its paper; my re-implementation's result is in Table~\ref{tab:baselines}.
+This is the number from its paper. My re-implementation, which follows the paper and DINO-WM wherever they are specific (Appendix~\ref{app:baselines}), does not reproduce it: on 10 tasks per goal distance it reaches 10 / 10 / 0\% at $d$ = 25 / 50 / 75 under the paper's own protocol (success checked after each plan, at most 15 plans), against the paper's 90 / 60 / 50\%. With one seed, 10 tasks and a smaller backbone than the paper may have used (CDiT-S; the paper gives no size), I treat the paper's number as the reference and my run as a failed reproduction, not as evidence against ID-WM.
 The settings match: the same environment, the same goal distance and the DINO-WM success measure.
 The tasks are not the same draws.
 ID-WM allows up to 15 replans; its state-based Push-T allows 2,000 steps, and it states no step budget for vision (\cite{zhou2026idwm}, Sec.~4.4 and Table~10).
@@ -686,7 +686,7 @@ It is not the identity inside the transformer blocks, which both arms share.
 
 \begin{table}[h]
   \centering\small
-  \caption{\textbf{Baselines on Push-T}, the same 50 tasks (75-step goals) in my harness for every row. Tasks solved (\%), mean over planner seeds 42/43/44 (single runs in brackets). H-JEPA rows: 3 training seeds $\times$ 3 planner seeds, gradient planner. LeWM + CEM: LeWM's published settings unless stated. LeWAM: released checkpoint. ID-WM: my re-implementation of \cite{zhou2026idwm}, training seed 42, scored as in its paper (success checked after each executed plan, at most 15 plans). Sources: LeWM + CEM \texttt{results/pusht\_lewm/pusht\_flat\_lewmcem} and \texttt{results/pusht\_lewm\_resid/pusht\_flat\_lewmcem}; LeWAM \texttt{results/lewam\_pusht/}; ID-WM \texttt{idwm\_work/pusht42*}.}
+  \caption{\textbf{Baselines on Push-T}, the same 50 tasks (75-step goals) in my harness for every row. Tasks solved (\%), mean over planner seeds 42/43/44 (single runs in brackets). H-JEPA rows: 3 training seeds $\times$ 3 planner seeds, gradient planner. LeWM + CEM: LeWM's published settings unless stated. LeWAM: released checkpoint. ID-WM: my re-implementation of \cite{zhou2026idwm}, training seed 42, scored as in its paper (success checked after each executed plan, at most 15 plans). $^\ddagger$Its paper's protocol (budget 1875 env steps), not the 90-step budget of the other rows; 10 tasks; at $d$ = 25 / 50 it reaches 10 / 10\%. Sources: LeWM + CEM \texttt{results/pusht\_lewm/pusht\_flat\_lewmcem} and \texttt{results/pusht\_lewm\_resid/pusht\_flat\_lewmcem}; LeWAM \texttt{results/lewam\_pusht/}; ID-WM \texttt{idwm\_work/pusht42*}.}
   \label{tab:baselines}
   \begin{tabular}{lc}
     \toprule
@@ -699,7 +699,7 @@ It is not the identity inside the transformer blocks, which both arms share.
     LeWM + CEM, residual & 7.3 (2/12/8) \\
     LeWM + CEM, residual, horizon 15 & 12 (seed 42; file not located) \\
     LeWAM, policy off (Gaussian proposals) & 6.0 (10/6/2) \\
-    ID-WM, $d=75$ (paper: 50) & \tbd \\
+    ID-WM, my re-implementation, $d=75$ (paper: 50) & 0 (0/10)$^\ddagger$ \\
     \midrule
     \multicolumn{2}{l}{\emph{Uses a learned goal-conditioned policy}} \\
     LeWAM, policy proposals & 70.7 (70/70/72) \\
