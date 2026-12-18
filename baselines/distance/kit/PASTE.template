@@ -1,0 +1,51 @@
+Distance-baselines kit (Dec 11): CRL / QRL / HILP goal distances on the frozen plain H-JEPA. Scope (approved Dec 11): AntMaze training seeds 42 43 44, FourRoom 42, normal + far goals.
+Paste ONE block at a time into the Bursting
+Code Server terminal. Each block can be re-run safely. All jobs go to the DL account ds_ga_1008_002-2026fa, partition c12m85-a100-1.
+Code bundle md5: @CODEMD5@ (burst_dist.tar.gz, 30 KB)   Data bundle md5: @DATAMD5@ (burst_dist_data.tar, @DATAMB@ MB)
+
+=== Block 1: copy both bundles from Torch (ONE login: enter the device PIN at login.microsoft.com/device BEFORE pressing Enter)
+scp 'js16012@10.32.51.10:/scratch/js16012/burst_kit/dist_ship/burst_dist*' /scratch/js16012/
+cd /scratch/js16012 && md5sum burst_dist.tar.gz burst_dist_data.tar
+# must print  @CODEMD5@  burst_dist.tar.gz
+#             @DATAMD5@  burst_dist_data.tar
+
+=== Block 2: unpack and install (copies models/caches into hjepa_home ONLY where missing; never overwrites; then md5 against Torch)
+N=$(cat /proc/sys/kernel/hostname)
+ssh $N 'cd /scratch/js16012 && tar xzf burst_dist.tar.gz && tar xf burst_dist_data.tar --checkpoint=20000 && bash /scratch/js16012/burst_dist/jobs/dist_install.sh'
+# expect "installed ..." or "present (not touched) ..." lines, then one "OK/MISSING/DIFFERENT" line per input, then "INSTALL CHECK PASS".
+# If ONLY .../l3cache/l1_train.pt is MISSING: Block 2b. If anything says DIFFERENT: stop and paste the output to Claude.
+
+=== Block 2b (ONLY if l1_train.pt is MISSING): the 3 GB AntMaze level-1 training cache (one login, PIN as above)
+scp js16012@10.32.51.10:/scratch/js16012/hjepa_home/l3cache/l1_train.pt /scratch/js16012/hjepa_home/l3cache/l1_train.pt.part
+md5sum /scratch/js16012/hjepa_home/l3cache/l1_train.pt.part     # must print efdb6f03d50f6e5ee5205f5f4162eae7
+mv -n /scratch/js16012/hjepa_home/l3cache/l1_train.pt.part /scratch/js16012/hjepa_home/l3cache/l1_train.pt
+
+=== Block 3: the planner hook (shows the change first; the second line applies it, with a backup *.bak_distcost; idempotent)
+N=$(cat /proc/sys/kernel/hostname)
+ssh $N '/scratch/js16012/envs/hjepa/bin/python /scratch/js16012/burst_dist/patch/apply_distcost.py /scratch/js16012/H-JEPA_official/h_jepa/hierarchical_solver.py | tail -30'
+ssh $N '/scratch/js16012/envs/hjepa/bin/python /scratch/js16012/burst_dist/patch/apply_distcost.py /scratch/js16012/H-JEPA_official/h_jepa/hierarchical_solver.py --apply'
+# expect "backup ..." and "patched ...". "REFUSED: anchor ..." = Bursting's solver has no POSCOST block: stop and tell Claude.
+# The hook does nothing unless DISTCOST and DISTCOST_W are set, so other jobs on this copy are unaffected.
+
+=== Block 4: check (reads files only)
+N=$(cat /proc/sys/kernel/hostname)
+ssh $N 'bash /scratch/js16012/burst_dist/jobs/dist_status.sh'
+
+=== Block 5: dry runs (submit nothing)
+N=$(cat /proc/sys/kernel/hostname)
+ssh $N 'DRY=1 PARTS=smoke bash /scratch/js16012/burst_dist/jobs/dist_chain.sh'
+ssh $N 'DRY=1 NOSMOKE=1 PARTS="train eval far" bash /scratch/js16012/burst_dist/jobs/dist_chain.sh'   # preview: 1 training job + 5 normal + 6 far evaluation jobs
+
+---- Only after you have read the dry runs and said yes. Not done by Claude. ----
+
+=== Block 6 (real): the smoke job (1 job, about 1 GPU-hour)
+N=$(cat /proc/sys/kernel/hostname)
+ssh $N 'PARTS=smoke bash /scratch/js16012/burst_dist/jobs/dist_chain.sh'
+# when it ends:  ssh $N 'grep -E "SMOKE|ALL TESTS|RESULT|BLOCKED|it_per_s" /scratch/js16012/H-JEPA_official/logs/dsmoke_*.out'
+
+=== Block 7 (real, after SMOKE PASS): 1 training job (all 12 heads: AntMaze seeds 42 43 44 + FourRoom 42, packed on one GPU)
+#     + 5 normal-goal evaluation jobs + 6 far-goal evaluation jobs = 12 jobs, about 100 DL GPU-hours
+N=$(cat /proc/sys/kernel/hostname)
+ssh $N 'PARTS="train eval far" bash /scratch/js16012/burst_dist/jobs/dist_chain.sh'
+# Evaluations wait (afterok) on the training job. Re-run the same line after any failure or time-out: it submits only what is missing.
+# Progress: ssh $N 'bash /scratch/js16012/burst_dist/jobs/dist_status.sh'

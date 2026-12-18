@@ -1,0 +1,28 @@
+--- a/h_jepa/hierarchical_solver.py
++++ b/h_jepa/hierarchical_solver.py
+@@ -816,6 +816,24 @@
+             if not getattr(self, "_pc_said", False):
+                 self._pc_said = True; print(f"position cost: level {self.level} weight {_w} | goal cost mean {float(cost.mean()):.4f} | start-goal read-out distance {float(_pos0.sqrt().mean()):.3f} | position term mean {float((_lat0 / _pos0 * _pcost).mean()):.4f} | shapes {tuple(cost.shape)} {tuple(_pcost.shape)}", flush=True)
+             cost = cost + _w * (_lat0 / _pos0 * _pcost).reshape(cost.shape)
++        _dcp = os.environ.get("DISTCOST")                                                               # DISTCOST hook (baselines/distance, Dec 11): learned goal distance
++        if _dcp and float(os.environ.get("DISTCOST_W", 0)) != 0 and self.level == int(os.environ.get("DISTCOST_LEVEL", 2)):   # (CRL / QRL / HILP head on frozen level-2 latents)
++            if not hasattr(self, "_dc"):
++                import importlib.util as _ilu
++                _lib = os.environ.get("DISTCOST_LIB", "/scratch/js16012/burst_dist/code/heads.py"); _sp = _ilu.spec_from_file_location("_distheads", _lib)
++                _m = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_m)
++                self._dc, _ck = _m.load_head(_dcp, kind=os.environ.get("DISTCOST_KIND") or None)
++                print(f"distance head: {_ck['kind']} from {_dcp} | encoder hash {_ck['enc_hash']} | lib {_lib}", flush=True)
++            self._dc.to(cost.device); _pw = float(os.environ.get("DISTCOST_POW", 2))
++            _end, _st = pred_for_cost[:, :, -1].float(), pred_for_cost[:, :, 0].float()                    # (B, S, D): plan end, start state (history 1)
++            _g = cost_info["goal_embed_0"][..., -1, :].float()                                          # (B, 1, D)
++            _dcost = self._dc.distance(_end, _g.expand_as(_end)) ** _pw                                 # (B, S) learned distance of the plan end to the goal
++            with torch.no_grad():                                                                       # scale so that at the start the head term equals the state-space term
++                _lat0 = ((_st - _g) ** 2).sum(-1); _d0 = (self._dc.distance(_st, _g.expand_as(_st)) ** _pw).clamp_min(1e-9)
++            _w = float(os.environ["DISTCOST_W"]); _term = (_lat0 / _d0 * _dcost).reshape(cost.shape)
++            if not getattr(self, "_dc_said", False):
++                self._dc_said = True; print(f"distance cost: level {self.level} weight {_w} pow {_pw} only {os.environ.get('DISTCOST_ONLY', '0')} | goal cost mean {float(cost.mean()):.4f} | start-goal head distance {float(_d0.mean() ** (1 / _pw)):.3f} | head term mean {float(_term.mean()):.4f} | shapes {tuple(cost.shape)} {tuple(_dcost.shape)}", flush=True)
++            cost = _w * _term if os.environ.get("DISTCOST_ONLY") == "1" else cost + _w * _term
+         _mcp = os.environ.get("MANCOST")                                                                # Dec 6: keep imagined states near real states (dump_manpool.py): relu(nearest real state / nn0 - ref)^2, scaled by the start cost
+         if _mcp and float(os.environ.get("MANCOST_W", 0)) != 0 and self.level == int(os.environ.get("MANCOST_LEVEL", 2)):
+             if not hasattr(self, "_mc"):
+
