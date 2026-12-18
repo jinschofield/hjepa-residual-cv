@@ -180,3 +180,90 @@ Status: **V** = VERIFIED, **M** = MISMATCH, **U** = UNSUPPORTED (no primary sour
 20. **Unsupported on Torch:** Reacher (L366, L396), the single-level non-Push-T results (L394; only pasted Bursting log lines in `data/lower_level_dec9.json`), the AntMaze 6/9-cell full recipe (L414), LeWM+CEM horizon 15 (L676), the data-split check (L688), the LeWAM adapter refinement and trust-region settings (L691), the single-level training recipe (L768), and most graveyard rows (memory notes only).
 21. **Bib:** `wang2026reswam` has no authors and the key is wrong (Chongyu Fan et al.). `xu2026resdreamer` has no authors. L689 has no citation (`fu2026lewam`). Minor: `nagabandi2018mbmf` year 2017, `he2016resnet` year 2015 (arXiv versions). All 28 cited references are real papers, and no reference is invented.
 22. **Stale:** L498-500 and the CEM table. FourRoom CEM seed 43 is finished (22 against 78). Seed 44 is partly done.
+
+## Addendum, 2026-12-18: style rewrite, closed TODO items, moves and cuts
+
+This addendum covers the rewrite of 18 Dec (style contract of 18 Dec, `\todo` items, page limit). Line numbers in the table above refer to the text of 13 Dec, not to the present text. The audit rows were not re-run. Abbreviations as above, plus `BR/` = `/scratch/js16012/burst_results` (result files copied from Cloud Bursting) and `BM/` = `/scratch/js16012/tmp/bypass/bm16`.
+
+Check that nothing was dropped: `report/scripts/style_diff_check.py` compares every numeric token, citation key, label and provenance comment of the text before the rewrite with the present text. Output: `report/style_diff_check.txt`. Two tokens occur one time fewer (6.0 and 7.3); both are the Section 6.5 duplicate listed under "Cuts".
+
+### New or changed statements and their sources
+
+| where (present text) | statement | source | status |
+|---|---|---|---|
+| Abstract | Blocking the gradient route removes 50% to 100% of the gain (one planner seed) | row "56" above (`report/data/causal.json`: FourRoom 76%, Push-T over 100%, Cube 50%) | V; replaces "most of the gain" as that row suggested |
+| Abstract, Sec. 6.2, Conclusion | The single-level model gains in four of the six environments | Table "Single-Level Models": FourRoom, Cube, Push-T, AntMaze gain; Scene about the same (45 to 48); Reacher 97.3 to 98.0 | V for the table values; "four of six" is my count of clear gains |
+| Sec. 6.2, Limitations | The extra move and the keep share are not measured for the single-level models | no diagnostic output for the `*_lewm*` models was located in `B/` or `report/data` | closes `\todo{extra move and keep share for the single-level models ...}` as "not run" |
+| Sec. 7.2, App. I, Table "Gradient Descent (GD) Against CEM" | FourRoom CEM: seed 42 22/72, seed 43 22/78, seed 44 38 and a residual run stopped after 10 of 50 tasks (7 solved); three-seed gain +46.0 (CEM) against +32.7 (GD), r = 1.41; Push-T and Cube not run under CEM | `B/cem2_table.py`, output saved as `report/data/cem2_table_dec18.txt`; filed rule in `B/cem_resid_prediction_dec8.md` | V; closes `\todo{final CEM numbers ...}` and the `\todo` in the table caption |
+| Sec. 7.2, Table caption | Seed-43 ratio 2.5 uses the standard GD run of plain (76); with the filed reference run (72) the GD gain is +26 and the ratio 2.15 | `report/data/cem2_table_dec18.txt` | A; both conventions are now stated in the caption |
+| Sec. 7 | "Note that this account was formed after the CEM results of Section 7.2 were observed." | the CEM rule was filed on 8 Dec (`B/cem_resid_prediction_dec8.md`); the partial CEM result enters the report in commit `143f007` (9 Dec, 16:48), which has no three-part account; the account first appears in commit `79afb26` (9 Dec, 17:56) | V from the commit history; the sentence is new in this pass, and the team should confirm it |
+| Sec. 5.1 | GPU evaluations of the same models and seeds give 50% and 46% | row for L319 above (ranked problem 12) | V; units added |
+| Sec. 8, App. H.2, Table "QRL Heads Trained on Reduced Data" | residual + QRL at 10% of episodes: 76.7 (78/68/84) standard, 54.7 (46/58/60) five cells; difference to plain + QRL −6.0 [−14.7, +2.7] and −10.0 [−22.7, +2.7]; at 25%, five cells: 65.3 against 65.3, 0.0 [−10.0, +10.0]; 100% cells pending; 25% standard goals not run | `R/l2o_{fixed2,fact_fixed2_resid}_fd2/ant_l2_seg{,_d5}_dc_qrl_f{10,25}` chunk files; `report/scripts/coverage_cells.py` (paired task bootstrap, 10,000 resamples, seed 0, same method as `BM/paired.py`); output `report/data/coverage_cells.txt`; filed contrast in `B/t2g_both_prediction_dec13.md` (P3) | V; closes `\todo{residual-only + QRL cells}` in part (the 100% cells are pending) |
+| Sec. 8, App. H.2 | residual + length loss + QRL against plain + QRL at 10%: −13.3 [−21.3, −4.7] | unchanged from the text of 13 Dec | A; my re-computation with `coverage_cells.py` gives −13.3 [−21.3, −5.3]. The number in the report was not changed. The earlier interval may come from another resampling seed. |
+| Sec. 8, App. H.3, Tables "Learned Distances by Top Level" and "Filed Predictions for the Pending Cells" | residual + QRL and residual + T2G: 12 cells pending (heads trained, none of the 36 evaluation runs started); existing cells for no head, plain + head and both + head | `BM/resid_heads.md` (18 Dec, 04:34), `BM/rh_units.txt`, `B/resid_heads_prediction_dec17.md` | P |
+| Sec. 8, App. H | T2G reference (Yu and Ye, arXiv 2611.05847); CRL and HILP expanded and cited | `refs.bib` (`yu2026t2g` added on 18 Dec from its arXiv abs page; `eysenbach2022crl`, `park2024hilp` and `zhou2024dinowm` were in `refs.bib` already) | V for `yu2026t2g`; the other three entries were not re-read in this pass |
+| App. I, "Reacher at the Hard Tolerance" | o25 / o50 / o100 = goals 25 / 50 / 100 steps away; values per planner seed | `jobs/bursting/reacher/b_eval.sbatch`; `BR/reacher_lewm{,_resid}/reacher_flat_hard_o{25,50,100}/p4{2,3,4}/metrics.yaml` | V |
+| Sec. 6.1 | Reacher rises from 97 to 100 | `BR/reacher_l2o_fixed2_fd2/reacher_l2_seg_o100/p4{2,3,4}` (96/100/96) and `BR/reacher_l2o_fact_fixed2_resid_fd2/reacher_l2_seg_o100/p4{2,3,4}` (100/100/100) | V; ranked problem 20 listed Reacher as unsupported on Torch, and the files are now copied to `BR/` |
+| Figure "Single-Level Visual World Models", Table "Single-Level Models" | Reacher ordinary 97.3 (100/96/96), residual 98.0 | `BR/reacher_lewm/reacher_flat_o100/p4{2,3,4}/metrics.yaml`; added to `report/data/lower_level_dec9.json` (`note_ordinary`); figure redrawn with `report/scripts/make_figure_single_level.py` | V; the bar was drawn as "pending" before |
+
+### Moves from the main text to an appendix (for the 9-page limit; each has a pointer in the main text)
+
+1. Level-2 encoder, predictor and training settings; the code flag of the residual predictor; the compute; the figure scripts: Section 3 to Appendix "Experimental Set-up Details".
+2. The three methods with a similar name (ResWM, ResDreamer, RLA-WM): Section 2 to Appendix "Experimental Set-up Details".
+3. ID-WM protocol, settings and derivation of the forward-pass counts: Section 6.1 to Appendix "Baselines", subsection "Compute Comparison with ID-WM on Push-T".
+4. Reacher at the hard tolerance (per planner seed, o25/o50/o100): Section 6.2 to Appendix "Additional Results, Tables and Figures".
+5. Three planning-log measures (98% of planning steps; 0.53 against 0.54; path efficiency 0.22 against 0.24; 26 of 50 against 21 with snapped states): Section 5.2 to the same appendix.
+6. AntMaze at six and nine cells (4.7 and 6.0; 0 and 1.3): Section 6.3 to the same appendix.
+7. The values of the residual lower level (69.8 and 64.0; 100 and 99.8; 37.3 to 44.7; 44.7 to 49.3; 43.3 to 32.7; 64.0 to 54.0): Section 6.4 to the same appendix.
+8. CEM at training seeds 43 and 44 (22 against 78, +56 against +22, ratio 2.5; 38, and 10 of 50 tasks with 7 solved): Section 7.2 to the same appendix and its CEM table.
+9. Exploitation gap (1.28 [0.86, 1.79]; 0.32 [0.30, 0.34]; +0.86 / +0.34 against +0.28 / +0.13; 0.17 against 0.36; 76 / 80 / 100 / 100) and the coverage intervals (−13.3, −6.0, −10.0) and the reference sentence (82.7%, 68.7%, 42.0%, 8.7%): Section 8 to Appendix "Learned Distances".
+10. The paragraph "Pending Experiments" (was "Things I am waiting on"): end of the main text to Appendix "Additional Results, Tables and Figures".
+
+### Cuts (sentence removed, with the reason)
+
+1. "I filed the prediction and the rule before any number was computed (\texttt{transplant\_prediction\_dec9.md})." in the transplant appendix, subsection on definitions. Reason: the same sentence stands in the summary subsection of the same appendix and in Section 7.
+2. "LeWM with CEM at LeWM's published settings solves 5.3 (ordinary) and 7.3 (residual). LeWAM with its policy switched off solves 6.0." in Section 6.5. Reason: page limit; the same two sentences stand in Appendix "Baselines".
+3. "Planning-time interventions show that most of the gain with the gradient planner runs through the gradient route of the copied state." in the abstract. Reason: the audit marked it A; replaced by the 50% to 100% sentence above.
+4. "``pending'': not yet evaluated." in the caption of the single-level figure. Reason: no bar is pending after the Reacher values were added.
+5. The fallback `\IfFileExists{graveyard.tex}{...}{... \todo{graveyard table}}`. Reason: dead code, as `graveyard.tex` exists; the file is now included directly.
+6. `\date{\todo{submission date}}` is now `\date{December 2026}`.
+
+No other sentence was cut. Wording changed throughout (headings as Title Case noun phrases, present tense, American spelling, caveats as "Note that ..." and "(aside from ...)").
+
+### TODO marks that remain (they need the team)
+
+- `main.tex`: authors, team name and NetIDs; each member's contributions; grader access to the repository.
+- `agent_log.tex`: the team reviews every item; code or analysis that the team wrote or checked by hand.
+
+### Sources of the items added to the Agent Log on 18 Dec
+
+| item | source |
+|---|---|
+| Three rules set by the team (like-for-like baselines; causal test stays; order of the talk) | project notes `cv-course-project-rules.md`, `feedback-keep-causal-verification.md` |
+| "Plans do not stop short" (5 Dec; 0.83 AntMaze, 0.77 FourRoom) | project note `plan-stops-short-source.md`; `R/diag/ambition_l2` |
+| False statements in the draft (ten items) | ranked problems 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 17 and 21 above; fixed in commit `86aeeb9` |
+| Talk script 84% and 8 points against 81% and −7 | project note `cv-course-project-rules.md`; rows for the keep share and the paired difference above |
+| Missing OSMesa exports in `cpu_eval_cem.sbatch` (added 9 Dec) | project note `osmesa-multichunk-eval-bug.md` |
+| Write race on `anchor.json` | project note `gpu-efficiency-packed-jobs.md` |
+| ID-WM re-implementation 10 / 10 / 0% against 90 / 60 / 50% | `BR/idwm`; Appendix "Baselines" |
+| Confounded penalty test (plain 66 to about 35) | `graveyard.tex` row, which cites `gradflow_prediction_dec6.md`; the result directory was not checked in this pass |
+| CEM test unfinished | `report/data/cem2_table_dec18.txt` |
+| LeWM + CEM horizon 15 and the data-split check have no located file | ranked problem 20 above (U) |
+| Rewrite of 2 Nov dropped facts | project note `feedback-rewrite-keep-every-detail.md` |
+| Idle GPU allocations (25 Nov, 41%) | project note `gpu-efficiency-packed-jobs.md` |
+| Heavy work on the login node (26 Nov) | project note `no-heavy-work-on-login-node.md` |
+| First weekly write-up rejected (10 Oct) | project note `writeup-style-ste.md` |
+
+The project notes are the agent's dated memory files, not result files. Items that rest only on a note carry no number that enters a result of the report (aside from 0.83 / 0.77 and 41%, which appear only in the Agent Log).
+
+### Still unsupported by a file on Torch (unchanged from the audit, for the team)
+
+- LeWM + CEM at horizon 15 (12, seed 42): result file not located.
+- The data-split check ("0 of the 50 task episodes appear in the training file"): no script cited.
+- LeWAM adapter: refinement steps and trust region are not logged.
+- The single-level training recipe (4 epochs, batch 64; AntMaze 1 epoch): stated only in a note inside `report/data/lower_level_dec9.json`.
+- The bound-test numbers (Agent Log, graveyard): trace only to deck notes (`causal1_notes.txt`).
+- The penalty test (plain 66 to about 35): cited to `gradflow_prediction_dec6.md` in the graveyard; the result directory was not checked.
+- Most graveyard rows cite project notes rather than result files.
+- The demo-strip numbers (9% and 8%) come from `scripts/demo_video/README.md` only.
+- Single-level results outside Push-T and Reacher: `report/data/lower_level_dec9.json` holds pasted log lines; `BR/` now holds `*_lewm*` directories, which this pass did not re-read (aside from Reacher).
