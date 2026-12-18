@@ -1,0 +1,33 @@
+# ID-WM baseline on Cloud Bursting (CV account csci_ga_2271-2026fa). Dec 11 fidelity pass (DESIGN.md items marked [Dec 11]).
+# Paste ONE block at a time; paste the output to Claude if a block says FAIL or BLOCKED. Code Server: GPUs 0, account
+# csci_ga_2271-2026fa, partition interactive, 1 hour. Terminal -> New Terminal.
+# Jobs in this file: 1 CPU smoke job (n2c48m24, <= 3 h, 0 GPU-hours) and 1 GPU job (one A100, <= 12 h per submission), chained.
+# GPU estimate (DESIGN.md section 4): about 17 A100-h if the narrow low level is selected, about 30 if the wide one is (central case);
+# more if success is low. The job runs the headline rows first; check step 5 after the first submission before resubmitting.
+
+# 1. Code from Torch (one PIN prompt; < 1 MB). The md5 must match the one Claude reported for this kit.
+O="-o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o HostKeyAlgorithms=ssh-ed25519"
+ssh $O js16012@10.32.51.10 'cat /scratch/js16012/burst_kit/burst_idwm.tar.gz' > /scratch/js16012/burst_idwm.tar.gz && md5sum /scratch/js16012/burst_idwm.tar.gz && tar xzvf /scratch/js16012/burst_idwm.tar.gz -C /scratch/js16012 | tail -3
+
+# 2. SD-VAE weights from Hugging Face (about 335 MB; the model ID-WM, NWM and DiT use). Skip if step 3 already says OK for them.
+mkdir -p /scratch/js16012/hf_models/sd-vae-ft-ema && cd /scratch/js16012/hf_models/sd-vae-ft-ema && for f in config.json diffusion_pytorch_model.safetensors; do curl -fL -o $f https://huggingface.co/stabilityai/sd-vae-ft-ema/resolve/main/$f; done; ls -la; sha256sum diffusion_pytorch_model.safetensors
+
+# 3. Checks (paste the output to Claude if anything says BLOCKED). Also lists any ID-WM job still queued from the Dec 10 kit:
+#    cancel those (scancel <id>) before step 4; their outputs (idwm_work/pusht42) are not reused (the new job writes idwm_work/pusht42_v2).
+N=$(cat /proc/sys/kernel/hostname); ssh $N 'bash /scratch/js16012/baselines/idwm/kit/jobs/idwm_check.sh; /opt/slurm/bin/squeue -u $USER -o "%.10i %.24j %.8T %.10M" | grep -E "JOBID|idwm"'
+
+# 3b. ONLY if step 3 says the training file is BLOCKED, and only after the user has approved the 46 GB copy:
+# ssh $O js16012@10.32.51.10 'cat /scratch/js16012/hjepa_home/pusht_expert_train.h5' > /scratch/js16012/hjepa_home/pusht_expert_train.h5 && ls -la /scratch/js16012/hjepa_home/pusht_expert_train.h5
+
+# 4. Submit: smoke (CPU; unit tests, SD-VAE check, rotation check, task files d=25/50, tiny end-to-end) and, chained after it
+#    succeeds, the Push-T seed-42 training + evaluation job (GPU).
+ssh $N 'mkdir -p /scratch/js16012/idwm_work/logs; S=$(/opt/slurm/bin/sbatch --parsable /scratch/js16012/baselines/idwm/kit/jobs/idwm_smoke.sbatch); echo smoke $S; /opt/slurm/bin/sbatch --dependency=afterok:$S /scratch/js16012/baselines/idwm/kit/jobs/idwm_pusht42.sbatch'
+
+# 5. Status (any time; paste the output to Claude). After the first evaluation chunks it prints seconds per solver call per row.
+ssh $N 'bash /scratch/js16012/baselines/idwm/kit/jobs/idwm_status.sh; tail -12 /scratch/js16012/idwm_work/smoke/summary.txt 2>/dev/null'
+
+# 6. ONLY after Claude/the user confirm the GPU-hour projection from step 5 (ID-WM budget about 30 A100-h): resubmit the same job; it
+#    continues where it stopped.
+# ssh $N '/opt/slurm/bin/sbatch /scratch/js16012/baselines/idwm/kit/jobs/idwm_pusht42.sbatch'
+
+# Host-key notes: a CHANGED key for a b-9-... node: ssh-keygen -R $N, rerun, answer yes. A changed key for 10.32.51.10 (Torch): stop and paste it to Claude.
