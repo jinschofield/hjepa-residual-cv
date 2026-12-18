@@ -7,8 +7,8 @@ Pre-registration: /scratch/js16012/tmp/bypass/resid_heads_prediction_dec17.md. T
 | row | mean (planner 42/43/44) | path |
 |---|---|---|
 | residual, no head | 53.3 (52/48/60) | `T/cube_l2o_fact_fixed2_resid_fd2/cube_l2_seg` |
-| residual + QRL | not finished | `T/cube_l2o_fact_fixed2_resid_fd2/cube_l2_seg_dc_qrl` |
-| residual + T2G | not finished | `T/cube_l2o_fact_fixed2_resid_fd2/cube_l2_seg_dc_t2g` |
+| residual + QRL | 52.0 (56/48/52) | `T/cube_l2o_fact_fixed2_resid_fd2/cube_l2_seg_dc_qrl` |
+| residual + T2G | 52.0 (50/48/58) | `T/cube_l2o_fact_fixed2_resid_fd2/cube_l2_seg_dc_t2g` |
 | plain, no head | 44.7 (40/48/46) | `T/cube_l2o_fixed2_fd2/cube_l2_seg` |
 | plain + QRL | 48.0 (38/50/56) | `T/cube_l2o_fixed2_fd2/cube_l2_seg_dc_qrl` |
 | plain + T2G | 44.7 (40/52/42) | `T/cube_l2o_fixed2_fd2/cube_l2_seg_dc_t2g` |
@@ -18,12 +18,12 @@ Pre-registration: /scratch/js16012/tmp/bypass/resid_heads_prediction_dec17.md. T
 
 | paired comparison | difference |
 |---|---|
-| E1: (residual + QRL) - (plain + QRL) | not finished |
-| E2: (residual + QRL) - (residual, no head) | not finished |
-| (both + QRL) - (residual + QRL) | not finished |
-| E1: (residual + T2G) - (plain + T2G) | not finished |
-| E2: (residual + T2G) - (residual, no head) | not finished |
-| (both + T2G) - (residual + T2G) | not finished |
+| E1: (residual + QRL) - (plain + QRL) | +4.0 [-6.7, +14.7] |
+| E2: (residual + QRL) - (residual, no head) | -1.3 [-13.3, +10.0] |
+| (both + QRL) - (residual + QRL) | +7.3 [-3.3, +18.7] |
+| E1: (residual + T2G) - (plain + T2G) | +7.3 [-4.0, +18.7] |
+| E2: (residual + T2G) - (residual, no head) | -1.3 [-12.0, +9.3] |
+| (both + T2G) - (residual + T2G) | +8.7 [-2.0, +19.3] |
 
 ## FourRoom far (3 doors)
 
@@ -99,7 +99,7 @@ Pre-registration: /scratch/js16012/tmp/bypass/resid_heads_prediction_dec17.md. T
 | row | mean (planner 42/43/44) | path |
 |---|---|---|
 | residual, no head | 45.3 (44/40/52) | `T/pusht_l2o_fact_fixed2_resid_fd2/pusht_l2_seg` |
-| residual + QRL | not finished | `T/pusht_l2o_fact_fixed2_resid_fd2/pusht_l2_seg_dc_qrl` |
+| residual + QRL | 41.3 (36/44/44) | `T/pusht_l2o_fact_fixed2_resid_fd2/pusht_l2_seg_dc_qrl` |
 | residual + T2G | not finished | `T/pusht_l2o_fact_fixed2_resid_fd2/pusht_l2_seg_dc_t2g` |
 | plain, no head | 37.3 (44/32/36) | `T/pusht_l2o_fixed2_fd2/pusht_l2_seg` |
 | plain + QRL | 48.0 (48/44/52) | `T/pusht_l2o_fixed2_fd2/pusht_l2_seg_dc_qrl` |
@@ -110,9 +110,9 @@ Pre-registration: /scratch/js16012/tmp/bypass/resid_heads_prediction_dec17.md. T
 
 | paired comparison | difference |
 |---|---|
-| E1: (residual + QRL) - (plain + QRL) | not finished |
-| E2: (residual + QRL) - (residual, no head) | not finished |
-| (both + QRL) - (residual + QRL) | not finished |
+| E1: (residual + QRL) - (plain + QRL) | -6.7 [-16.0, +2.7] |
+| E2: (residual + QRL) - (residual, no head) | -4.0 [-13.3, +6.0] |
+| (both + QRL) - (residual + QRL) | -5.3 [-16.0, +5.3] |
 | E1: (residual + T2G) - (plain + T2G) | not finished |
 | E2: (residual + T2G) - (residual, no head) | not finished |
 | (both + T2G) - (residual + T2G) | not finished |

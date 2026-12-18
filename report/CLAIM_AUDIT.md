@@ -273,3 +273,10 @@ The repository sync found that `report/scripts/make_figures.py` drew Figure 4a f
 - FourRoom residual: 100 -> 99 (files: seven complete runs 100 / 98 / 98 / 98 / 100 / 100 / 100 and two partial runs), as in Section 6.1.
 - Scene: the figure showed the 80-step goals (12 -> 16) under the title "Standard goals". It now shows the default 20-step goals (49 -> 42), which is the comparison the text and the abstract name; the 80-step values stay in the text. The caption says "Scene (default 20-step goals)".
 - The far-goal pattern `ant_l2_seg_d5*` had started to match the learned-distance runs added after 13 Dec; it is now the exact directory. `data/far_goals.json` and panel (b) are unchanged.
+
+## Addendum, 18 Dec 2026 (11:40): first residual-only cells with a learned distance
+Source: `jobs/torch/bm16/resid_heads.md` (copy of `/scratch/js16012/tmp/bypass/bm16/resid_heads.md`, refreshed 18 Dec 11:25), result directories `results/cube_l2o_fact_fixed2_resid_fd2/cube_l2_seg_dc_{qrl,t2g}` and `results/pusht_l2o_fact_fixed2_resid_fd2/pusht_l2_seg_dc_qrl` (training seed 42, planner seeds 42/43/44, 50 tasks each).
+- Cube: residual + QRL 52.0 (56/48/52), residual + T2G 52.0 (50/48/58). E1 = +4.0 [-6.7, +14.7] and +7.3 [-4.0, +18.7]; E2 = -1.3 [-13.3, +10.0] and -1.3 [-12.0, +9.3].
+- Push-T: residual + QRL 41.3 (36/44/44). E1 = -6.7 [-16.0, +2.7]; E2 = -4.0 [-13.3, +6.0]. Residual + T2G: third planner seed not complete.
+- Filed rule (`resid_heads_prediction_dec17.md`): it requires E1 "above" in Cube for at least one head. Neither Cube interval excludes 0, so the rule fails whatever the remaining 27 runs show. Stated in Section 8 and Appendix H.3.
+- Pending: FourRoom far, AntMaze standard, AntMaze five cells, FourRoom standard (both heads) and Push-T with T2G.

@@ -558,7 +558,7 @@ I test the following predictions, each filed before its runs (Appendix~\ref{app:
 \begin{itemize}
   \item \textbf{Exploitation gap.} I score the imagined endpoint of each chosen plan and the real state that the agent reaches with the same QRL head, and I define the gap as how much closer to the goal the imagined endpoint looks (training seed 42, planner seed 42, 50 tasks). The premise holds, as imagined endpoints are optimistic. However, the prediction of a larger gap for \plain\ is not confirmed: \plain\ minus \resid\ is $+0.42$ [$-0.09$, $+1.00$] in AntMaze and $-0.02$ [$-0.05$, $0.00$] in FourRoom (paired bootstrap 95\% intervals).
   \item \textbf{Success with a weaker distance.} QRL heads are trained on 100\%, 25\% and 10\% of the training episodes (AntMaze, training seed 42). The premise of the prediction fails, as \plain\ + QRL does not degrade (82.7\% with 100\% and with 10\% of the episodes). \resid\ alone + QRL at 10\% is not shown to differ from \plain\ + QRL, and its cells at 100\% are pending.
-  \item \textbf{The residual-only model with a learned distance (filed 17 Dec) is pending.} The heads are trained, although none of the 36 evaluation runs has started.
+  \item \textbf{The residual-only model with a learned distance (filed 17 Dec) is partly evaluated.} In Cube, \resid\ + head is not shown to differ from \plain\ + head ($+4.0$ [$-6.7$, $+14.7$] with QRL, $+7.3$ [$-4.0$, $+18.7$] with T2G). Thus the Cube condition of the filed rule is not met (Appendix~\ref{app:residheads}); the other settings are pending.
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------
@@ -791,7 +791,7 @@ Note that the two counts are forward passes of models of different size, meaning
 \label{app:residheads}
 
 This appendix supports Section~\ref{sec:learneddist}.
-It holds the values of the two finished tests and the filed predictions of the pending test.
+It holds the values of the two finished tests, and the filed predictions and first results of the third test.
 
 \subsection{Exploitation Gap}
 For each chosen plan, I score the imagined endpoint and the real state that the agent reaches with the same QRL head.
@@ -825,15 +825,20 @@ The test was filed on 17 Dec, before any of its jobs was submitted (\texttt{resi
   \item Filed rule. The residual predictor alone carries the gain with heads if E1 is ``above'' in Cube and in FourRoom far for at least one kind of head each, and E1 is ``below'' in at most one of the other settings.
   \item Also filed (E2). \resid\ + head is above \resid\ alone in FourRoom far and in both AntMaze settings, and within 5 points in Cube, Push-T and FourRoom at standard goals.
 \end{itemize}
-On 18 Dec, the eight heads for full data are trained.
-However, none of the 36 evaluation runs (6 settings $\times$ 2 heads $\times$ 3 planner seeds) has started.
+On 18 Dec, the eight heads for full data are trained, and 9 of the 36 evaluation runs (6 settings $\times$ 2 heads $\times$ 3 planner seeds) are complete.
+Cube is complete for both heads, and Push-T is complete for QRL.
+\begin{itemize}
+  \item Cube. E1 is $+4.0$ [$-6.7$, $+14.7$] with QRL and $+7.3$ [$-4.0$, $+18.7$] with T2G, meaning \resid\ + head is not shown to differ from \plain\ + head. E2 is $-1.3$ [$-13.3$, $+10.0$] with QRL and $-1.3$ [$-12.0$, $+9.3$] with T2G, within 5 points as filed.
+  \item Push-T. E1 with QRL is $-6.7$ [$-16.0$, $+2.7$], and E2 is $-4.0$ [$-13.3$, $+6.0$]. The interval of E1 includes 0, meaning E1 is not ``below''.
+  \item Filed rule. The rule requires E1 to be ``above'' in Cube for at least one kind of head. Neither Cube interval excludes 0. Thus the rule fails, whatever the remaining cells show.
+\end{itemize}
 Table~\ref{tab:residheads} shows the cells that exist and marks the others ``pending''.
 Table~\ref{tab:residheadspred} gives the filed predictions.
 The only \resid\ + QRL cells that exist use heads trained on reduced data (the coverage study of Section~\ref{sec:learneddist}), and Table~\ref{tab:coverage} lists them.
 
 \begin{table}[!htb]
   \centering\small
-  \caption{\textbf{Learned Distances by Top Level.} The values are tasks solved (\%) at training seed 42, as the mean over planner seeds 42/43/44, on 50 tasks. ``both'' is \resid\ + length loss (the companion project's model), shown as context. ``pending'' means that the head is trained and the evaluation has not started. Source: \texttt{/scratch/js16012/tmp/bypass/bm16/resid\_heads.md} (18 Dec, 04:34), which names the result directory of each cell.}
+  \caption{\textbf{Learned Distances by Top Level.} The values are tasks solved (\%) at training seed 42, as the mean over planner seeds 42/43/44, on 50 tasks. ``both'' is \resid\ + length loss (the companion project's model), shown as context. ``pending'' means that the head is trained and the evaluation is not complete. Source: \texttt{jobs/torch/bm16/resid\_heads.md} (refreshed 18 Dec, 11:25, from \texttt{/scratch/js16012/tmp/bypass/bm16}), which names the result directory of each cell.}
   \label{tab:residheads}
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lccccccccc}
@@ -841,11 +846,11 @@ The only \resid\ + QRL cells that exist use heads trained on reduced data (the c
      & \multicolumn{3}{c}{\plain} & \multicolumn{3}{c}{\resid} & \multicolumn{3}{c}{both} \\
     Setting & no head & + QRL & + T2G & no head & + QRL & + T2G & no head & + QRL & + T2G \\
     \midrule
-    Cube & 44.7 & 48.0 & 44.7 & 53.3 & pending & pending & 64.0 & 59.3 & 60.7 \\
+    Cube & 44.7 & 48.0 & 44.7 & 53.3 & 52.0 & 52.0 & 64.0 & 59.3 & 60.7 \\
     FourRoom far (3 doors) & 1.3 & 45.3 & 39.3 & 24.0 & pending & pending & 68.0 & 62.7 & 99.3 \\
     AntMaze, standard goals & 42.0 & 82.7 & 78.0 & 51.3 & pending & pending & 72.7 & 77.3 & 68.7 \\
     AntMaze far (5 cells) & 8.7 & 68.7 & 68.7 & 5.3 & pending & pending & 28.7 & 56.7 & 59.3 \\
-    Push-T & 37.3 & 48.0 & 48.7 & 45.3 & pending & pending & 43.3 & 36.0 & 39.3 \\
+    Push-T & 37.3 & 48.0 & 48.7 & 45.3 & 41.3 & pending & 43.3 & 36.0 & 39.3 \\
     FourRoom, standard goals & 67.3 & 100.0 & 100.0 & 98.7 & pending & pending & 100.0 & 100.0 & 100.0 \\
     \bottomrule
   \end{tabular}
@@ -853,7 +858,7 @@ The only \resid\ + QRL cells that exist use heads trained on reduced data (the c
 
 \begin{table}[!htb]
   \centering\small
-  \caption{\textbf{Filed Predictions for the Pending Cells.} The predictions were filed on 17 Dec. The range is the predicted share of tasks solved (\%). The second entry states whether \resid\ + head is predicted to be above \plain\ + head, with the filed probability. Source: \texttt{resid\_heads\_prediction\_dec17.md}.}
+  \caption{\textbf{Filed Predictions for the Residual-Only Cells.} The predictions were filed on 17 Dec. The range is the predicted share of tasks solved (\%). The second entry states whether \resid\ + head is predicted to be above \plain\ + head, with the filed probability. Source: \texttt{resid\_heads\_prediction\_dec17.md}.}
   \label{tab:residheadspred}
   \begin{tabular}{lp{5.6cm}p{5.6cm}}
     \toprule
@@ -919,7 +924,7 @@ The following values complete Section~\ref{sec:cem} (FourRoom, planner seed 42, 
 \end{itemize}
 
 \paragraph{Pending Experiments.}
-The residual-only cells with a learned distance are pending (Section~\ref{sec:learneddist}, Appendix~\ref{app:residheads}).
+The residual-only cells with a learned distance are pending aside from Cube and Push-T with QRL (Section~\ref{sec:learneddist}, Appendix~\ref{app:residheads}).
 The following are not run and not queued: (1) CEM in Push-T and Cube and the rest of FourRoom seed 44 (Section~\ref{sec:cem}), (2) the two properties in the single-level models (Section~\ref{sec:single}), and (3) training seeds 43 and 44 for the Push-T and Cube cells of Table~\ref{tab:lower}.
 
 \paragraph{Reacher at the Hard Tolerance.}
