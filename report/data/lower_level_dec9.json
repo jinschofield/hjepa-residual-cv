@@ -58,7 +58,11 @@
   ]
  },
  "Reacher": {
-  "ordinary": null,
+  "ordinary": [
+   100,
+   96,
+   96
+  ],
   "residual": [
    100,
    96,
@@ -104,6 +108,7 @@
     86
    ]
   ],
-  "note_hard": "Bursting logs evlh_reacher_lewm_68148 (ordinary) and evlh_reacher_lewm_resid_68149 (residual), pasted by the user 10 Dec"
+  "note_hard": "Bursting logs evlh_reacher_lewm_68148 (ordinary) and evlh_reacher_lewm_resid_68149 (residual), pasted by the user 10 Dec",
+  "note_ordinary": "standard tolerance o100, added 18 Dec from /scratch/js16012/burst_results/reacher_lewm/reacher_flat_o100/p4{2,3,4}/metrics.yaml (success_rate 100/96/96)"
  }
 }
