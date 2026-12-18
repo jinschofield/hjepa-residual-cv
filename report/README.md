@@ -1,10 +1,47 @@
-# CV final report
+# The report of the CV project
 
-- `main.tex` is the report. `agent_log.tex` (Agent Log) and `graveyard.tex` (Graveyard of Ideas) are its first two appendices. `refs.bib` is `docs/references.bib` plus the entries added for this report.
-- Build: `/scratch/js16012/bin/tectonic -X compile main.tex` (writes `main.pdf`). The main text ends on page 9, and the references start on page 10.
-- Figures: `/scratch/js16012/envs/hjepa/bin/python report/scripts/make_figures.py` from the repository root. The script reads the result trees under `$HJEPA_HOME/results` and the small JSON files in `data/`, and writes the PDFs in `figures/` plus the values it used (`data/far_goals.json`, `data/causal.json`, `data/properties.json`). `make_figures_extra.py` draws the schematic, the demo strip, the overshoot curves and the open-loop error figure. `make_figure_single_level.py` redraws only `figures/single_level.pdf` from `data/lower_level_dec9.json`.
-- `data/lower_level_dec9.json` holds the single-level results from the Bursting run logs of 9 Dec. Those logs are not on Torch. The Reacher values of the ordinary model were added on 18 Dec from the result files copied to `/scratch/js16012/burst_results`.
-- `scripts/coverage_cells.py` computes the reduced-data QRL cells and their paired bootstrap intervals from the result files. Its output is `data/coverage_cells.txt`. `data/cem2_table_dec18.txt` is the output of the CEM table script on 18 Dec.
-- `CLAIM_AUDIT.md` traces each number of the report to its file (audit of 13 Dec). Its addendum of 18 Dec lists the new numbers with their sources, every move from the main text to an appendix, and every cut.
+This folder holds the report, its figures, the scripts that draw them and the small data files that they read.
+Paths in this file are relative to this folder, unless stated otherwise.
+
+## What are the files of the report?
+
+- `main.tex` is the report, and `main.pdf` is its build. The main text ends on page 9, and the references start on page 10.
+- `agent_log.tex` (Appendix A, the Agent Log) and `graveyard.tex` (Appendix B, the Graveyard of Ideas) are its first two appendices. Appendices C to I are in `main.tex`.
+- `refs.bib` is `docs/references.bib` of the repository plus the entries added for this report.
+- `CLAIM_AUDIT.md` traces each number of the report to its file (audit of 13 Dec). Its addendum of 18 Dec lists (1) the new numbers with their sources, (2) every move from the main text to an appendix, and (3) every cut.
 - `scripts/style_diff_check.py` checks that a rewrite dropped no number, citation or label. Its last output is `style_diff_check.txt`.
-- Red `[TODO: ...]` marks text that the team still owes: authors and NetIDs, individual contributions, grader access, and two items in the Agent Log.
+
+Note that red `[TODO: ...]` marks text that is still owed: authors and NetIDs, individual contributions, grader access, and two items in the Agent Log.
+
+## How do I build the report?
+
+The following command writes `main.pdf`.
+
+    /scratch/js16012/bin/tectonic -X compile main.tex
+
+## Which script draws each figure?
+
+I run the figure scripts from the repository root with `/scratch/js16012/envs/hjepa/bin/python`.
+They read the result trees under `$HJEPA_HOME/results` and the small JSON files in `data/`, and they write the PDFs in `figures/`.
+
+| Figure | File | Script | Inputs |
+|---|---|---|---|
+| 1 | `figures/schematic.pdf` | `scripts/make_figures_extra.py` | none (drawn) |
+| 2 | `figures/demo_strip.pdf` | `scripts/make_figures_extra.py` | the video `demo_task30.mp4`, which `scripts/demo_video/render_video.py` of the repository renders and which is not in the repository |
+| 3 | `figures/properties.pdf` | `scripts/make_figures.py` | `data/anchor_k_<env>.json`, `data/fws_corr_dec9.json` |
+| 4 | `figures/success.pdf` | `scripts/make_figures.py` | panel (a): values typed into the script with their source; panel (b): the result trees |
+| 5 | `figures/causal.pdf` | `scripts/make_figures.py` | the result trees |
+| 6 | `figures/correlations.pdf` | `scripts/make_figures.py` | `data/fws_corr_dec9.json` |
+| 7 | `figures/single_level.pdf` | `scripts/make_figures.py`, or `scripts/make_figure_single_level.py` for this figure alone | `data/lower_level_dec9.json` |
+| 8 | `figures/overshoot_curves.pdf` | `scripts/make_figures_extra.py` | `data/anchor_k_<env>.json` |
+| 9 | `figures/error_growth.pdf` | `scripts/make_figures_extra.py` | `data/compose2.json` |
+
+`scripts/make_figures.py` also writes the values that it used: `data/far_goals.json`, `data/causal.json` and `data/properties.json`.
+
+## What are the other data files?
+
+- `data/lower_level_dec9.json` holds the single-level results from the Bursting run logs of 9 Dec. Those logs are not on Torch. The Reacher values of the ordinary model were added on 18 Dec from the result files copied to `/scratch/js16012/burst_results`.
+- `scripts/coverage_cells.py` computes the cells of the QRL heads trained on reduced data, with their paired bootstrap intervals, from the result files. Its output is `data/coverage_cells.txt`.
+- `data/cem2_table_dec18.txt` is the output of the CEM table script (`jobs/torch/cem2_table.py` of the repository) on 18 Dec.
+
+The README at the repository root maps each result of the report to its code and its job scripts.
