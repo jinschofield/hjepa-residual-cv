@@ -34,11 +34,12 @@ def metric(path):
 
 # ---------- Figure 1: success, near goals (deck numbers) and far goals (result files) ----------
 # Near goals: means over 3 training x 3 planner seeds x 50 tasks (AntMaze to Cube), 1 training seed (Scene, Reacher).
+# FourRoom residual: 99 (seven complete runs 100/98/98/98/100/100/100 and two partial). Scene: default 20-step goals, 49.3 -> 42.0.
 # Source: advisor deck slide "Fix 1: the residual predictor" (notes), computed from results/<arm>_fd2/<env>_l2_seg/p*/metrics.yaml.
-NEAR = {"AntMaze": (35, 49), "FourRoom": (70, 100), "Push-T": (39, 48), "Cube": (43, 56), "Scene": (12, 16), "Reacher": (97, 100)}
+NEAR = {"AntMaze": (35, 49), "FourRoom": (70, 99), "Push-T": (39, 48), "Cube": (43, 56), "Scene": (49, 42), "Reacher": (97, 100)}
 # Far goals: training seed 42, planner seeds 42/43/44.
 FAR = {"FourRoom\n(3 doors)": ("fourroom_{}_fd2/cpu_c3", "fourroom_hjepa_l2/cpu_flat_c3"),
-       "AntMaze\n(5 cells)": ("{}_fd2/ant_l2_seg_d5*", None)}
+       "AntMaze\n(5 cells)": ("{}_fd2/ant_l2_seg_d5", None)}
 ARMS = [("l2o_fixed2", "plain", PLAIN), ("l2o_rand_uni", "length loss alone", TEAL),
         ("l2o_fact_fixed2_resid", "residual alone", RESID), ("l2o_fact_uni_resid", "residual + length loss", NAVY)]
 far = {}
@@ -60,8 +61,8 @@ for i, (e, (a, b)) in enumerate(NEAR.items()):
     ax[0].plot([i - 0.15, i + 0.15], [a, b], color="#6B7480", lw=1.2, zorder=1)
     ax[0].scatter([i - 0.15], [a], color=PLAIN, s=28, zorder=2)
     ax[0].scatter([i + 0.15], [b], color=RESID, s=28, zorder=2)
-    ax[0].text(i - 0.15, a - 9, "%d" % a, ha="center", fontsize=7)
-    ax[0].text(i + 0.15, b + 3, "%d" % b, ha="center", fontsize=7)
+    ax[0].text(i - 0.15, a - 9 if a <= b else a + 3, "%d" % a, ha="center", fontsize=7)
+    ax[0].text(i + 0.15, b + 3 if a <= b else b - 9, "%d" % b, ha="center", fontsize=7)
 ax[0].set_xticks(x, list(NEAR), fontsize=7.5); ax[0].set_ylim(0, 110); ax[0].set_ylabel("tasks solved (%)")
 ax[0].set_title("(a) Standard goals: plain vs residual", fontsize=9, loc="left")
 ax[0].scatter([], [], color=PLAIN, label="plain"); ax[0].scatter([], [], color=RESID, label="residual"); ax[0].legend(frameon=False, fontsize=7, loc="center right")

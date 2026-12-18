@@ -267,3 +267,9 @@ The project notes are the agent's dated memory files, not result files. Items th
 - Most graveyard rows cite project notes rather than result files.
 - The demo-strip numbers (9% and 8%) come from `scripts/demo_video/README.md` only.
 - Single-level results outside Push-T and Reacher: `report/data/lower_level_dec9.json` holds pasted log lines; `BR/` now holds `*_lewm*` directories, which this pass did not re-read (aside from Reacher).
+
+## Addendum, 18 Dec 2026 (06:20): Figure 4a aligned with Section 6.1
+The repository sync found that `report/scripts/make_figures.py` drew Figure 4a from constants that disagreed with the text.
+- FourRoom residual: 100 -> 99 (files: seven complete runs 100 / 98 / 98 / 98 / 100 / 100 / 100 and two partial runs), as in Section 6.1.
+- Scene: the figure showed the 80-step goals (12 -> 16) under the title "Standard goals". It now shows the default 20-step goals (49 -> 42), which is the comparison the text and the abstract name; the 80-step values stay in the text. The caption says "Scene (default 20-step goals)".
+- The far-goal pattern `ant_l2_seg_d5*` had started to match the learned-distance runs added after 13 Dec; it is now the exact directory. `data/far_goals.json` and panel (b) are unchanged.
