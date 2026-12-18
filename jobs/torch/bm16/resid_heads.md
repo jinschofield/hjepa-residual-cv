@@ -1,0 +1,142 @@
+# Residual-only model with learned distances (Dec 17-18 2026)
+
+Pre-registration: /scratch/js16012/tmp/bypass/resid_heads_prediction_dec17.md. Training seed 42, 50 tasks, success %, mean (planner 42/43/44). QRL is added to the model cost (weight 1, power 2); T2G replaces it (power 1). Paired bootstrap over tasks (10,000 resamples): difference in points with a 95% interval; * = interval excludes 0. T = /scratch/js16012/hjepa_home/results/, B = /scratch/js16012/burst_results/.
+
+## Cube
+
+| row | mean (planner 42/43/44) | path |
+|---|---|---|
+| residual, no head | 53.3 (52/48/60) | `T/cube_l2o_fact_fixed2_resid_fd2/cube_l2_seg` |
+| residual + QRL | not finished | `T/cube_l2o_fact_fixed2_resid_fd2/cube_l2_seg_dc_qrl` |
+| residual + T2G | not finished | `T/cube_l2o_fact_fixed2_resid_fd2/cube_l2_seg_dc_t2g` |
+| plain, no head | 44.7 (40/48/46) | `T/cube_l2o_fixed2_fd2/cube_l2_seg` |
+| plain + QRL | 48.0 (38/50/56) | `T/cube_l2o_fixed2_fd2/cube_l2_seg_dc_qrl` |
+| plain + T2G | 44.7 (40/52/42) | `T/cube_l2o_fixed2_fd2/cube_l2_seg_dc_t2g` |
+| both, no head | 64.0 (62/58/72) | `T/cube_l2o_fact_uni_resid_fd2/cube_l2_seg` |
+| both + QRL | 59.3 (58/64/56) | `T/cube_l2o_fact_uni_resid_fd2/cube_l2_seg_dc_qrl` |
+| both + T2G | 60.7 (56/62/64) | `T/cube_l2o_fact_uni_resid_fd2/cube_l2_seg_dc_t2g` |
+
+| paired comparison | difference |
+|---|---|
+| E1: (residual + QRL) - (plain + QRL) | not finished |
+| E2: (residual + QRL) - (residual, no head) | not finished |
+| (both + QRL) - (residual + QRL) | not finished |
+| E1: (residual + T2G) - (plain + T2G) | not finished |
+| E2: (residual + T2G) - (residual, no head) | not finished |
+| (both + T2G) - (residual + T2G) | not finished |
+
+## FourRoom far (3 doors)
+
+| row | mean (planner 42/43/44) | path |
+|---|---|---|
+| residual, no head | 24.0 (22/28/22) | `T/fourroom_l2o_fact_fixed2_resid_fd2/cpu_c3` |
+| residual + QRL | not finished | `T/fourroom_l2o_fact_fixed2_resid_fd2/far_c3_dc_qrl` |
+| residual + T2G | not finished | `T/fourroom_l2o_fact_fixed2_resid_fd2/far_c3_dc_t2g` |
+| plain, no head | 1.3 (2/2/0) | `T/fourroom_l2o_fixed2_fd2/cpu_c3` |
+| plain + QRL | 45.3 (48/42/46) | `B/fourroom_l2o_fixed2_fd2/far_c3_dc_qrl` |
+| plain + T2G | 39.3 (40/40/38) | `T/fourroom_l2o_fixed2_fd2/far_c3_dc_t2g` |
+| both, no head | 68.0 (74/60/70) | `T/fourroom_l2o_fact_uni_resid_fd2/cpu_c3` |
+| both + QRL | 62.7 (58/58/72) | `T/fourroom_l2o_fact_uni_resid_fd2/far_c3_dc_qrl` |
+| both + T2G | 99.3 (100/100/98) | `T/fourroom_l2o_fact_uni_resid_fd2/far_c3_dc_t2g` |
+
+| paired comparison | difference |
+|---|---|
+| E1: (residual + QRL) - (plain + QRL) | not finished |
+| E2: (residual + QRL) - (residual, no head) | not finished |
+| (both + QRL) - (residual + QRL) | not finished |
+| E1: (residual + T2G) - (plain + T2G) | not finished |
+| E2: (residual + T2G) - (residual, no head) | not finished |
+| (both + T2G) - (residual + T2G) | not finished |
+
+## AntMaze normal
+
+| row | mean (planner 42/43/44) | path |
+|---|---|---|
+| residual, no head | 51.3 (46/52/56) | `T/l2o_fact_fixed2_resid_fd2/ant_l2_seg` |
+| residual + QRL | not finished | `T/l2o_fact_fixed2_resid_fd2/ant_l2_seg_dc_qrl_f100` |
+| residual + T2G | not finished | `T/l2o_fact_fixed2_resid_fd2/ant_l2_seg_dc_t2g` |
+| plain, no head | 42.0 (50/38/38) | `T/l2o_fixed2_fd2/ant_l2_seg` |
+| plain + QRL | 82.7 (82/82/84) | `B/l2o_fixed2_fd2/ant_l2_seg_dc_qrl` |
+| plain + T2G | 78.0 (68/86/80) | `T/l2o_fixed2_fd2/ant_l2_seg_dc_t2g` |
+| both, no head | 72.7 (80/66/72) | `T/l2o_fact_uni_resid_fd2/ant_l2_seg` |
+| both + QRL | 77.3 (76/84/72) | `T/l2o_fact_uni_resid_fd2/ant_l2_seg_dc_qrl` |
+| both + T2G | 68.7 (64/68/74) | `T/l2o_fact_uni_resid_fd2/ant_l2_seg_dc_t2g` |
+
+| paired comparison | difference |
+|---|---|
+| E1: (residual + QRL) - (plain + QRL) | not finished |
+| E2: (residual + QRL) - (residual, no head) | not finished |
+| (both + QRL) - (residual + QRL) | not finished |
+| E1: (residual + T2G) - (plain + T2G) | not finished |
+| E2: (residual + T2G) - (residual, no head) | not finished |
+| (both + T2G) - (residual + T2G) | not finished |
+
+## AntMaze far 5 cells
+
+| row | mean (planner 42/43/44) | path |
+|---|---|---|
+| residual, no head | 5.3 (6/4/6) | `T/l2o_fact_fixed2_resid_fd2/ant_l2_seg_d5` |
+| residual + QRL | not finished | `T/l2o_fact_fixed2_resid_fd2/ant_l2_seg_d5_dc_qrl_f100` |
+| residual + T2G | not finished | `T/l2o_fact_fixed2_resid_fd2/ant_l2_seg_d5_dc_t2g` |
+| plain, no head | 8.7 (8/10/8) | `T/l2o_fixed2_fd2/ant_l2_seg_d5` |
+| plain + QRL | 68.7 (66/72/68) | `B/l2o_fixed2_fd2/ant_l2_seg_d5_dc_qrl` |
+| plain + T2G | 68.7 (70/60/76) | `T/l2o_fixed2_fd2/ant_l2_seg_d5_dc_t2g` |
+| both, no head | 28.7 (32/30/24) | `T/l2o_fact_uni_resid_fd2/ant_l2_seg_d5` |
+| both + QRL | 56.7 (52/52/66) | `T/l2o_fact_uni_resid_fd2/ant_l2_seg_d5_dc_qrl` |
+| both + T2G | 59.3 (60/62/56) | `T/l2o_fact_uni_resid_fd2/ant_l2_seg_d5_dc_t2g` |
+
+| paired comparison | difference |
+|---|---|
+| E1: (residual + QRL) - (plain + QRL) | not finished |
+| E2: (residual + QRL) - (residual, no head) | not finished |
+| (both + QRL) - (residual + QRL) | not finished |
+| E1: (residual + T2G) - (plain + T2G) | not finished |
+| E2: (residual + T2G) - (residual, no head) | not finished |
+| (both + T2G) - (residual + T2G) | not finished |
+
+## Push-T
+
+| row | mean (planner 42/43/44) | path |
+|---|---|---|
+| residual, no head | 45.3 (44/40/52) | `T/pusht_l2o_fact_fixed2_resid_fd2/pusht_l2_seg` |
+| residual + QRL | not finished | `T/pusht_l2o_fact_fixed2_resid_fd2/pusht_l2_seg_dc_qrl` |
+| residual + T2G | not finished | `T/pusht_l2o_fact_fixed2_resid_fd2/pusht_l2_seg_dc_t2g` |
+| plain, no head | 37.3 (44/32/36) | `T/pusht_l2o_fixed2_fd2/pusht_l2_seg` |
+| plain + QRL | 48.0 (48/44/52) | `T/pusht_l2o_fixed2_fd2/pusht_l2_seg_dc_qrl` |
+| plain + T2G | 48.7 (46/54/46) | `T/pusht_l2o_fixed2_fd2/pusht_l2_seg_dc_t2g` |
+| both, no head | 43.3 (44/42/44) | `T/pusht_l2o_fact_uni_resid_fd2/pusht_l2_seg` |
+| both + QRL | 36.0 (38/38/32) | `T/pusht_l2o_fact_uni_resid_fd2/pusht_l2_seg_dc_qrl` |
+| both + T2G | 39.3 (50/32/36) | `T/pusht_l2o_fact_uni_resid_fd2/pusht_l2_seg_dc_t2g` |
+
+| paired comparison | difference |
+|---|---|
+| E1: (residual + QRL) - (plain + QRL) | not finished |
+| E2: (residual + QRL) - (residual, no head) | not finished |
+| (both + QRL) - (residual + QRL) | not finished |
+| E1: (residual + T2G) - (plain + T2G) | not finished |
+| E2: (residual + T2G) - (residual, no head) | not finished |
+| (both + T2G) - (residual + T2G) | not finished |
+
+## FourRoom normal
+
+| row | mean (planner 42/43/44) | path |
+|---|---|---|
+| residual, no head | 98.7 (98/98/100) | `T/fourroom_l2o_fact_fixed2_resid_fd2/fourroom_l2_seg` |
+| residual + QRL | not finished | `T/fourroom_l2o_fact_fixed2_resid_fd2/fourroom_l2_seg_dc_qrl` |
+| residual + T2G | not finished | `T/fourroom_l2o_fact_fixed2_resid_fd2/fourroom_l2_seg_dc_t2g` |
+| plain, no head | 67.3 (64/68/70) | `T/fourroom_l2o_fixed2_fd2/fourroom_l2_seg` |
+| plain + QRL | 100.0 (100/100/100) | `B/fourroom_l2o_fixed2_fd2/fourroom_l2_seg_dc_qrl` |
+| plain + T2G | 100.0 (100/100/100) | `T/fourroom_l2o_fixed2_fd2/fourroom_l2_seg_dc_t2g` |
+| both, no head | 100.0 (100/100/100) | `T/fourroom_l2o_fact_uni_resid_fd2/fourroom_l2_seg` |
+| both + QRL | 100.0 (100/100/100) | `T/fourroom_l2o_fact_uni_resid_fd2/fourroom_l2_seg_dc_qrl` |
+| both + T2G | 100.0 (100/100/100) | `T/fourroom_l2o_fact_uni_resid_fd2/fourroom_l2_seg_dc_t2g` |
+
+| paired comparison | difference |
+|---|---|
+| E1: (residual + QRL) - (plain + QRL) | not finished |
+| E2: (residual + QRL) - (residual, no head) | not finished |
+| (both + QRL) - (residual + QRL) | not finished |
+| E1: (residual + T2G) - (plain + T2G) | not finished |
+| E2: (residual + T2G) - (residual, no head) | not finished |
+| (both + T2G) - (residual + T2G) | not finished |
+
