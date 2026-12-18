@@ -1,0 +1,212 @@
+{
+ "plain/_ts42": {
+  "arm": "pusht_l2o_fixed2",
+  "n_items": 30000,
+  "n_pairs": 12590,
+  "z_thr": 0.7221977114677429,
+  "s_thr": 17.663606643676758,
+  "real_latent": {
+   "median": NaN,
+   "pooled": 0.7862110137939453,
+   "mean": NaN
+  },
+  "model_latent": {
+   "median": NaN,
+   "pooled": 0.8047381043434143,
+   "mean": NaN
+  },
+  "real_xy": {
+   "median": 1.0,
+   "pooled": 0.9747821757775192,
+   "mean": 1.2119540691533661
+  },
+  "n_pairs_xy": 9678,
+  "start_dist_over_step": 0.1509789526462555,
+  "control_real_latent": {
+   "median": NaN,
+   "pooled": 0.7285245060920715,
+   "mean": NaN
+  },
+  "control_model_latent": {
+   "median": NaN,
+   "pooled": 0.7304502129554749,
+   "mean": NaN
+  },
+  "n_control": 30000
+ },
+ "plain/_ts43": {
+  "arm": "pusht_l2o_fixed2_ts43",
+  "n_items": 30000,
+  "n_pairs": 12628,
+  "z_thr": 0.7226267457008362,
+  "s_thr": 17.66596031188965,
+  "real_latent": {
+   "median": NaN,
+   "pooled": 0.7816997170448303,
+   "mean": NaN
+  },
+  "model_latent": {
+   "median": NaN,
+   "pooled": 0.8030797839164734,
+   "mean": NaN
+  },
+  "real_xy": {
+   "median": 1.0,
+   "pooled": 0.9722305177029107,
+   "mean": 1.1395431763936241
+  },
+  "n_pairs_xy": 9702,
+  "start_dist_over_step": 0.15043865144252777,
+  "control_real_latent": {
+   "median": NaN,
+   "pooled": 0.723124086856842,
+   "mean": NaN
+  },
+  "control_model_latent": {
+   "median": NaN,
+   "pooled": 0.7310078740119934,
+   "mean": NaN
+  },
+  "n_control": 30000
+ },
+ "plain/_ts44": {
+  "arm": "pusht_l2o_fixed2_ts44",
+  "n_items": 30000,
+  "n_pairs": 12636,
+  "z_thr": 0.7026326656341553,
+  "s_thr": 17.65727996826172,
+  "real_latent": {
+   "median": NaN,
+   "pooled": 0.7768204212188721,
+   "mean": NaN
+  },
+  "model_latent": {
+   "median": NaN,
+   "pooled": 0.7983656525611877,
+   "mean": NaN
+  },
+  "real_xy": {
+   "median": 1.0,
+   "pooled": 0.9663738319493063,
+   "mean": 1.1150517575484047
+  },
+  "n_pairs_xy": 9744,
+  "start_dist_over_step": 0.15136975049972534,
+  "control_real_latent": {
+   "median": NaN,
+   "pooled": 0.7224970459938049,
+   "mean": NaN
+  },
+  "control_model_latent": {
+   "median": NaN,
+   "pooled": 0.7284932732582092,
+   "mean": NaN
+  },
+  "n_control": 30000
+ },
+ "resid/_ts42": {
+  "arm": "pusht_l2o_fact_fixed2_resid",
+  "n_items": 30000,
+  "n_pairs": 11764,
+  "z_thr": 0.5919548273086548,
+  "s_thr": 17.384122848510742,
+  "real_latent": {
+   "median": NaN,
+   "pooled": 0.8009445071220398,
+   "mean": NaN
+  },
+  "model_latent": {
+   "median": NaN,
+   "pooled": 0.8038225769996643,
+   "mean": NaN
+  },
+  "real_xy": {
+   "median": 1.0,
+   "pooled": 0.9721856408498885,
+   "mean": 1.3759052918100152
+  },
+  "n_pairs_xy": 9140,
+  "start_dist_over_step": 0.1727367639541626,
+  "control_real_latent": {
+   "median": NaN,
+   "pooled": 0.7466347217559814,
+   "mean": NaN
+  },
+  "control_model_latent": {
+   "median": NaN,
+   "pooled": 0.7737337350845337,
+   "mean": NaN
+  },
+  "n_control": 30000
+ },
+ "resid/_ts43": {
+  "arm": "pusht_l2o_fact_fixed2_resid_ts43",
+  "n_items": 30000,
+  "n_pairs": 11948,
+  "z_thr": 0.5369472503662109,
+  "s_thr": 17.367212295532227,
+  "real_latent": {
+   "median": NaN,
+   "pooled": 0.8031350374221802,
+   "mean": NaN
+  },
+  "model_latent": {
+   "median": NaN,
+   "pooled": 0.8092965483665466,
+   "mean": NaN
+  },
+  "real_xy": {
+   "median": 1.0,
+   "pooled": 0.9588986770951144,
+   "mean": 1.2069721187295275
+  },
+  "n_pairs_xy": 9233,
+  "start_dist_over_step": 0.17131954431533813,
+  "control_real_latent": {
+   "median": NaN,
+   "pooled": 0.7449539303779602,
+   "mean": NaN
+  },
+  "control_model_latent": {
+   "median": NaN,
+   "pooled": 0.7778855562210083,
+   "mean": NaN
+  },
+  "n_control": 30000
+ },
+ "resid/_ts44": {
+  "arm": "pusht_l2o_fact_fixed2_resid_ts44",
+  "n_items": 30000,
+  "n_pairs": 10967,
+  "z_thr": 0.6261044144630432,
+  "s_thr": 17.37955093383789,
+  "real_latent": {
+   "median": NaN,
+   "pooled": 0.790955662727356,
+   "mean": NaN
+  },
+  "model_latent": {
+   "median": NaN,
+   "pooled": 0.7952585816383362,
+   "mean": NaN
+  },
+  "real_xy": {
+   "median": 1.0,
+   "pooled": 0.9512295039382401,
+   "mean": 1.0177533044494325
+  },
+  "n_pairs_xy": 8475,
+  "start_dist_over_step": 0.1795283704996109,
+  "control_real_latent": {
+   "median": NaN,
+   "pooled": 0.740341305732727,
+   "mean": NaN
+  },
+  "control_model_latent": {
+   "median": NaN,
+   "pooled": 0.7716103792190552,
+   "mean": NaN
+  },
+  "n_control": 30000
+ }
+}
