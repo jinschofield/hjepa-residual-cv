@@ -264,6 +264,14 @@ def compose_loss(jepa3, emb, act, m, P, a):
     finally: jepa3.train(was)
 
 
+def svreg_loss(z, n_dirs=256, generator=None):
+    """Dec 17: sliced variance regularisation (Ren et al., arXiv 2611.35007, Eq. 1): E_u[max(0, 1 - std(z . u))^2], u uniform on the unit sphere.
+    z (N, D): the estimation sample (all states of the batch, batch and time pooled).  One-sided: zero when every sampled direction has std >= 1."""
+    z = z.float(); u = torch.randn(n_dirs, z.shape[-1], device=z.device, dtype=z.dtype, generator=generator); u = u / u.norm(dim=-1, keepdim=True)
+    p = z @ u.T; std = torch.sqrt(p.var(0) + 1e-8)
+    return (F.relu(1.0 - std) ** 2).mean()
+
+
 def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
     h, c, latent = segment_states_and_actions(jepa3, emb, act, seg_len, a.d_max)          # (B, 4, D), (B, 3, D), (B, 3, 4)
     mode = getattr(a, "residual", "none")
@@ -294,6 +302,9 @@ def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
             std = torch.sqrt(xc.var(0) + 1e-4); var_l = F.relu(1.0 - std).mean()
             cov = (xc.T @ xc) / (x.shape[0] - 1); off = cov - torch.diag(torch.diag(cov)); cov_l = (off ** 2).sum() / x.shape[1]
             reg_loss = a.vic_var * var_l + a.vic_cov * cov_l
+    sv = None
+    if getattr(a, "svreg_weight", 0) > 0:                                                 # Dec 17: SVReg on the trained level's state (added to the regulariser above; --sigreg_weight 0 or --reg none makes it the only one)
+        sv = svreg_loss(h.reshape(-1, h.shape[-1]), getattr(a, "svreg_dirs", 256)); reg_loss = reg_loss + a.svreg_weight * sv
     aux = {}
     if getattr(a, "idm_coeff", 0) > 0:                                                    # Oct 31: the authors' inverse-dynamics term (DROID idm_coeff 50): predict the macro-action from (h_t, h_t+1), target detached
         aux["idm"] = jepa3.idm_loss_fn(h[:, : history + 1], latent[:, :history])
@@ -383,6 +394,7 @@ def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
     dur_loss = F.cross_entropy(logits, target); dur_acc = (logits.argmax(-1) == target).float().mean()
     loss = pred_loss + reg_loss + a.dur_loss_weight * dur_loss
     parts = dict(pred=pred_loss, sigreg=sig, dur=dur_loss, dur_acc=dur_acc)
+    if sv is not None: parts["svreg"] = sv
     if getattr(a, "ppe_weight", 0) > 0:                                                   # Nov 15: predicted-performance-error head: log of the squared error at each segment end, from (state, conditioning)
         e_t = ((pred.float() - h[:, 1 : history + 1].float()) ** 2).sum(-1).detach()
         ppe_log = jepa3.ppe(h[:, :history], c[:, :history]).float()
@@ -424,6 +436,65 @@ def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
     return loss, parts, latent
 
 
+def tdist_pairs(cache, n, gen, kmin=1, kmax=0):
+    """Dec 13 (--tdist_weight): n positive pairs (flat index of s_t, flat index of s_{t+k}, k) from the SAME cached trajectory.
+    k (lower-level steps) is drawn log-uniformly in [kmin, min(kmax, T-1)] (kmax 0 = the whole trajectory), t uniformly where t + k fits."""
+    dev = cache.device
+    if getattr(cache, "_td_n", None) != len(cache.eps):
+        cache._td_off = torch.tensor([cache.off[e] for e in cache.eps], device=dev, dtype=torch.long)
+        cache._td_T = torch.tensor([cache.T2[e] for e in cache.eps], device=dev, dtype=torch.long); cache._td_n = len(cache.eps)
+    ix = torch.randint(len(cache.eps), (n,), device=dev, generator=gen); off, T = cache._td_off[ix], cache._td_T[ix]
+    hi = (T - 1).clamp_min(1)
+    if kmax and kmax > 0: hi = hi.clamp(max=int(kmax))
+    lo = torch.full_like(hi, int(kmin)).minimum(hi)
+    u = torch.rand(n, device=dev, generator=gen)
+    k = torch.exp(torch.log(lo.float()) + u * (torch.log(hi.float() + 1.0) - torch.log(lo.float()))).floor().long().minimum(hi).maximum(lo)
+    t = (torch.rand(n, device=dev, generator=gen) * (T - k).float()).floor().long().clamp(min=0)
+    return off + t, off + t + k, k
+
+
+def _tdist_d(jepa3, cache, i0, i1):
+    x = torch.stack([cache.emb[i0], cache.emb[i1]], 1).float()                                   # (n, 2, D_lower)
+    h = jepa3.encoder.encode_info({"x": x}, key="x")["embed"].view(x.shape[0], 2, -1).float()
+    return (h[:, 0] - h[:, 1]).norm(dim=-1)
+
+
+def _spearman(x, y):
+    rx = torch.argsort(torch.argsort(x + 1e-6 * torch.rand_like(x))).float(); ry = torch.argsort(torch.argsort(y + 1e-6 * torch.rand_like(y))).float()
+    return torch.corrcoef(torch.stack([rx, ry]))[0, 1]
+
+
+def tdist_loss(jepa3, cache, a, gen):
+    """Dec 13: long-range temporal-distance term, positive pairs only.  The planner's goal cost is the squared L2 distance between
+    level states (JEPA.criterion, MSE), so its ordering is that of d = ||E(s_t) - E(s_{t+k})||.  The term makes log d affine in log k with
+    slope 1 (d proportional to the number of steps between the two states on the trajectory):
+        r = log d - log k - log s,   log s = batch mean of (log d - log k)   (the closed-form least-squares scale, so no scale parameter
+        has to be learned at the trainer's 1e-5 learning rate; the global scale is left to SIGReg),   loss = Huber_delta(r).
+    No negatives and no random pairs: both states of every pair come from one trajectory.  Returns (loss, stats)."""
+    i0, i1, k = tdist_pairs(cache, a.tdist_pairs, gen, a.tdist_kmin, a.tdist_kmax)
+    d = _tdist_d(jepa3, cache, i0, i1)
+    ld = torch.log(d + 1e-4); lk = torch.log(k.float()); log_s = (ld - lk).mean()
+    r = ld - lk - log_s
+    loss = F.huber_loss(r, torch.zeros_like(r), delta=a.tdist_delta)
+    with torch.no_grad(): st = {"td_loss": loss.detach(), "td_logs": log_s.detach(), "td_spear": _spearman(k.float(), d.detach()), "td_rstd": r.std().detach()}
+    return loss, st
+
+
+@torch.no_grad()
+def tdist_geometry(jepa3, cache, a, n=20000, seed=0):
+    """Validation read-out of the term's target: median d(k) / d(k >= 32) for k = 2, 4, 8 lower steps, Spearman(d, k), and the term itself."""
+    g = torch.Generator(device=cache.device); g.manual_seed(seed); out = {}
+    i0, i1, k = tdist_pairs(cache, n, g, 1, 0)
+    d = torch.cat([_tdist_d(jepa3, cache, i0[s : s + 4096], i1[s : s + 4096]) for s in range(0, n, 4096)])
+    out["tdv_spear"] = float(_spearman(k.float(), d))
+    r = torch.log(d + 1e-4) - torch.log(k.float()); r = r - r.mean(); out["tdv_loss"] = float(F.huber_loss(r, torch.zeros_like(r), delta=getattr(a, "tdist_delta", 0.5)))
+    far = d[k >= 32].median() if (k >= 32).any() else d[k == k.max()].median()
+    for kk in (2, 4, 8, 16):
+        sel = k == kk
+        if sel.any(): out[f"tdv_ratio_k{kk}"] = float(d[sel].median() / far)
+    return out
+
+
 @torch.no_grad()
 def validate(jepa3, sigreg, cache, a, span, batch=1024, max_items=50000):
     table = BoundaryTable.fixed({e: cache.T2[e] for e in cache.eps}, a.stride)
@@ -437,7 +508,10 @@ def validate(jepa3, sigreg, cache, a, span, batch=1024, max_items=50000):
             _, parts, _ = level3_losses(jepa3, sigreg, emb, act, lens[i : i + batch], a)
         m = len(starts[i : i + batch]); n += m
         for k, v in parts.items(): tot[k] = tot.get(k, 0.0) + float(v) * m
-    return {k: v / n for k, v in tot.items()}
+    out = {k: v / n for k, v in tot.items()}
+    if getattr(a, "tdist_weight", 0) > 0 or os.environ.get("TDIST_VAL"):                        # Dec 13: the temporal-distance term's target on validation data
+        out.update(tdist_geometry(jepa3, cache, a))
+    return out
 
 
 def set_explicit_queue(jepa3, model, a, n=4000):
@@ -508,6 +582,11 @@ def main():
     ap.add_argument("--factored_lambda", type=float, default=None, help="stationary design (Oct 26 Q14): next state = state + Delta(u, l) + eps with lam * mean(eps^2) penalised")
     ap.add_argument("--ckpt_every", type=int, default=5000, help="mid-epoch resume checkpoint every N steps (scheduler kills are hourly on some nodes)")
     ap.add_argument("--upper_init", choices=["none", "encoder", "all"], default="none", help="initialise the trained level from the pretrained checkpoint's same level: its encoder only, or every parameter whose shape matches (Oct 26 Q10 redo)")
+    ap.add_argument("--tdist_weight", type=float, default=0.0, help="Dec 13: weight of the long-range temporal-distance term (positive pairs from one trajectory; log ||E(s_t)-E(s_t+k)|| affine in log k, slope 1, Huber); 0 = off")
+    ap.add_argument("--tdist_pairs", type=int, default=256); ap.add_argument("--tdist_kmin", type=int, default=1); ap.add_argument("--tdist_kmax", type=int, default=0, help="0 = up to the trajectory length")
+    ap.add_argument("--tdist_delta", type=float, default=0.5, help="Huber threshold on the log-distance residual")
+    ap.add_argument("--svreg_weight", type=float, default=0.0, help="Dec 17: weight of sliced variance regularisation (arXiv 2611.35007 Eq. 1) on the trained level's state; 0 = off. Replace SIGReg with --sigreg_weight 0")
+    ap.add_argument("--svreg_dirs", type=int, default=256, help="random unit directions per step for --svreg_weight")
     ap.add_argument("--freeze_upper_encoder", action="store_true", help="keep the trained level's encoder fixed (with --upper_init encoder|all: the authors' level-2 representation), training only the macro-action encoder, the duration modules and the predictor")
     a = ap.parse_args()
     if os.environ.get("TL_DEV") == "cpu" and os.environ.get("HJEPA_FLUSH_DENORMAL", "1") == "1":  # Dec 4: on CPU the last epoch (learning rate near 1e-7) ran at about 3 s/step against 0.06 before; denormal floats are the suspect
@@ -599,6 +678,7 @@ def main():
         for p_ in a._ema_enc.parameters(): p_.requires_grad_(False)
         print(f"regulariser: EMA target encoder, momentum {a.ema_momentum}, no SIGReg", flush=True)
     elif a.reg != "sigreg": print(f"regulariser: {a.reg}" + (f" (var {a.vic_var}, cov {a.vic_cov})" if a.reg == "vicreg" else ""), flush=True)
+    if a.svreg_weight > 0: print(f"SVReg: weight {a.svreg_weight}, {a.svreg_dirs} random directions per step, std over batch and time; SIGReg weight {a.sigreg_weight if a.reg == 'sigreg' else 0.0}", flush=True)
     params = [p for p in jepa3.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=float(cfg.optimizer.weight_decay))
     total = a.epochs * a.steps_per_epoch
@@ -642,6 +722,10 @@ def main():
         from segmentation import BoundaryTable as _BT
         startsL, _ = table_items(_BT.random_lengths({e: cache.T2[e] for e in cache.eps}, {2: 1.0}, 123), cache, 2 * a.fh_K + 2, n_segments=a.fh_K)
         print(f"full-horizon plans: K {a.fh_K}, {len(startsL)} windows, every {a.fh_every} steps, {a.fh_states} states, weights wp {a.fh_coeff} end {a.fh_coeff * a.fh_end_coeff} act {a.fh_coeff * a.fh_act_coeff}, unroll {a.wp_unroll}", flush=True)
+    if a.tdist_weight > 0:
+        a._g_td = torch.Generator(device=dev); a._g_td.manual_seed(a.seed + 7 + step)           # its own stream: the main batch sequence stays that of the arm without the term
+        print(f"temporal-distance term: weight {a.tdist_weight}, {a.tdist_pairs} pairs/step, k log-uniform in [{a.tdist_kmin}, {a.tdist_kmax or 'T-1'}] lower steps, Huber delta {a.tdist_delta}; "
+              f"initial val {tdist_geometry(jepa3, vcache, a)}", flush=True)
     for epoch in range(first_epoch, a.epochs):
         jepa3.train(); run = {}; runc = {}
         tpath_now = os.path.join(run_dir, "segments", f"table_ep{epoch}.npz")
@@ -673,6 +757,10 @@ def main():
                     _eL, _aL = cache.span(startsL[torch.randint(len(startsL), (a.fh_states,), device=dev, generator=g)], 2 * a.fh_K + 2); _pl = plan_loss(jepa3, _eL, _aL, a.fh_K, a)
                     loss = loss + a.fh_coeff * max(1, a.fh_every) * (_pl["fh_wp"] + a.fh_end_coeff * _pl["fh_end"] + a.fh_act_coeff * _pl["fh_act"]); a._fh_last = {k: float(v) for k, v in _pl.items()}
                 parts.update(getattr(a, "_fh_last", {}))
+            if a.tdist_weight > 0:                                                                 # Dec 13: long-range temporal-distance term (positive pairs, one trajectory)
+                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev != "cpu")):
+                    _tl, _ts_ = tdist_loss(jepa3, cache, a, a._g_td)
+                loss = loss + a.tdist_weight * _tl; parts.update(_ts_)
             opt.zero_grad(set_to_none=True); loss.backward()
             torch.nn.utils.clip_grad_norm_(params, float(cfg.trainer.gradient_clip_val)); opt.step(); sched.step(); step += 1
             if a.reg == "ema":

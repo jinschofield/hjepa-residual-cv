@@ -1196,6 +1196,8 @@ class World:
         def _last(v):
             v = np.asarray(v); return v[:, -1] if v.ndim >= 3 else v
         for k in trace_keys: trace[k].append(_last(self.infos[k]).copy())
+        _stop_L = int(os.environ.get('HJEPA_STOP_WHEN_DONE', 0) or 0)       # Dec 15 opt-in: stop once every env has succeeded at some step AND at some multiple of this many steps (exact for per-step and plan-boundary success)
+        _bnd_ok = np.zeros(self.num_envs, dtype=bool)
         for i in range(eval_budget):
             self.infos.update(deepcopy(goal_step))
             self.step()
@@ -1213,6 +1215,9 @@ class World:
             )
             # for auto-reset
             self.envs.unwrapped._autoreset_envs = np.zeros((self.num_envs,))
+            if _stop_L:
+                if (i + 1) % _stop_L == 0: _bnd_ok |= np.asarray(self.terminateds, dtype=bool)
+                if np.all(results['episode_successes']) and np.all(_bnd_ok): break
 
         n_episodes = len(ep_idx_arr)
 
