@@ -1,0 +1,45 @@
+{
+ "plain": {
+  "tasks": 50,
+  "calls": 1550,
+  "p_reached_q": 0.30451612903225805,
+  "p_half": 0.5058064516129033,
+  "p_farther": 0.27483870967741936,
+  "median_ratio": 0.48815110156217656
+ },
+ "residual": {
+  "tasks": 50,
+  "calls": 1550,
+  "p_reached_q": 0.23935483870967741,
+  "p_half": 0.4464516129032258,
+  "p_farther": 0.29419354838709677,
+  "median_ratio": 0.5832154338513633
+ },
+ "plain_sweep": {
+  "tasks": 50,
+  "calls": 1550,
+  "p_reached_q": 0.31483870967741934,
+  "p_half": 0.5458064516129032,
+  "p_farther": 0.21870967741935485,
+  "median_ratio": 0.43132229374734404
+ },
+ "plain_snapexec": {
+  "tasks": 50,
+  "calls": 1550,
+  "p_reached_q": 0.34580645161290324,
+  "p_half": 0.5812903225806452,
+  "p_farther": 0.2238709677419355,
+  "median_ratio": 0.4047657780323751
+ },
+ "paired_resid_minus_plain": {
+  "tasks": 50,
+  "mean_diff_of_task_shares": -0.06516129032258065,
+  "ci95": [
+   -0.11225806451612903,
+   -0.018709677419354843
+  ],
+  "resid_better": 17,
+  "worse": 28,
+  "tie": 5
+ }
+}
