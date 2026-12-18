@@ -1,0 +1,18 @@
+{
+ "level1": {
+  "predictor_params": 4837504,
+  "level_params_total": 11288046,
+  "fwd_flops_T1": 9944264,
+  "fwdbwd_flops_T1": 19888528,
+  "fwd_flops_T3": 29832792,
+  "fwdbwd_flops_T3": 59665584
+ },
+ "level2": {
+  "predictor_params": 11584128,
+  "level_params_total": 12098125,
+  "fwd_flops_T1": 23427200,
+  "fwdbwd_flops_T1": 70281472,
+  "fwd_flops_T3": 70281600,
+  "fwdbwd_flops_T3": 210844416
+ }
+}
