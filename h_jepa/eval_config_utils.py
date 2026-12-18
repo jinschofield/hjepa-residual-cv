@@ -42,6 +42,8 @@ def _build_hierarchical_plan_config(cfg: DictConfig) -> swm.HierarchicalPlanConf
     )
     if hp_cfg.get('schedule_receding_horizon', None) is not None:      # variable-length execution: schedules keep the paper's interval
         object.__setattr__(plan, 'schedule_receding_horizon', int(hp_cfg.schedule_receding_horizon))
+    if hp_cfg.get('top_constant_horizon', False):                      # Dec 10: the top level keeps its configured horizon at every call (no decay), so it replans every call
+        object.__setattr__(plan, 'top_constant_horizon', True)
     return plan
 
 
