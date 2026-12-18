@@ -1,0 +1,6 @@
+standard goals, share 10%: plain + QRL 82.7 (84/74/90) | residual + QRL 76.7 (78/68/84) | residual - plain -6.0 [-14.7, +2.7]
+standard goals, share 25%: plain + QRL not finished | residual + QRL not finished | residual - plain not finished
+standard goals, share 100%: plain + QRL 82.7 (82/82/84) | residual + QRL not finished | residual - plain not finished
+five cells, share 10%: plain + QRL 64.7 (66/66/62) | residual + QRL 54.7 (46/58/60) | residual - plain -10.0 [-22.7, +2.7]
+five cells, share 25%: plain + QRL 65.3 (66/70/60) | residual + QRL 65.3 (80/58/58) | residual - plain +0.0 [-10.0, +10.0]
+five cells, share 100%: plain + QRL 68.7 (66/72/68) | residual + QRL not finished | residual - plain not finished

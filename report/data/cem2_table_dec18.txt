@@ -1,0 +1,13 @@
+
+fourroom
+  GD  plain  66.0 resid  98.0 | plain  72.0 resid  98.0 | plain  60.0 resid 100.0(49)  gain +32.7 over 3 seeds
+  CEM plain  22.0 resid  72.0 | plain  22.0 resid  78.0 | plain  38.0 resid  70.0(10)  gain +46.0 over 3 seeds
+  r = CEM gain / GD gain = 1.41
+
+pusht
+  GD  plain  46.0 resid  44.0 | plain  36.0 resid  50.0 | plain  36.0 resid  48.0  gain +8.0 over 3 seeds
+  CEM plain   -   resid   -   | plain   -   resid   -   | plain   -   resid   -  
+
+cube
+  GD  plain  40.0 resid  66.0 | plain  42.0 resid  52.0 | plain  34.0 resid  58.0  gain +20.0 over 3 seeds
+  CEM plain   -   resid   -   | plain   -   resid   -   | plain   -   resid   -  
