@@ -90,7 +90,7 @@ This fails the prediction that I filed before the runs, and thus the gradient ro
 Note that the CEM test covers FourRoom only, and that one of its residual runs is partial.
 
 Section 8 tests whether dynamics realism still matters once the planner's objective is a learned goal distance (QRL, T2G).
-Two filed predictions are not confirmed, and the third test is pending.
+Two filed predictions are not confirmed. The third test fails its filed rule: the residual-only model with a head is above plain with the same head only in FourRoom at far goals with T2G (one cell of this test is pending).
 
 ## Where does the method live in the code?
 
@@ -141,19 +141,19 @@ Paths without a folder are in `jobs/torch/`.
 | Keep share at push 0.25, Figure 3b (5.1) | `h_jepa/diag_why.py` | `why.sbatch`, `why_table_dec6.py`, `why_prediction_dec6.md` |
 | Tasks solved at standard goals, Figure 4a (6.1) | `h_jepa/train_l3.py`, `h_jepa/eval.py`, configs `h_jepa/config/eval/*_l2_seg.yaml` and `h_jepa/config/eval/scene_l2_seg_o80.yaml` | `launch_l2_arm.sh`, `launch_fixed_resid.sh`, `scripts/slurm_nyu/l3_train.sbatch`, `scripts/slurm_nyu/eval_with_twin.sbatch`, `jobs/bursting/reacher/` (Reacher) |
 | Compute comparison with ID-WM (6.1, G.1) | `baselines/idwm/`, `compute/plot_scatter.py`, `compute/flops_pusht_resid.py` | `baselines/idwm/kit/jobs/`, `compute/flops.sbatch`, `compute/flops_pusht_resid.json` |
-| Single-level models, Figure 7 and Table 7 (6.2, I) | `h_jepa/main_hjepa.py`, `h_jepa/hjepa_utils.py` | `jobs/bursting/lower/`, `jobs/bursting/hard/`, `jobs/bursting/ant/`, `jobs/bursting/reacher/`, `jobs/bursting/hier/` (training seeds 43 and 44), `report/data/lower_level_dec9.json` |
+| Single-level models, Figure 7 and Table 8 (6.2, I) | `h_jepa/main_hjepa.py`, `h_jepa/hjepa_utils.py` | `jobs/bursting/lower/`, `jobs/bursting/hard/`, `jobs/bursting/ant/`, `jobs/bursting/reacher/`, `jobs/bursting/hier/` (training seeds 43 and 44), `report/data/lower_level_dec9.json` |
 | Far goals, Figure 4b (6.3, I) | config `h_jepa/config/eval/ant_l2_seg_d5.yaml` | `far_tasks_gen.sbatch`, `ant_far_tasks.sbatch`, `jobs/bursting/antood/`, `jobs/bursting/hier/jobs/hier_common.sh` (the far-goal settings) |
-| Residual lower level, Table 9 (6.4, I) | the `+level1.factored` overrides in `h_jepa/hjepa_utils.py` | `jobs/bursting/lower/`, `jobs/bursting/hier/`, `pack_eval_rlb_dec14.sbatch` |
+| Residual lower level, Table 10 (6.4, I) | the `+level1.factored` overrides in `h_jepa/hjepa_utils.py` | `jobs/bursting/lower/`, `jobs/bursting/hier/`, `pack_eval_rlb_dec14.sbatch` |
 | Other planners on Push-T, Table 3 (6.5, G) | `baselines/lewam_port/eval_lewam_on_hjepa_tasks.py`, `baselines/lewam_port/check_splits.py` | `jobs/bursting/lewam/jobs/cem_torch_cpu.sbatch`, `jobs/bursting/lewam/README_FIRST.txt` |
 | Properties against success, Figure 6 (7, E) | `fws_corr_dec9.py` | `fwdshare_corr.sbatch`, `fws_arms/`, `fwdshare_corr_expect_dec9.md`, `report/data/fws_corr_dec9.json` |
 | Causal tests, Figure 5 (7.1) | `ZSNAP_MODE` in `h_jepa/models/jepa.py`, `h_jepa/dump_manpool.py` | `launch_erase_envs.sh`, `cpu_eval_wp.sbatch`, `manpool.sbatch`, `zsnap_table_dec6.py`, `zsnap_prediction_dec6.md` |
 | Bound on the latent actions of plain (A, B) | `action_clip_sigma` in `stable_worldmodel/solver/gd.py` | `launch_clip.sh`, `clip_table.py`, `causal1_notes.txt` |
-| CEM at the top level, Table 8 (7.2, I) | configs `h_jepa/config/eval/*_l2_seg_cem2.yaml`, `cem_eval_wrap.py` | `cpu_eval_cem.sbatch`, `cem2_feeder.sh`, `cem2_table.py`, `cem_resid_prediction_dec8.md`, `report/data/cem2_table_dec18.txt` |
+| CEM at the top level, Table 9 (7.2, I) | configs `h_jepa/config/eval/*_l2_seg_cem2.yaml`, `cem_eval_wrap.py` | `cpu_eval_cem.sbatch`, `cem2_feeder.sh`, `cem2_table.py`, `cem_resid_prediction_dec8.md`, `report/data/cem2_table_dec18.txt` |
 | Transplant test, Table 2 (7.2, D) | `transplant_dec9.py` | `transplant_dec9.sbatch`, `transplant_table_dec9.py`, `transplant_table_dec9_out.txt`, `transplant_prediction_dec9.md` |
 | Open-loop error, Figure 9 (F) | `h_jepa/diag_compose2.py` | `compose2.sbatch`, `report/data/compose2.json` |
 | Exploitation gap (8, H.1) | `HJEPA_WPLOG_ALL` in `h_jepa/hierarchical_solver.py`, `exploit_gap/exploit_gap.py` | `exploit_gap/gpu_eval.sbatch`, `exploit_gap/head_cpu.sbatch`, `exploit_gap/result.json`, `exploit_gap_prediction_dec15.md` |
-| QRL on plain, and QRL heads on reduced data, Table 6 (8, H.2) | `baselines/distance/`, `baselines/distance_t2g/`, `report/scripts/coverage_cells.py` | `pack_eval_dc_dec13.sbatch`, `t2g/cov_train.sbatch`, `t2g/submit_cov.sh`, `distbase_prediction_dec11.md`, `t2g_both_prediction_dec13.md`, `report/data/coverage_cells.txt` |
-| Residual-only model with a learned distance, Tables 4 and 5 (8, H.3, pending) | `baselines/distance_t2g/` | `bm16/rh_worker.sbatch`, `bm16/rh_cpu.sbatch`, `bm16/rh_qrl_cpu.sbatch`, `bm16/rh_units.txt`, `bm16/resid_heads.md`, `resid_heads_prediction_dec17.md` |
+| QRL on plain, and QRL heads on reduced data, Table 4 (8, H.2) | `baselines/distance/`, `baselines/distance_t2g/`, `report/scripts/coverage_cells.py` | `pack_eval_dc_dec13.sbatch`, `t2g/cov_train.sbatch`, `t2g/submit_cov.sh`, `distbase_prediction_dec11.md`, `t2g_both_prediction_dec13.md`, `report/data/coverage_cells.txt` |
+| Residual-only model with a learned distance, Tables 5 to 7 (8, H.3; one cell pending) | `baselines/distance_t2g/` | `bm16/rh_worker.sbatch`, `bm16/rh_cpu.sbatch`, `bm16/rh_qrl_cpu.sbatch`, `bm16/rh_units.txt`, `bm16/resid_heads.md`, `resid_heads_prediction_dec17.md` |
 | Rendering bug in CPU evaluations (A.2) | `osm_agree.py` | `osmesa_chunk_fix_proposal.md` |
 
 Each prediction was filed before its run, and most prediction files also record the verdict below the prediction.
@@ -173,8 +173,8 @@ The figure scripts read the result trees under `$HJEPA_HOME/results` and the sma
 
 ## What is pending?
 
-The residual-only cells with a learned distance are pending: the heads are trained, and none of the 36 evaluation runs has started (Appendix H.3).
-The following are not run and not queued: (1) CEM in Push-T and Cube and the rest of FourRoom at training seed 44, (2) the keep share and the extra move in the single-level models, and (3) training seeds 43 and 44 for the Push-T and Cube cells of Table 9.
+One residual-only cell with a learned distance is pending: residual + T2G in FourRoom at standard goals, planner seeds 43 and 44 (Appendix H.3). The other 34 of the 36 evaluation runs are complete.
+The following are not run and not queued: (1) CEM in Push-T and Cube and the rest of FourRoom at training seed 44, (2) the keep share and the extra move in the single-level models, and (3) training seeds 43 and 44 for the Push-T and Cube cells of Table 10.
 
 ## What is the diff against the released H-JEPA code?
 
