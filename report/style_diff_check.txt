@@ -1,26 +1,25 @@
-Style rewrite diff check of 18 Dec 2026. Old = main.tex / agent_log.tex / graveyard.tex at commit 318e6c2 (before the rewrite); new = this commit.
-Method: report/scripts/style_diff_check.py. Every numeric token (integers, decimals, thousands, signs, % suffix) from \title onward is compared as a multiset;
-every \cite key; the \label set; the % number-provenance comments; the \todo count. Figure widths are excluded (layout only).
-Reading: the two tokens that occur one time fewer (6.0 and 7.3) are the two Section 6.5 sentences that also stand in Appendix "Baselines" (CLAIM_AUDIT.md, addendum, cut 2).
-The label app:graveyard is defined in graveyard.tex; the removed copy was in a fallback that never ran. The six \todo marks that left main.tex are listed in the addendum.
-The check of 13 Dec (commit cba6b6e) passed with no token dropped; its output is in the history of this file.
+Diff check of 19 Dec 2026. Old = main.tex / agent_log.tex / graveyard.tex at commit 27e5ac7; new = this commit.
+Method: report/scripts/style_diff_check.py (numeric tokens as a multiset, \cite keys, labels, provenance comments, \todo count).
+Reading: the four tokens that occur fewer times are not results: "18" and "25" (the refresh time "18 Dec, 11:25" is now "19 Dec, 11:18"),
+"5.6" (a column width in cm), and "9" ("9 of the 36 evaluation runs" is now "34 of the 36").
+The checks of 13 Dec and 18 Dec are in the history of this file.
 
 == main.tex ==
-numeric tokens in old: 392 distinct, 936 occurrences; in new: 443 distinct, 1279 occurrences
-tokens that occur fewer times in new than in old (token: old, new): 6.0: 4, 3, 7.3: 3, 2
-cite keys missing in new: NONE; keys added: eysenbach2022crl, park2024hilp, yu2026t2g, zhou2024dinowm
-labels removed: app:graveyard; labels added: app:idwmcompute, app:residheads, app:setup, tab:coverage, tab:residheads, tab:residheadspred
+numeric tokens in old: 456 distinct, 1321 occurrences; in new: 492 distinct, 1502 occurrences
+tokens that occur fewer times in new than in old (token: old, new): 18: 4, 3, 25: 10, 9, 5.6: 2, 0, 9: 14, 13
+cite keys missing in new: NONE; keys added: none
+labels removed: NONE; labels added: tab:residheadsdiff
 provenance comments (lines that start with % and hold a number) missing in new: 0 of 22
-todo marks old: 9, new: 3
+todo marks old: 3, new: 3
 == agent_log.tex ==
-numeric tokens in old: 27 distinct, 34 occurrences; in new: 65 distinct, 107 occurrences
+numeric tokens in old: 65 distinct, 107 occurrences; in new: 65 distinct, 107 occurrences
 tokens that occur fewer times in new than in old (token: old, new): NONE
-cite keys missing in new: NONE; keys added: agrawal2025traintest, terver2025jepawms
+cite keys missing in new: NONE; keys added: none
 labels removed: NONE; labels added: none
 provenance comments (lines that start with % and hold a number) missing in new: 0 of 0
 todo marks old: 2, new: 2
 == graveyard.tex ==
-numeric tokens in old: 201 distinct, 457 occurrences; in new: 202 distinct, 464 occurrences
+numeric tokens in old: 202 distinct, 464 occurrences; in new: 202 distinct, 464 occurrences
 tokens that occur fewer times in new than in old (token: old, new): NONE
 cite keys missing in new: NONE; keys added: none
 labels removed: NONE; labels added: none

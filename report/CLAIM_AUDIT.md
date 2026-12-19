@@ -280,3 +280,43 @@ Source: `jobs/torch/bm16/resid_heads.md` (copy of `/scratch/js16012/tmp/bypass/b
 - Push-T: residual + QRL 41.3 (36/44/44). E1 = -6.7 [-16.0, +2.7]; E2 = -4.0 [-13.3, +6.0]. Residual + T2G: third planner seed not complete.
 - Filed rule (`resid_heads_prediction_dec17.md`): it requires E1 "above" in Cube for at least one head. Neither Cube interval excludes 0, so the rule fails whatever the remaining 27 runs show. Stated in Section 8 and Appendix H.3.
 - Pending: FourRoom far, AntMaze standard, AntMaze five cells, FourRoom standard (both heads) and Push-T with T2G.
+
+## Addendum, 19 Dec 2026: residual-only cells complete (34 of 36 runs), and a refinement pass
+
+### Residual-only model with a learned distance
+Source: `jobs/torch/bm16/resid_heads.md` (copy of `/scratch/js16012/tmp/bypass/bm16/resid_heads.md` of 19 Dec 11:18). I re-read `success_rate` in the `p42`, `p43` and `p44` directories of each new cell under `/scratch/js16012/hjepa_home/results`; every value agrees with the file. Rule and definitions: `jobs/torch/resid_heads_prediction_dec17.md` ("above" = at least +5 points with an interval that excludes 0; "below" = at most -5 with an interval that excludes 0).
+
+| cell | residual + head (planner 42/43/44) | E1 | E1 verdict | filed E1 | E2 | directory |
+|---|---|---|---|---|---|---|
+| FourRoom far, QRL | 18.0 (16/16/22) | -27.3 [-41.3, -12.7] | below | above, about +10; 50 to 70 solved: wrong | -6.0 [-20.0, +7.3] (filed above: wrong) | `fourroom_l2o_fact_fixed2_resid_fd2/far_c3_dc_qrl` |
+| FourRoom far, T2G | 93.3 (94/98/88) | +54.0 [+39.3, +68.0] | above | above, +20 or more; 60 to 95: correct | +69.3 [+58.7, +79.3] (correct) | `.../far_c3_dc_t2g` |
+| AntMaze standard, QRL | 83.3 (86/80/84) | +0.7 [-6.7, +8.7] | no difference shown | correct | +32.0 [+21.3, +43.3] (correct) | `l2o_fact_fixed2_resid_fd2/ant_l2_seg_dc_qrl_f100` |
+| AntMaze standard, T2G | 79.3 (76/86/76) | +1.3 [-7.3, +10.0] | no difference shown | correct | +28.0 [+15.3, +40.7] (correct) | `.../ant_l2_seg_dc_t2g` |
+| AntMaze five cells, QRL | 64.0 (54/64/74) | -4.7 [-15.3, +6.7] | no difference shown | correct | +58.7 [+50.7, +66.7] (correct) | `.../ant_l2_seg_d5_dc_qrl_f100` |
+| AntMaze five cells, T2G | 65.3 (72/64/60) | -3.3 [-16.0, +9.3] | no difference shown | correct | +60.0 [+52.0, +68.0] (correct) | `.../ant_l2_seg_d5_dc_t2g` |
+| Push-T, T2G | 45.3 (40/42/54) | -3.3 [-14.7, +7.3] | no difference shown | correct | 0.0 [-8.7, +8.7] (correct) | `pusht_l2o_fact_fixed2_resid_fd2/pusht_l2_seg_dc_t2g` |
+| FourRoom standard, QRL | 100.0 (100/100/100) | 0.0 [0.0, 0.0] | no difference shown | correct | +1.3 [0.0, +4.0] (correct) | `fourroom_l2o_fact_fixed2_resid_fd2/fourroom_l2_seg_dc_qrl` |
+| FourRoom standard, T2G | pending | pending | - | - | pending | `.../fourroom_l2_seg_dc_t2g`: `p42` complete (100), `p43` has 19 chunk files and no metrics, `p44` is empty (checked 19 Dec) |
+
+- Filed rule: fails. E1 is "above" in FourRoom far with T2G, and "below" in none of the other four settings, but it is not "above" in Cube for either head (addendum of 18 Dec, 11:40). The pending cell cannot change this.
+- Run count: the report says 34 of 36 runs are complete. This counts `metrics.yaml` files; the brief I received said 35.
+- Mode difference: QRL is added to the model cost and T2G replaces it (header of `resid_heads.md`). The report states that the FourRoom far contrast does not separate the kind of head from the mode. No mechanism is claimed.
+- Coverage table: its two "100%" residual + QRL cells are the AntMaze QRL cells above (directories end in `_f100`), and they are now filled. The sentence on the fall from 100% to 10% (83.3 to 76.7; 64.0 to 54.7; plain 82.7 to 82.7 and 68.7 to 64.7) is a subtraction of table values, with no interval.
+- The numbers of Cube E2 and Push-T + QRL moved from the text of Appendix H.3 to the new table of E1 and E2.
+- New in the conclusion and the limitations: one takeaway on the learned-distance result, and "The learned-distance tests use one training seed."
+
+### Refinement pass: cuts (each sentence repeated another one that stays)
+1. "In Cube, the kept imagined values also matter on their own." (Section 7.1). The sentence before it now reads "both the route and the kept imagined values matter".
+2. "Its results fail my filed prediction and show that the copy also helps a planner with no gradient. The causal tests hold for the gradient planner only." (Limitations, CEM item). Both statements stand in Section 7.2.
+3. "Thus the residual predictor does not make the plans more reachable." (end of Section 5.2). The same statement opens the subsection.
+4. "Note that the extra move and the keep share are not measured for the single-level models, meaning I have not checked that the two properties also appear there." (Section 6.2). Merged into the Limitations item on the same fact.
+5. "The ID-WM comparison uses its paper number, a derived compute count and other task draws." (Limitations, seeds item). The Note of Section 6.1 says the same.
+6. Section 8, third item: the two Cube intervals now stand only in Appendix H.3 and its table.
+
+### Refinement pass: wording changed for accuracy or clarity
+- Conclusion: "Most of its gradient-planner gain runs through the gradient route of the copy" is now "Blocking the gradient route of the copy removes 50% to 100% of its gain with the gradient planner (one planner seed)", as in the abstract (row "56" of the table above).
+- Appendix E: "the 66 models with the copy and the 255 models without it" now says that these counts include 4 Scene models (66 + 255 = 321; the correlations use 317; row "635" above).
+- "arms" is now "models" (three places). The latent action of the transplant test is written $u_A$, as $u$ in the main text. HILP and T2G are expanded at first use.
+- "My account relies on that route." (Related Work) now names the route: the gradient through the state input, which GRASP stops.
+- "Its plans need low-level moves that the agent cannot make as often as plain's do." is now "..., at least as often as the plans of plain do." (31% against 24% of subgoals reached).
+- Layout: the table of reduced-data heads stands in its subsection; a page break before Appendix I keeps the tables of Appendix H out of its lists.
