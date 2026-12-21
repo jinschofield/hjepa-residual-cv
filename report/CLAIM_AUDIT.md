@@ -320,3 +320,48 @@ Source: `jobs/torch/bm16/resid_heads.md` (copy of `/scratch/js16012/tmp/bypass/b
 - "My account relies on that route." (Related Work) now names the route: the gradient through the state input, which GRASP stops.
 - "Its plans need low-level moves that the agent cannot make as often as plain's do." is now "..., at least as often as the plans of plain do." (31% against 24% of subgoals reached).
 - Layout: the table of reduced-data heads stands in its subsection; a page break before Appendix I keeps the tables of Appendix H out of its lists.
+
+## 20 Dec: plain-prose pass
+
+Scope: the prose of main.tex (main text and appendices) and the author's prose in agent_log.tex were rewritten to the user's pre-prompt of 19 Dec (STYLE_DELIVERABLES.md, Section 0). Backups: `report/history/main_before_plainprose_dec20.tex` and `report/history/agent_log_before_plainprose_dec20.tex`. No number was changed or added. The graveyard was not touched.
+
+New definitions at first use (main text): "off-data change" (Section 1), "gradient route" (Section 1, Mechanism item), "filed" prediction (Section 4), "latent gap" (Section 4), "head" for a learned distance network trained on one model's latent states (Section 8).
+
+Number check (`scripts/style_diff_check.py`, old = the backup above): no token occurs more often in the new text. Two tokens occur once less:
+- "70.7": the cut sentence 5 below. The value stays in Appendix G (Table 3 and its list).
+- "1": the "1" of "Level 1" in the cut sentence 8 below. Not a result.
+Cite keys, labels, the 22 provenance comments and the red TODO marks (3 in main.tex, 2 in agent_log.tex) are unchanged.
+
+Cuts made to keep the main text near page 9 (each is the old text, word for word):
+1. Section 2 (end of "Residual Predictors in World Models"): "Three methods have a similar name and a different idea (Appendix~\ref{app:setup})." Appendix C, "Methods with a Similar Name", still holds the three methods.
+2. Section 2 ("Off-Data Actions in Planning"): "I compare with its published Push-T number (Section~\ref{sec:normal})." Section 6.1 makes the comparison.
+3. Section 2 (end of "Off-Data Actions in Planning"): "These methods change the action space, the subgoal or the cost." and "I change how the predictor carries a change of the state." The four differences of the setting stay at the end of the first paragraph of Section 2.
+4. Section 1: "I describe both changes and their combined result on far goals as shared context."
+5. Section 1: "The companion project presents them as alternatives to its loss."
+6. Section 1: "I use the word \emph{realism} in two senses, which I keep apart." and "I define the following two terms." These two are replaced by one sentence: "I define the following two senses of the word \emph{realism}."
+7. Section 3 ("Level 2"): "Both models share this recipe." Section 1 states that both models use the same network, loss, data and planner.
+8. Section 3 ("Planning at Level 2"): "Level 1 then searches real actions toward that subgoal, as described above."
+9. Section 3 (end of "Experimental Set-up"): "Appendix~\ref{app:setup} gives the compute and the figure scripts."
+10. Section 4 (end of the paragraph on the filed test): "I report the keep share rather than that account."
+11. Section 5.2 (last sentence): "Plan realism remains an open problem (Section~\ref{sec:limits})." The first item of Section 9 says the same.
+12. Section 6.3 (last sentence): "Note that these far-goal numbers use one training seed." The Seeds item of Section 9 and the caption of Figure 4 say the same.
+13. Section 6.5: "LeWAM with its learned goal-conditioned policy solves 70.7, and thus I list it in a separate group." Appendix G and Table 3 say the same.
+14. Section 7.1: "Where adding the route falls short of \resid, I report that and keep the test as verification."
+15. Section 7.2: "Table~\ref{tab:cem} (Appendix~\ref{app:figures}) shows every CEM result." The items of Section 7.2 still point to Appendix I, and Appendix I points to the table.
+16. Section 9 (last line): "Appendix~\ref{app:figures} lists the pending experiments and the experiments that are not run."
+
+Status after these cuts: the main text still ends on page 10 (about 9 lines over: Conclusion items 3 to 5, Individual Contributions and Code). Fitting it on page 9 needs about 10 more lines, which would bring the total cut to about a third of a page. Following the brief, I stopped and proposed the further cuts to the main session instead of making them.
+
+Second round, on the main session's instruction (same day). Each step was followed by a rebuild.
+1. Layout, no content lost. Added `\flushbottom`, `\clubpenalty=50` and `\widowpenalty=50` (the class defaults are `\raggedbottom` and 150), and `beginpenalty=0,midpenalty=0` in `\setlist`. LaTeX can now break inside list items, and the 3 to 4 line gaps on pages 3, 4 and 7 are gone. Font size, margins, line spacing and figure sizes are unchanged. After this step, the main text still ended on page 10 (about 6 lines over).
+2. Cuts that repeat other places (old text, word for word, as it stood after the first round; the wording before the plain-prose pass is in brackets):
+   - (b) Section 7.2: "The CTWM paper \cite{hauri2026ctwm} reports small and mixed gains from the residual form under CEM with SIGReg, but consistent gains with its full method (which adds the log-determinant regularizer)." [Before: "CTWM \cite{hauri2026ctwm} reports small and mixed residual gains under CEM with SIGReg, but consistent gains with its full method (log-determinant regularizer)."] Section 2 states CTWM's small and mixed gains under SIGReg and the parts of its full method, including the log-determinant regularizer.
+   - (c) Section 9: "Blocking the route can be a stronger change than a return to \plain: in Push-T, success with the route blocked falls below the success of \plain. The Push-T erase test is not comparable, because its pool of real states is small (594)." [Before: "... in Push-T it falls below \plain. ..."] Section 7.1 states that blocked Push-T falls below the 39 of plain. The caption of Figure 5 states that the Push-T erase test is not comparable and gives the 594.
+   - (d) Section 9: "I have not explained why the added change of the residual predictor shrinks for oversized latent actions."
+   After this step, the main text ended on page 10 by one line (Code).
+3. Move. In Section 7, the paragraph "Properties Against Success Across Models" was: "The two properties track success only weakly. Over 317 trained top levels in four environments, the keep share and the extra move correlate with success at Spearman $|\rho| \le 0.50$, mostly because of the split between models with and without the copy. Within each group, the sign of the correlation is inconsistent and sometimes reversed (Appendix~\ref{app:corr}). Thus the value of a property alone does not rank the models, and I use interventions instead." It is now one sentence: "The two properties track success only weakly across the trained top levels, and thus I use interventions (Appendix~\ref{app:corr})." The first two sentences (with 317 and $|\rho| \le 0.50$) now stand in Appendix E, before "The relation is weak to moderate." Appendix E already stated the last two sentences in nearly the same words: "Inside the groups, the relation is inconsistent: ..." and "Thus the properties describe what the copy does, but the value of a property alone does not rank the models. For this reason I use interventions."
+   After this step, the main text ends on page 9.
+
+Definition added (Section 5.2): "median nearest-neighbor ratio of the chosen latent actions (the distance to the nearest latent action in the stored set, divided by the median nearest-neighbor distance between real latent actions)". Source: `jobs/torch/hijack/hijack_analyze.py` (`nn_ratio_median = median(nn) / med`) and `jobs/torch/hijack_prediction_dec9.md`, item 2 ("per planned z, nearest-queue distance / median real-vs-real nearest-neighbour distance"). As row 333 notes, the reported 25x and 34x are means over tasks of the per-task median. The sentence in the report does not say this.
+
+Final number check: no token occurs more often in the new text. Four tokens occur once less: "70.7" (cut 13; still in Appendix G), "1" (the "Level 1" of cut 8), "594" (cut (c); still in the caption of Figure 5) and "2026" (the cite key hauri2026ctwm in cut (b); the key is still cited elsewhere). No cite key, label, provenance comment or TODO mark is missing.

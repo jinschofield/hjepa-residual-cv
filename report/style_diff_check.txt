@@ -1,14 +1,12 @@
-Diff check of 19 Dec 2026. Old = main.tex / agent_log.tex / graveyard.tex at commit 27e5ac7; new = this commit.
-Method: report/scripts/style_diff_check.py (numeric tokens as a multiset, \cite keys, labels, provenance comments, \todo count).
-Reading: the four tokens that occur fewer times are not results: "18" and "25" (the refresh time "18 Dec, 11:25" is now "19 Dec, 11:18"),
-"5.6" (a column width in cm), and "9" ("9 of the 36 evaluation runs" is now "34 of the 36").
-The checks of 13 Dec and 18 Dec are in the history of this file.
+Diff check of 20 Dec 2026 (plain-prose pass, final). Old = report/history/main_before_plainprose_dec20.tex and agent_log_before_plainprose_dec20.tex (graveyard unchanged); new = working tree.
+Reading: four tokens occur once less: "70.7" (cut 13; still in Appendix G), "1" ('Level 1' in cut 8), "594" (cut (c); still in the caption of Figure 5) and "2026" (cite key hauri2026ctwm in cut (b)). No token occurs more often. See CLAIM_AUDIT '20 Dec: plain-prose pass'.
+The checks of 13, 18 and 19 Dec are in the history of this file.
 
 == main.tex ==
-numeric tokens in old: 456 distinct, 1321 occurrences; in new: 492 distinct, 1502 occurrences
-tokens that occur fewer times in new than in old (token: old, new): 18: 4, 3, 25: 10, 9, 5.6: 2, 0, 9: 14, 13
+numeric tokens in old: 492 distinct, 1502 occurrences; in new: 492 distinct, 1498 occurrences
+tokens that occur fewer times in new than in old (token: old, new): 1: 53, 52, 2026: 32, 31, 594: 2, 1, 70.7: 3, 2
 cite keys missing in new: NONE; keys added: none
-labels removed: NONE; labels added: tab:residheadsdiff
+labels removed: NONE; labels added: none
 provenance comments (lines that start with % and hold a number) missing in new: 0 of 22
 todo marks old: 3, new: 3
 == agent_log.tex ==
