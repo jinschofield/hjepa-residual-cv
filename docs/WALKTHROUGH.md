@@ -134,4 +134,4 @@ Paths without a folder are in `jobs/torch/`.
 - Training needs a GPU. Planning runs on CPU nodes with `solver.solvers.level1.device=cpu solver.solvers.level2.device=cpu`.
 - Push-T and the MuJoCo environments render on CPU through a software OpenGL shim. The shim path is in the job scripts.
 - On CPU nodes, a process that evaluates more than one chunk of AntMaze tasks renders the later chunks wrongly (Appendix A.2). `jobs/torch/osmesa_chunk_fix_proposal.md` describes the cause.
-- The authors' code and README are kept. Their README is `README_HJEPA.md`.
+- The authors' code and README are kept. Their README is `docs/HJEPA_upstream.md`.

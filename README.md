@@ -191,7 +191,7 @@ It appears here only in the far-goal recipe and as context in the tables of Appe
 ## History and credit
 
 The base is the H-JEPA code of its authors, https://github.com/kevinghst/H-JEPA (MIT license).
-Their README is kept as `README_HJEPA.md`, and their commits come first in the history.
+Their README is kept as `docs/HJEPA_upstream.md`, and their commits come first in the history.
 My commits up to the 10 November snapshot follow with their original dates.
 I committed the later work from 8 December onward, and each of those messages names the work or the result that its files support.
 No commit date is changed.

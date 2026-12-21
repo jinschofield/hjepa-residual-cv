@@ -1,3 +1,5 @@
+> This is the README of the H-JEPA authors (https://github.com/kevinghst/H-JEPA). It was the top-level README of their code. I moved it here and changed nothing else. Paths in it are relative to the top of the repository. The README of my project is `../README.md`.
+
 <h1 align="center">
     <p><b>H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning</b></p>
 </h1>
