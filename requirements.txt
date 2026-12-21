@@ -35,7 +35,7 @@ gdown==6.4.1
 glfw==2.10.2
 googleapis-common-protos==1.75.5
 gymnasium==1.2.3
--e file:///scratch/js16012/H-JEPA_official
+# H-JEPA itself: run "pip install -e ." in this repository after installing the packages above.
 h11==0.16.0
 h5py==3.16.0
 hdf5plugin==7.1.0
