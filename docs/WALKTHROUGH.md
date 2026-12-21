@@ -61,7 +61,7 @@ The lower level uses the joint trainer `h_jepa/main_hjepa.py`.
 - The override `+level1.factored.mode=resid +level1.factored.lam=0` sets it (read in `h_jepa/hjepa_utils.py`, lines 389 to 392).
 - The level-1 call is `_fac` (`h_jepa/hjepa_utils.py:82`).
 - The Cloud Bursting jobs are in `jobs/06_results/bursting/lower/`. This model alone is the residual single-level model of Section 6.2.
-- `jobs/06_results/bursting/hier/` trains the four top levels on this frozen lower level (Section 6.4, Table 9).
+- `jobs/06_results/bursting/hier/` trains the four top levels on this frozen lower level (Section 6.4, Table 10).
 
 ## How does the planner use the model?
 
@@ -114,7 +114,7 @@ Paths without a folder are relative to `jobs/`.
    - Launch of the erase runs: `07_mechanism/launch_erase_envs.sh` through `06_results/cpu_eval_wp.sbatch`. Table: `07_mechanism/zsnap_table_dec6.py`. Prediction: `07_mechanism/zsnap_prediction_dec6.md`.
 8. **Bound on latent actions (A, B).** `action_clip_sigma` in `GradientSolver` (`stable_worldmodel/solver/gd.py:45`). Jobs: `07_mechanism/launch_clip.sh`, table `07_mechanism/clip_table.py`.
 9. **Prediction error over a rollout (F, Figure 9).** `h_jepa/diag_compose2.py` (job `05_method/compose2.sbatch`) and `h_jepa/diag_error_growth.py`. The report uses `diag_compose2.py`.
-10. **CEM test (7.2, Table 8).**
+10. **CEM test (7.2, Table 9).**
     - Configs: `h_jepa/config/eval/{fourroom,pusht,cube}_l2_seg_cem2.yaml`. CEM runs at level 2 only, and level 1 keeps gradient descent.
     - `07_mechanism/cem_eval_wrap.py` prints the solver class that was built, so a config that is silently dropped appears in the log.
     - Jobs: `07_mechanism/cpu_eval_cem.sbatch` through `07_mechanism/cem2_feeder.sh`. Table: `07_mechanism/cem2_table.py`.
