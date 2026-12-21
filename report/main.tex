@@ -808,7 +808,7 @@ For reference, \plain\ + QRL solves 82.7\% of AntMaze tasks and 68.7\% at five c
 
 \begin{table}[!htb]
   \centering\small
-  \caption{\textbf{QRL Heads Trained on Reduced Data.} The values are tasks solved (\%) in AntMaze at training seed 42, as the mean over planner seeds 42/43/44 (single runs in brackets). The difference is \resid\ + QRL minus \plain\ + QRL, with a paired bootstrap over the 50 tasks (10,000 resamples, 95\% percentile interval). ``not run'' means that no evaluation exists and none is planned. The filed contrast is at least $+10$ points at 10\% with an interval that excludes 0 (\texttt{t2g\_both\_prediction\_dec13.md}, P3). Sources: \texttt{results/l2o\_\{fixed2,fact\_fixed2\_resid\}\_fd2/ant\_l2\_seg\{,\_d5\}\_dc\_qrl\_f\{10,25\}}; script \texttt{report/scripts/coverage\_cells.py}, output \texttt{report/data/coverage\_cells.txt}. The 100\% rows of \resid\ + QRL come from \texttt{jobs/torch/bm16/resid\_heads.md}.}
+  \caption{\textbf{QRL Heads Trained on Reduced Data.} The values are tasks solved (\%) in AntMaze at training seed 42, as the mean over planner seeds 42/43/44 (single runs in brackets). The difference is \resid\ + QRL minus \plain\ + QRL, with a paired bootstrap over the 50 tasks (10,000 resamples, 95\% percentile interval). ``not run'' means that no evaluation exists and none is planned. The filed contrast is at least $+10$ points at 10\% with an interval that excludes 0 (\texttt{t2g\_both\_prediction\_dec13.md}, P3). Sources: \texttt{results/l2o\_\{fixed2,fact\_fixed2\_resid\}\_fd2/ant\_l2\_seg\{,\_d5\}\_dc\_qrl\_f\{10,25\}}; script \texttt{report/scripts/coverage\_cells.py}, output \texttt{report/data/coverage\_cells.txt}. The 100\% rows of \resid\ + QRL come from \texttt{jobs/08\_learned\_distance/bm16/resid\_heads.md}.}
   \label{tab:coverage}
   \begin{tabular}{llccc}
     \toprule
@@ -849,7 +849,7 @@ The \resid\ + QRL cells with heads trained on reduced data belong to the coverag
 
 \begin{table}[!htb]
   \centering\small
-  \caption{\textbf{Learned Distances by Top Level.} The values are tasks solved (\%) at training seed 42, as the mean over planner seeds 42/43/44, on 50 tasks. ``both'' is \resid\ + length loss (the companion project's model), shown as context. ``pending'' means that the head is trained and the evaluation is not complete (planner seed 42 gives 100). Source: \texttt{jobs/torch/bm16/resid\_heads.md} (refreshed 19 Dec, 11:18, from \texttt{/scratch/js16012/tmp/bypass/bm16}), which names the result directory of each cell.}
+  \caption{\textbf{Learned Distances by Top Level.} The values are tasks solved (\%) at training seed 42, as the mean over planner seeds 42/43/44, on 50 tasks. ``both'' is \resid\ + length loss (the companion project's model), shown as context. ``pending'' means that the head is trained and the evaluation is not complete (planner seed 42 gives 100). Source: \texttt{jobs/08\_learned\_distance/bm16/resid\_heads.md} (refreshed 19 Dec, 11:18, from \texttt{/scratch/js16012/tmp/bypass/bm16}), which names the result directory of each cell.}
   \label{tab:residheads}
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lccccccccc}
@@ -869,7 +869,7 @@ The \resid\ + QRL cells with heads trained on reduced data belong to the coverag
 
 \begin{table}[!htb]
   \centering\small
-  \caption{\textbf{E1 and E2 for the Residual-Only Cells.} E1 = (\resid\ + head) $-$ (\plain\ + head), and E2 = (\resid\ + head) $-$ (\resid, no head), in points, with the paired bootstrap 95\% interval. $^{*}$ marks an interval that excludes 0. Source: \texttt{jobs/torch/bm16/resid\_heads.md}.}
+  \caption{\textbf{E1 and E2 for the Residual-Only Cells.} E1 = (\resid\ + head) $-$ (\plain\ + head), and E2 = (\resid\ + head) $-$ (\resid, no head), in points, with the paired bootstrap 95\% interval. $^{*}$ marks an interval that excludes 0. Source: \texttt{jobs/08\_learned\_distance/bm16/resid\_heads.md}.}
   \label{tab:residheadsdiff}
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lcccc}

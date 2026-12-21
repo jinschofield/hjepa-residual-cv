@@ -42,6 +42,6 @@ They read the result trees under `$HJEPA_HOME/results` and the small JSON files 
 
 - `data/lower_level_dec9.json` holds the single-level results from the Bursting run logs of 9 Dec. Those logs are not on Torch. The Reacher values of the ordinary model were added on 18 Dec from the result files copied to `/scratch/js16012/burst_results`.
 - `scripts/coverage_cells.py` computes the cells of the QRL heads trained on reduced data, with their paired bootstrap intervals, from the result files. Its output is `data/coverage_cells.txt`.
-- `data/cem2_table_dec18.txt` is the output of the CEM table script (`jobs/torch/cem2_table.py` of the repository) on 18 Dec.
+- `data/cem2_table_dec18.txt` is the output of the CEM table script (`jobs/07_mechanism/cem2_table.py` of the repository) on 18 Dec.
 
 The README at the repository root maps each result of the report to its code and its job scripts.

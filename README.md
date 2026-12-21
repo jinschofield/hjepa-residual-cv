@@ -96,7 +96,7 @@ Two filed predictions are not confirmed. The third test fails its filed rule: th
 
 - The residual predictor is one line: `h_jepa/models/jepa.py:297`, in `JEPA.factored_combine` (mode `resid`).
 - The top level is trained by `h_jepa/train_l3.py` with `--factored_lambda 0 --factored_mode resid` (flags at lines 581 and 582, set on the model at lines 672 to 674).
-- A residual lower level uses the overrides `+level1.factored.mode=resid +level1.factored.lam=0` of the joint trainer (`h_jepa/hjepa_utils.py`, lines 389 to 392; see `jobs/bursting/lower/common.sh`).
+- A residual lower level uses the overrides `+level1.factored.mode=resid +level1.factored.lam=0` of the joint trainer (`h_jepa/hjepa_utils.py`, lines 389 to 392; see `jobs/06_results/bursting/lower/common.sh`).
 - The interventions are the variables `ZSNAP` and `ZSNAP_MODE` in `JEPA.rollout` (`h_jepa/models/jepa.py`, lines 660 to 682): `idcut` blocks the route, `idadd` adds it to plain, `erase` erases the kept changes, and `carry` carries a departure by value.
 - The pool of real states for `erase` and `carry` comes from `h_jepa/dump_manpool.py`.
 - The bound on latent actions is `action_clip_sigma` in `stable_worldmodel/solver/gd.py` (line 45).
@@ -108,7 +108,7 @@ All hooks are off unless their variable is set.
 ## How do I train and evaluate?
 
 I train level 2 on the cached states of a frozen level 1.
-The residual arm is the following call, and the plain arm is the same call without the two `--factored` flags (`jobs/torch/launch_l2_arm.sh`, `jobs/torch/launch_fixed_resid.sh`).
+The residual arm is the following call, and the plain arm is the same call without the two `--factored` flags (`jobs/06_results/launch_l2_arm.sh`, `jobs/06_results/launch_fixed_resid.sh`).
 
     cd h_jepa
     python train_l3.py --name fourroom_l2o_fact_fixed2_resid --seed 42 --mode fixed --stride 2 \
@@ -117,12 +117,12 @@ The residual arm is the following call, and the plain arm is the same call witho
     python make_forced_dur.py fourroom_l2o_fact_fixed2_resid fourroom_l2o_fact_fixed2_resid_fd2 2
 
 The second command writes the evaluation twin, which holds the planned segment length at 2.
-I evaluate the twin with the gradient planner (`scripts/slurm_nyu/eval_with_twin.sbatch`, or `jobs/torch/cpu_eval_wp.sbatch` on CPU nodes).
+I evaluate the twin with the gradient planner (`scripts/slurm_nyu/eval_with_twin.sbatch`, or `jobs/06_results/cpu_eval_wp.sbatch` on CPU nodes).
 
     python eval.py --config-name fourroom_l2_seg policy=<twin ckpt> seed=42 output.dir=<out dir>
 
 An intervention is the same evaluation with two variables set, for example `ZSNAP=<pool file> ZSNAP_MODE=idcut`.
-I train and evaluate a single-level model with `jobs/bursting/lower/b_lower.sbatch` and `jobs/bursting/lower/b_lower_eval.sbatch`.
+I train and evaluate a single-level model with `jobs/06_results/bursting/lower/b_lower.sbatch` and `jobs/06_results/bursting/lower/b_lower_eval.sbatch`.
 Note that the job scripts keep the absolute paths of my cluster.
 
 ## Which script makes each result?
@@ -139,12 +139,12 @@ Paths without a folder are in `jobs/torch/`.
 | One AntMaze task, Figure 2 (4) | `scripts/demo_video/run_demo.py`, `scripts/demo_video/render_v3.py`, `scripts/demo_video/check_render.py` | `scripts/demo_video/README.md`, `scripts/demo_video/RULE_failure_task.md` |
 | Extra move of a scaled latent action, Figures 3a and 8 (5.1) | `h_jepa/diag_anchor_k.py` | `anchor_k.sbatch`, `report/data/anchor_k_<env>.json` |
 | Keep share at push 0.25, Figure 3b (5.1) | `h_jepa/diag_why.py` | `why.sbatch`, `why_table_dec6.py`, `why_prediction_dec6.md` |
-| Tasks solved at standard goals, Figure 4a (6.1) | `h_jepa/train_l3.py`, `h_jepa/eval.py`, configs `h_jepa/config/eval/*_l2_seg.yaml` and `h_jepa/config/eval/scene_l2_seg_o80.yaml` | `launch_l2_arm.sh`, `launch_fixed_resid.sh`, `scripts/slurm_nyu/l3_train.sbatch`, `scripts/slurm_nyu/eval_with_twin.sbatch`, `jobs/bursting/reacher/` (Reacher) |
+| Tasks solved at standard goals, Figure 4a (6.1) | `h_jepa/train_l3.py`, `h_jepa/eval.py`, configs `h_jepa/config/eval/*_l2_seg.yaml` and `h_jepa/config/eval/scene_l2_seg_o80.yaml` | `launch_l2_arm.sh`, `launch_fixed_resid.sh`, `scripts/slurm_nyu/l3_train.sbatch`, `scripts/slurm_nyu/eval_with_twin.sbatch`, `jobs/06_results/bursting/reacher/` (Reacher) |
 | Compute comparison with ID-WM (6.1, G.1) | `baselines/idwm/`, `compute/plot_scatter.py`, `compute/flops_pusht_resid.py` | `baselines/idwm/kit/jobs/`, `compute/flops.sbatch`, `compute/flops_pusht_resid.json` |
-| Single-level models, Figure 7 and Table 8 (6.2, I) | `h_jepa/main_hjepa.py`, `h_jepa/hjepa_utils.py` | `jobs/bursting/lower/`, `jobs/bursting/hard/`, `jobs/bursting/ant/`, `jobs/bursting/reacher/`, `jobs/bursting/hier/` (training seeds 43 and 44), `report/data/lower_level_dec9.json` |
-| Far goals, Figure 4b (6.3, I) | config `h_jepa/config/eval/ant_l2_seg_d5.yaml` | `far_tasks_gen.sbatch`, `ant_far_tasks.sbatch`, `jobs/bursting/antood/`, `jobs/bursting/hier/jobs/hier_common.sh` (the far-goal settings) |
-| Residual lower level, Table 10 (6.4, I) | the `+level1.factored` overrides in `h_jepa/hjepa_utils.py` | `jobs/bursting/lower/`, `jobs/bursting/hier/`, `pack_eval_rlb_dec14.sbatch` |
-| Other planners on Push-T, Table 3 (6.5, G) | `baselines/lewam_port/eval_lewam_on_hjepa_tasks.py`, `baselines/lewam_port/check_splits.py` | `jobs/bursting/lewam/jobs/cem_torch_cpu.sbatch`, `jobs/bursting/lewam/README_FIRST.txt` |
+| Single-level models, Figure 7 and Table 8 (6.2, I) | `h_jepa/main_hjepa.py`, `h_jepa/hjepa_utils.py` | `jobs/06_results/bursting/lower/`, `jobs/06_results/bursting/hard/`, `jobs/06_results/bursting/ant/`, `jobs/06_results/bursting/reacher/`, `jobs/06_results/bursting/hier/` (training seeds 43 and 44), `report/data/lower_level_dec9.json` |
+| Far goals, Figure 4b (6.3, I) | config `h_jepa/config/eval/ant_l2_seg_d5.yaml` | `far_tasks_gen.sbatch`, `ant_far_tasks.sbatch`, `jobs/06_results/bursting/antood/`, `jobs/06_results/bursting/hier/jobs/hier_common.sh` (the far-goal settings) |
+| Residual lower level, Table 10 (6.4, I) | the `+level1.factored` overrides in `h_jepa/hjepa_utils.py` | `jobs/06_results/bursting/lower/`, `jobs/06_results/bursting/hier/`, `pack_eval_rlb_dec14.sbatch` |
+| Other planners on Push-T, Table 3 (6.5, G) | `baselines/lewam_port/eval_lewam_on_hjepa_tasks.py`, `baselines/lewam_port/check_splits.py` | `jobs/06_results/bursting/lewam/jobs/cem_torch_cpu.sbatch`, `jobs/06_results/bursting/lewam/README_FIRST.txt` |
 | Properties against success, Figure 6 (7, E) | `fws_corr_dec9.py` | `fwdshare_corr.sbatch`, `fws_arms/`, `fwdshare_corr_expect_dec9.md`, `report/data/fws_corr_dec9.json` |
 | Causal tests, Figure 5 (7.1) | `ZSNAP_MODE` in `h_jepa/models/jepa.py`, `h_jepa/dump_manpool.py` | `launch_erase_envs.sh`, `cpu_eval_wp.sbatch`, `manpool.sbatch`, `zsnap_table_dec6.py`, `zsnap_prediction_dec6.md` |
 | Bound on the latent actions of plain (A, B) | `action_clip_sigma` in `stable_worldmodel/solver/gd.py` | `launch_clip.sh`, `clip_table.py`, `causal1_notes.txt` |
@@ -157,7 +157,7 @@ Paths without a folder are in `jobs/torch/`.
 | Rendering bug in CPU evaluations (A.2) | `osm_agree.py` | `osmesa_chunk_fix_proposal.md` |
 
 Each prediction was filed before its run, and most prediction files also record the verdict below the prediction.
-Note that the following launch lines are not in a file: (1) the block, add and carry runs, which use `jobs/torch/cpu_eval_wp.sbatch` with another `ZSNAP_MODE`, (2) the plain arm at training seeds 43 and 44, whose recipe is in `jobs/bursting/hier/jobs/hier_common.sh`, and (3) the far-goal evaluations on Torch (FourRoom three doors, AntMaze five cells).
+Note that the following launch lines are not in a file: (1) the block, add and carry runs, which use `jobs/06_results/cpu_eval_wp.sbatch` with another `ZSNAP_MODE`, (2) the plain arm at training seeds 43 and 44, whose recipe is in `jobs/06_results/bursting/hier/jobs/hier_common.sh`, and (3) the far-goal evaluations on Torch (FourRoom three doors, AntMaze five cells).
 
 ## How do I reproduce the report?
 
