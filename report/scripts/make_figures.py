@@ -11,8 +11,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 FIG = os.path.join(HERE, "..", "figures")
 R = os.path.join(os.environ.get("HJEPA_HOME", "/scratch/js16012/hjepa_home"), "results")
-PLAIN, RESID, NAVY, GREY, TEAL = "#C96A12", "#2E6BD9", "#14213D", "#8A94A0", "#138A7E"
-plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
+import sys
+sys.path.insert(0, HERE)
+import figstyle
+from figstyle import PLAIN, RESID, NAVY, GREY, TEAL, PLAIN_T, RESID_T, INK, MUTED, RULE, value
+figstyle.apply()
 ENVS = ["ant", "fourroom", "pusht", "cube", "scene"]
 NAME = {"ant": "AntMaze", "fourroom": "FourRoom", "pusht": "Push-T", "cube": "Cube", "scene": "Scene", "reacher": "Reacher"}
 PRE = {"ant": "", "fourroom": "fourroom_", "pusht": "pusht_", "cube": "cube_", "scene": "scene_"}
@@ -55,28 +58,29 @@ for env, (pat, _) in FAR.items():
         far[env].append((lab, col, vals))
 json.dump({k: [(a, v) for a, _, v in rows] for k, rows in far.items()}, open(os.path.join(DATA, "far_goals.json"), "w"), indent=1)
 
-fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.4), gridspec_kw={"width_ratios": [1.5, 1]})
-x = np.arange(len(NEAR))
+fig, ax = plt.subplots(1, 2, figsize=(7.1, 2.55), gridspec_kw={"width_ratios": [1.75, 1], "wspace": 0.12})
+bw = 0.36
 for i, (e, (a, b)) in enumerate(NEAR.items()):
-    ax[0].plot([i - 0.15, i + 0.15], [a, b], color="#6B7480", lw=1.2, zorder=1)
-    ax[0].scatter([i - 0.15], [a], color=PLAIN, s=28, zorder=2)
-    ax[0].scatter([i + 0.15], [b], color=RESID, s=28, zorder=2)
-    ax[0].text(i - 0.15, a - 9 if a <= b else a + 3, "%d" % a, ha="center", fontsize=7)
-    ax[0].text(i + 0.15, b + 3 if a <= b else b - 9, "%d" % b, ha="center", fontsize=7)
-ax[0].set_xticks(x, list(NEAR), fontsize=7.5); ax[0].set_ylim(0, 110); ax[0].set_ylabel("tasks solved (%)")
-ax[0].set_title("(a) Standard goals: plain vs residual", fontsize=9, loc="left")
-ax[0].scatter([], [], color=PLAIN, label="plain"); ax[0].scatter([], [], color=RESID, label="residual"); ax[0].legend(frameon=False, fontsize=7, loc="center right")
+    ax[0].bar(i - bw / 2, a, bw * 0.92, color=PLAIN, label="plain" if i == 0 else None)
+    ax[0].bar(i + bw / 2, b, bw * 0.92, color=RESID, label="residual" if i == 0 else None)
+    value(ax[0], i - bw / 2, a, "%d" % a); value(ax[0], i + bw / 2, b, "%d" % b, weight="bold")
+    d = b - a
+    ax[0].text(i, -27, ("+%d" % d) if d > 0 else ("\u2212%d" % -d), ha="center", va="center", fontsize=7.5, weight="bold",
+               color=RESID if d > 0 else MUTED, bbox=dict(boxstyle="round,pad=0.25", fc=RESID_T if d > 0 else "#EEF0F3", ec="none"), clip_on=False)
+ax[0].set_xticks(range(len(NEAR)), list(NEAR)); ax[0].set_ylim(0, 130); ax[0].set_yticks([0, 25, 50, 75, 100]); ax[0].set_ylabel("tasks solved (%)")
+ax[0].set_title("(a) Standard goals"); ax[0].tick_params(axis="x", labelsize=7.2); ax[0].set_xlim(-0.6, len(NEAR) - 0.4); ax[0].legend(loc="upper left", ncol=2, bbox_to_anchor=(0.0, 1.03), columnspacing=1.2)
+ax[0].text(-0.62, -27, "change", ha="right", va="center", fontsize=7.5, color=MUTED, clip_on=False)
 w = 0.2
 for j, (env, rows) in enumerate(far.items()):
     for k, (lab, col, vals) in enumerate(rows):
         m = np.mean(vals) if vals else np.nan
-        ax[1].bar(j + (k - 1.5) * w, m, w * 0.9, color=col, label=lab if j == 0 else None)
-        ax[1].scatter([j + (k - 1.5) * w] * len(vals), vals, color="k", s=4, zorder=3)
-        ax[1].text(j + (k - 1.5) * w, (m if m == m else 0) + 3, ("%.1f" % m) if m < 10 else ("%.0f" % m), ha="center", fontsize=6.5)
-ax[1].set_xticks(range(len(far)), list(far)); ax[1].set_ylim(0, 100)
-ax[1].set_title("(b) Far goals (training seed 42)", fontsize=9, loc="left")
-ax[1].legend(frameon=False, fontsize=6, loc="upper right", ncol=2)
-fig.tight_layout(); fig.savefig(os.path.join(FIG, "success.pdf")); plt.close(fig)
+        xk = j + (k - 1.5) * w
+        ax[1].bar(xk, m, w * 0.9, color=col, label=lab if j == 0 else None)
+        ax[1].scatter([xk] * len(vals), vals, color="white", edgecolor=INK, linewidth=0.6, s=9, zorder=3)
+        value(ax[1], xk, max(vals) if vals else 0, ("%.1f" % m) if m < 10 else ("%.0f" % m), dy=4.5, weight="bold" if k == 3 else "normal")
+ax[1].set_xticks(range(len(far)), list(far)); ax[1].set_ylim(0, 130); ax[1].set_yticks([0, 25, 50, 75, 100]); ax[1].set_yticklabels([])
+ax[1].set_title("(b) Far goals"); ax[1].legend(loc="upper left", ncol=2, fontsize=7.5, labelspacing=0.3, columnspacing=1.0, bbox_to_anchor=(0.0, 1.03))
+fig.savefig(os.path.join(FIG, "success.pdf")); plt.close(fig)
 
 # ---------- Figure 2: the two properties, plain vs residual, per environment ----------
 # Extra move: anchor_k_<env>.json, disp_k4_median / disp_k1_median (a real latent action scaled 4x vs unscaled).
@@ -100,22 +104,28 @@ for env in ENVS:
     prop[env] = row
 json.dump(prop, open(os.path.join(DATA, "properties.json"), "w"), indent=1)
 
-fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.3))
-for j, (idx, title, ref) in enumerate([(0, "(a) Move for a latent action at 4x its training size\n(x a real move; lower = less wishful)", 1.0),
-                                       (1, "(b) Share of a small change kept after one step\n(1 = all of it)", None)]):
+fig, ax = plt.subplots(1, 2, figsize=(7.1, 2.5), gridspec_kw={"wspace": 0.2})
+for j, (idx, title, sub, ref) in enumerate([(0, "(a) Imagined move, oversized latent action", "x a real move (dashed line), at 4x the training size; lower is less wishful", 1.0),
+                                            (1, "(b) Share of an off-data change kept", "after one predicted step; 1 = all of the change", None)]):
     for i, env in enumerate(ENVS):
         a = prop[env]["l2o_fixed2"][idx]; b = prop[env]["l2o_fact_fixed2_resid"][idx]
         if not a or not b:
             continue
-        ma, mb = np.mean(a), np.mean(b)
-        ax[j].plot([i - 0.15, i + 0.15], [ma, mb], color="#6B7480", lw=1.2, zorder=1)
-        ax[j].scatter([i - 0.15] * len(a), a, color=PLAIN, s=10, alpha=0.6); ax[j].scatter([i + 0.15] * len(b), b, color=RESID, s=10, alpha=0.6)
-        ax[j].scatter([i - 0.15], [ma], color=PLAIN, s=30, zorder=2); ax[j].scatter([i + 0.15], [mb], color=RESID, s=30, zorder=2)
+        ma, mb = np.mean(a), np.mean(b); xa, xb = i - 0.17, i + 0.17
+        ax[j].annotate("", xy=(xb, mb), xytext=(xa, ma), arrowprops=dict(arrowstyle="-", color=GREY, lw=1.3, shrinkA=5, shrinkB=5), zorder=1)
+        ax[j].scatter([xa] * len(a), a, color=PLAIN, s=11, alpha=0.35, linewidth=0); ax[j].scatter([xb] * len(b), b, color=RESID, s=11, alpha=0.35, linewidth=0)
+        ax[j].scatter([xa], [ma], color=PLAIN, s=62, zorder=3, edgecolor="white", linewidth=1.2, label="plain" if i == 0 else None)
+        ax[j].scatter([xb], [mb], color=RESID, s=62, zorder=3, edgecolor="white", linewidth=1.2, label="residual" if i == 0 else None)
+        up = mb > ma; off = 0.085 if j == 1 else 0.2
+        ax[j].text(xa, ma + (-off if up else off), "%.2f" % ma, ha="center", va="center", fontsize=7.2, color=INK)
+        ax[j].text(xb, mb + (off if up else -off), "%.2f" % mb, ha="center", va="center", fontsize=7.2, color=INK, weight="bold")
     if ref:
-        ax[j].axhline(ref, color=GREY, ls="--", lw=0.8)
-    ax[j].set_xticks(range(len(ENVS)), [NAME[e] for e in ENVS]); ax[j].set_title(title, fontsize=8.5, loc="left")
-ax[1].set_ylim(0, 1.05)
-fig.tight_layout(); fig.savefig(os.path.join(FIG, "properties.pdf")); plt.close(fig)
+        ax[j].axhline(ref, color=MUTED, ls=(0, (4, 3)), lw=0.9, zorder=0)
+    ax[j].set_xticks(range(len(ENVS)), [NAME[e] for e in ENVS]); ax[j].set_xlim(-0.6, len(ENVS) - 0.4); ax[j].tick_params(axis="x", labelsize=7.0)
+    ax[j].set_title(title, pad=19); ax[j].text(0, 1.035, sub, transform=ax[j].transAxes, fontsize=7.2, color=MUTED, va="bottom")
+ax[0].set_ylim(0, 3.0); ax[1].set_ylim(0, 1.12); ax[1].set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+ax[0].legend(loc="upper center", ncol=2, bbox_to_anchor=(0.42, 1.0), columnspacing=1.2)
+fig.savefig(os.path.join(FIG, "properties.pdf")); plt.close(fig)
 
 # ---------- Figure 3: across models, each property vs success, coloured by whether the model has the copy ----------
 fig, ax = plt.subplots(2, 4, figsize=(7.0, 4.0), sharey="col")
@@ -156,22 +166,24 @@ for env in ["fourroom", "pusht", "cube"]:
 json.dump(caus, open(os.path.join(DATA, "causal.json"), "w"), indent=1)
 ORDER = [("plain", PLAIN, None), ("plain + route", "white", PLAIN), ("residual", RESID, None),
          ("route blocked", "white", RESID), ("kept changes erased", "#BFD0F2", RESID)]
-fig, ax = plt.subplots(figsize=(7.0, 2.2))
-w = 0.16
+fig, ax = plt.subplots(figsize=(7.1, 2.6))
+w = 0.165
 for i, env in enumerate(caus):
     for k, (lab, fc, ec) in enumerate(ORDER):
         vals, part = caus[env][lab]
-        xk = i + (k - 2) * w
+        xk = i + (k - 2) * w + (0.03 if k >= 2 else -0.03)
         if not vals or (env == "pusht" and lab == "kept changes erased"):
-            ax.text(xk, 2, "n/c", ha="center", fontsize=6, color=GREY)
+            ax.text(xk, 2, "n/c", ha="center", fontsize=7, color=GREY)
             continue  # Push-T erase: pool of 594 real states only, not comparable
-        m = np.mean(vals)
-        ax.bar(xk, m, w * 0.9, color=fc, edgecolor=ec or fc, linewidth=1.3, label=lab if i == 0 else None)
-        ax.scatter([xk] * len(vals), vals, color="k", s=4, zorder=3)
-        ax.text(xk, m + 3, "%.0f%s" % (m, "*" if part else ""), ha="center", fontsize=6.5)
-ax.set_xticks(range(len(caus)), [NAME[e] for e in caus]); ax.set_ylim(0, 112); ax.set_ylabel("tasks solved (%)")
-ax.legend(frameon=False, fontsize=6.5, ncol=5, loc="upper center", bbox_to_anchor=(0.5, 1.18))
-fig.tight_layout(); fig.savefig(os.path.join(FIG, "causal.pdf")); plt.close(fig)
+        m = np.mean(vals); solid = ec is None
+        ax.bar(xk, m, w * 0.86, color={"white": "white", "#BFD0F2": RESID_T}.get(fc, fc), edgecolor=ec or fc, linewidth=1.4,
+               hatch="////" if lab == "kept changes erased" else None, label=lab if i == 0 else None)
+        ax.scatter([xk] * len(vals), vals, color="white", edgecolor=INK, linewidth=0.6, s=9, zorder=3)
+        value(ax, xk, max(vals), "%.0f%s" % (m, "*" if part else ""), dy=4.0, weight="bold" if solid else "normal")
+ax.set_xticks(range(len(caus)), [NAME[e] for e in caus]); ax.set_ylim(0, 116); ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylabel("tasks solved (%)"); ax.tick_params(axis="x", labelsize=9)
+ax.set_xlim(-0.55, len(caus) - 0.45)
+ax.legend(ncol=5, loc="lower center", bbox_to_anchor=(0.5, 1.0), columnspacing=1.4)
+fig.savefig(os.path.join(FIG, "causal.pdf")); plt.close(fig)
 
 # ---------- Figure 5: single-level visual world models (no hierarchy), ordinary vs residual ----------
 LL = json.load(open(os.path.join(DATA, "lower_level_dec9.json")))

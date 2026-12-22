@@ -15,8 +15,13 @@ DATA = os.path.join(HERE, "..", "data")
 FIG = os.path.join(HERE, "..", "figures")
 HOME = os.environ.get("HJEPA_HOME", "/scratch/js16012/hjepa_home")
 VIDEO = "/scratch/js16012/hjepa_talks/cv_thu/video/demo_task30.mp4"
-PLAIN, RESID, NAVY, GREY = "#C96A12", "#2E6BD9", "#14213D", "#6B7480"
-plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42})
+import sys
+sys.path.insert(0, HERE)
+import figstyle
+from figstyle import PLAIN, RESID, NAVY, PLAIN_T, RESID_T, INK, MUTED, RULE
+GREY = "#6B7480"
+figstyle.apply()
+plt.rcParams.update({"axes.grid": False})
 ENVS = ["ant", "fourroom", "pusht", "cube", "scene"]
 NAME = {"ant": "AntMaze", "fourroom": "FourRoom", "pusht": "Push-T", "cube": "Cube", "scene": "Scene"}
 PRE = {"ant": "", "fourroom": "fourroom_", "pusht": "pusht_", "cube": "cube_", "scene": "scene_"}
@@ -24,53 +29,82 @@ SEEDS = ["", "_ts43", "_ts44"]
 
 
 # ---------- (1) H-JEPA schematic and the two predictor forms ----------
-def box(ax, x, y, w, h, text, fc="white", ec=NAVY, fs=8, bold=False):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08", fc=fc, ec=ec, lw=1.2))
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color=NAVY, weight="bold" if bold else "normal")
+def box(ax, x, y, w, h, text, fc="white", ec=NAVY, fs=8, bold=False, col=None, lw=1.1):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc=fc, ec=ec, lw=lw))
+    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color=col or INK, weight="bold" if bold else "normal")
 
 
-def arrow(ax, x0, y0, x1, y1, col=GREY, ls="-", lw=1.4):
-    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=9, color=col, lw=lw, linestyle=ls))
+def arrow(ax, x0, y0, x1, y1, col=MUTED, ls="-", lw=1.3, style="-|>"):
+    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle=style, mutation_scale=9, color=col, lw=lw, linestyle=ls, shrinkA=0, shrinkB=0))
 
 
-fig, ax = plt.subplots(figsize=(7.0, 2.6))
-ax.set_xlim(0, 14); ax.set_ylim(-0.55, 5.2); ax.axis("off")
+def state(ax, x, y, lab, fc=NAVY, ec=NAVY, tc="white"):
+    ax.add_patch(plt.Circle((x, y), 0.34, fc=fc, ec=ec, lw=1.5, zorder=3))
+    ax.text(x, y, lab, ha="center", va="center", fontsize=7.5, color=tc, zorder=4)
+
+
+fig, ax = plt.subplots(figsize=(7.1, 2.75))
+ax.set_xlim(0, 14.2); ax.set_ylim(-0.25, 5.45); ax.set_aspect("equal"); ax.axis("off")
+# two lanes
+ax.add_patch(FancyBboxPatch((0.1, 3.35), 8.5, 1.95, boxstyle="round,pad=0.02,rounding_size=0.15", fc="#F4F6FA", ec="none"))
+ax.add_patch(FancyBboxPatch((0.1, -0.15), 8.5, 3.3, boxstyle="round,pad=0.02,rounding_size=0.15", fc="#FAFAF7", ec="none"))
+ax.text(0.3, 5.0, "Level 2", fontsize=8.5, color=INK, weight="bold"); ax.text(1.5, 5.0, "long steps, latent actions", fontsize=7.5, color=MUTED)
+ax.text(4.35, 2.8, "Level 1", fontsize=8.5, color=INK, weight="bold"); ax.text(4.35, 2.45, "short steps, real actions", fontsize=7.5, color=MUTED)
 # level 1: frames -> states, real actions
-for i, x in enumerate([0.3, 2.3, 4.3]):
-    box(ax, x, 0.2, 1.2, 0.8, "frame %s" % ("t", "t+1", "t+2")[i], fc="#F2F4F7")
-    arrow(ax, x + 0.6, 1.0, x + 0.6, 1.55)
-    ax.add_patch(plt.Circle((x + 0.6, 1.85), 0.28, color=NAVY))
+XS = [1.0, 3.0, 5.0]
+for i, x in enumerate(XS):
+    box(ax, x - 0.6, 0.05, 1.2, 0.62, "frame %s" % ("t", "t+1", "t+2")[i], fc="white", ec=RULE, fs=7.2, col=MUTED)
+    arrow(ax, x, 0.7, x, 1.2, lw=1.0)
+    state(ax, x, 1.58, (r"$z_t$", r"$z_{t+1}$", r"$z_{t+2}$")[i])
     if i < 2:
-        arrow(ax, x + 0.9, 1.85, x + 2.3, 1.85)
-        ax.text(x + 1.6, 1.5, "real action", ha="center", fontsize=6.5, color=GREY)
-ax.text(0.3, -0.45, "Level 1: small steps, real actions", fontsize=8, color=NAVY, weight="bold")
+        arrow(ax, x + 0.38, 1.58, XS[i + 1] - 0.38, 1.58)
+        ax.text(x + 1.0, 1.15, "real action", ha="center", fontsize=6.2, color=MUTED)
 # action encoder
-box(ax, 1.9, 2.75, 1.8, 0.6, "action encoder", fs=7)
-arrow(ax, 1.6, 2.05, 2.3, 2.75, col=GREY, ls=":")
-arrow(ax, 3.6, 2.05, 3.2, 2.75, col=GREY, ls=":")
+box(ax, 2.1, 2.2, 1.8, 0.48, "action encoder", fs=7.2, fc="white", ec=MUTED)
+arrow(ax, 2.0, 1.72, 2.5, 2.18, ls=":", lw=1.0); arrow(ax, 4.0, 1.72, 3.5, 2.18, ls=":", lw=1.0)
 # level 2
-ax.add_patch(plt.Circle((0.9, 4.25), 0.3, color=NAVY)); ax.add_patch(plt.Circle((4.9, 4.25), 0.3, color=NAVY))
-arrow(ax, 1.2, 4.25, 4.6, 4.25, col=GREY, lw=2)
-arrow(ax, 2.8, 3.35, 2.8, 4.1)
-ax.text(2.9, 3.7, "latent action $u$", fontsize=7, color=NAVY)
-ax.text(0.3, 4.75, "Level 2: big steps, latent actions", fontsize=8, color=NAVY, weight="bold")
-arrow(ax, 0.9, 3.95, 0.9, 2.15, col=GREY, ls="--", lw=0.9); arrow(ax, 4.9, 3.95, 4.9, 2.15, col=GREY, ls="--", lw=0.9)
+state(ax, 1.0, 4.25, r"$z_t$"); state(ax, 5.0, 4.25, r"$z_{t+2}$")
+arrow(ax, 1.38, 4.25, 4.62, 4.25, lw=1.8, col=NAVY)
+arrow(ax, 3.0, 2.72, 3.0, 4.15, lw=1.0)
+ax.text(3.0, 4.45, r"latent action $u$", ha="center", fontsize=7.2, color=INK)
 # planning
-ax.add_patch(plt.Circle((7.4, 4.25), 0.3, fc="white", ec=PLAIN, lw=1.6))
-arrow(ax, 5.2, 4.25, 7.1, 4.25, col=PLAIN, ls="--", lw=2)
-ax.text(6.15, 4.55, "searched $u$", ha="center", fontsize=7, color=PLAIN)
-ax.text(6.15, 3.5, "planned by\ngradient descent", ha="center", fontsize=7, color=PLAIN)
-arrow(ax, 7.4, 3.95, 7.4, 2.25, col=PLAIN, ls="--", lw=1)
-ax.text(7.55, 3.0, "waypoint\nfor level 1", fontsize=7, color=GREY)
-# predictor forms
-box(ax, 9.0, 3.3, 4.8, 1.5, "", fc="#FBF1E7", ec=PLAIN)
-ax.text(11.4, 4.45, "plain predictor", ha="center", fontsize=8, color=PLAIN, weight="bold")
-ax.text(11.4, 3.75, r"$\hat z_{t+1} = P_\theta(z_t, u_t)$", ha="center", fontsize=10, color=NAVY)
-box(ax, 9.0, 0.9, 4.8, 1.9, "", fc="#EAF0FB", ec=RESID)
-ax.text(11.4, 2.45, "residual predictor", ha="center", fontsize=8, color=RESID, weight="bold")
-ax.text(11.4, 1.8, r"$\hat z_{t+1} = z_t + P_\theta(z_t, u_t)$", ha="center", fontsize=10, color=NAVY)
-ax.text(11.4, 1.25, r"the copy $z_t$: identity Jacobian;" + "\n" + r"default answer $=$ no move", ha="center", fontsize=6.8, color=GREY)
-fig.tight_layout(pad=0.2); fig.savefig(os.path.join(FIG, "schematic.pdf")); plt.close(fig)
+state(ax, 7.6, 4.25, "", fc="white", ec=PLAIN)
+arrow(ax, 5.38, 4.25, 7.22, 4.25, col=PLAIN, ls=(0, (4, 2)), lw=1.8)
+ax.text(6.3, 4.47, r"searched $u$", ha="center", fontsize=7.2, color=PLAIN, weight="bold")
+ax.text(6.3, 3.62, "found by\ngradient descent", ha="center", va="center", fontsize=6.8, color=MUTED, linespacing=1.15)
+arrow(ax, 7.6, 3.88, 7.6, 2.0, col=PLAIN, ls=(0, (4, 2)), lw=1.2)
+ax.text(7.6, 1.62, "waypoint\nfor level 1", ha="center", va="center", fontsize=7.2, color=PLAIN, linespacing=1.15)
+ax.text(7.6, 4.82, "imagined state", ha="center", fontsize=6.8, color=MUTED)
+
+
+# predictor cards, each with a small block diagram
+def card(y0, h, col, tint, title, eq, skip):
+    ax.add_patch(FancyBboxPatch((9.1, y0), 5.0, h, boxstyle="round,pad=0.02,rounding_size=0.15", fc=tint, ec=col, lw=1.2))
+    ax.text(9.35, y0 + h - 0.38, title, fontsize=8.5, color=col, weight="bold")
+    if skip:
+        ax.text(9.35, y0 + h - 0.85, eq, fontsize=8.5, color=INK)
+    else:
+        ax.text(13.85, y0 + h - 0.38, eq, fontsize=8.5, color=INK, ha="right")
+    yr = y0 + 0.62
+    ax.text(9.75, yr, r"$z_t,\,u_t$", ha="center", va="center", fontsize=8.5, color=INK)
+    arrow(ax, 10.25, yr, 10.8, yr, col=INK, lw=1.1)
+    box(ax, 10.82, yr - 0.3, 0.8, 0.6, r"$P_\theta$", fc="white", ec=INK, fs=8.5)
+    if skip:
+        arrow(ax, 11.64, yr, 12.28, yr, col=INK, lw=1.1)
+        ax.add_patch(plt.Circle((12.5, yr), 0.2, fc="white", ec=col, lw=1.3)); ax.text(12.5, yr, "+", ha="center", va="center", fontsize=9, color=col, weight="bold")
+        arrow(ax, 12.72, yr, 13.15, yr, col=INK, lw=1.1)
+        ax.plot([9.6, 9.6, 12.5], [yr + 0.25, yr + 0.8, yr + 0.8], color=col, lw=1.5, solid_capstyle="round")
+        arrow(ax, 12.5, yr + 0.8, 12.5, yr + 0.22, col=col, lw=1.5)
+        ax.text(11.05, yr + 0.9, r"the copy of $z_t$", ha="center", va="bottom", fontsize=7.2, color=col)
+    else:
+        arrow(ax, 11.64, yr, 13.15, yr, col=INK, lw=1.1)
+    ax.text(13.55, yr, r"$\hat z_{t+1}$", ha="center", va="center", fontsize=8.5, color=INK)
+
+
+card(3.6, 1.7, PLAIN, PLAIN_T, "plain predictor", r"$\hat z_{t+1} = P_\theta(z_t, u_t)$", False)
+card(0.0, 3.1, RESID, RESID_T, "residual predictor", r"$\hat z_{t+1} = z_t + P_\theta(z_t, u_t)$", True)
+ax.text(11.6, 0.14, "", fontsize=1)
+fig.savefig(os.path.join(FIG, "schematic.pdf")); plt.close(fig)
 
 # ---------- (2) demo strip: AntMaze task 30, plain (top) and residual (bottom) ----------
 try:
@@ -86,10 +120,10 @@ try:
         for r, (x0, lab, col) in enumerate([(20, "plain", PLAIN), (980, "residual", RESID)]):
             ax[r, c].imshow(f[110:1030, x0:x0 + 920]); ax[r, c].set_xticks([]); ax[r, c].set_yticks([])
             for s in ax[r, c].spines.values():
-                s.set_edgecolor(col); s.set_linewidth(1.5)
+                s.set_visible(True); s.set_edgecolor(col); s.set_linewidth(2.0)
             if c == 0:
-                ax[r, c].set_ylabel(lab, color=col, fontsize=9, weight="bold")
-        ax[0, c].set_title("video %.0f s of %.0f" % (i / fps, (n - 1) / fps), fontsize=7.5)
+                ax[r, c].set_ylabel(lab, color=col, fontsize=12, weight="bold")
+        ax[0, c].set_title("%.0f s of %.0f s" % (i / fps, (n - 1) / fps), fontsize=11, weight="normal", color=MUTED, loc="center", pad=4)
     fig.tight_layout(pad=0.3); fig.savefig(os.path.join(FIG, "demo_strip.pdf"), dpi=170); plt.close(fig)
 except Exception as e:  # the video lives outside the repository
     print("demo strip skipped:", e)
