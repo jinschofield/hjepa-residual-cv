@@ -1,0 +1,242 @@
+[
+ {
+  "env": "ant",
+  "cell": "ACID",
+  "folder": "l2o_fixed2_fd2/ant_l2_seg_acid",
+  "gpu": [],
+  "level2_calls": 651,
+  "level2_median_s": 1.99,
+  "level2_mean_s": 2.04,
+  "level1_median_s": 0.65,
+  "level2_candidates": [
+   200
+  ],
+  "level2_median_iterations": 30
+ },
+ {
+  "env": "ant",
+  "cell": "GRASP 150",
+  "folder": "l2o_fixed2_fd2/ant_l2_seg_grasp",
+  "gpu": [],
+  "level2_calls": 744,
+  "level2_median_s": 2.58,
+  "level2_mean_s": 2.68,
+  "level1_median_s": 0.69,
+  "level2_candidates": [
+   200
+  ],
+  "level2_median_iterations": 180.0
+ },
+ {
+  "env": "fourroom",
+  "cell": "ACID",
+  "folder": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_acid",
+  "gpu": [],
+  "level2_calls": 228,
+  "level2_median_s": 2.07,
+  "level2_mean_s": 2.22,
+  "level1_median_s": 0.49,
+  "level2_candidates": [
+   800
+  ],
+  "level2_median_iterations": 30.0
+ },
+ {
+  "env": "fourroom",
+  "cell": "GRASP 750",
+  "folder": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp",
+  "gpu": [],
+  "level2_calls": 855,
+  "level2_median_s": 12.95,
+  "level2_mean_s": 15.01,
+  "level1_median_s": 0.45,
+  "level2_candidates": [
+   800
+  ],
+  "level2_median_iterations": 900
+ },
+ {
+  "env": "pusht",
+  "cell": "plain (code of Dec 22)",
+  "folder": "pusht_l2o_fixed2_fd2/pusht_l2_seg_b22plain",
+  "gpu": [],
+  "level2_calls": 1050,
+  "level2_median_s": 2.31,
+  "level2_mean_s": 2.46,
+  "level1_median_s": 0.56,
+  "level2_candidates": [
+   400
+  ],
+  "level2_median_iterations": 34.0
+ },
+ {
+  "env": "pusht",
+  "cell": "ACID",
+  "folder": "pusht_l2o_fixed2_fd2/pusht_l2_seg_acid",
+  "gpu": [],
+  "level2_calls": 1050,
+  "level2_median_s": 2.52,
+  "level2_mean_s": 2.61,
+  "level1_median_s": 0.58,
+  "level2_candidates": [
+   400
+  ],
+  "level2_median_iterations": 34.0
+ },
+ {
+  "env": "pusht",
+  "cell": "GRASP 750",
+  "folder": "pusht_l2o_fixed2_fd2/pusht_l2_seg_k750_grasp",
+  "gpu": [],
+  "level2_calls": 476,
+  "level2_median_s": 24.27,
+  "level2_mean_s": 24.24,
+  "level1_median_s": 0.8,
+  "level2_candidates": [
+   400
+  ],
+  "level2_median_iterations": 900.0
+ },
+ {
+  "env": "cube",
+  "cell": "plain (code of Dec 22)",
+  "folder": "cube_l2o_fixed2_fd2/cube_l2_seg_b22plain",
+  "gpu": [],
+  "level2_calls": 150,
+  "level2_median_s": 1.13,
+  "level2_mean_s": 1.21,
+  "level1_median_s": 0.61,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 31.0
+ },
+ {
+  "env": "cube",
+  "cell": "plain (code of Dec 22), H200",
+  "folder": "cube_l2o_fixed2_fd2/cube_l2_seg_b22plainh",
+  "gpu": [],
+  "level2_calls": 150,
+  "level2_median_s": 0.89,
+  "level2_mean_s": 0.96,
+  "level1_median_s": 0.52,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 31.0
+ },
+ {
+  "env": "cube",
+  "cell": "AWM",
+  "folder": "cube_l2o_fixed2_awm_fd2/cube_l2_seg",
+  "gpu": [
+   "H200"
+  ],
+  "level2_calls": 15,
+  "level2_median_s": 0.93,
+  "level2_mean_s": 1.05,
+  "level1_median_s": 0.49,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 32
+ },
+ {
+  "env": "cube",
+  "cell": "ACID",
+  "folder": "cube_l2o_fixed2_fd2/cube_l2_seg_acid",
+  "gpu": [],
+  "level2_calls": 150,
+  "level2_median_s": 1.38,
+  "level2_mean_s": 1.41,
+  "level1_median_s": 0.6,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 37.0
+ },
+ {
+  "env": "cube",
+  "cell": "GRASP 750",
+  "folder": "cube_l2o_fixed2_fd2/cube_l2_seg_k750_grasp",
+  "gpu": [],
+  "level2_calls": 150,
+  "level2_median_s": 11.08,
+  "level2_mean_s": 11.11,
+  "level1_median_s": 0.55,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 900.0
+ },
+ {
+  "env": "cube",
+  "cell": "GRASP 150",
+  "folder": "cube_l2o_fixed2_fd2/cube_l2_seg_grasp",
+  "gpu": [],
+  "level2_calls": 150,
+  "level2_median_s": 1.59,
+  "level2_mean_s": 1.6,
+  "level1_median_s": 0.33,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 180.0
+ },
+ {
+  "env": "scene",
+  "cell": "plain (code of Dec 22)",
+  "folder": "scene_l2o_fixed2_fd2/scene_l2_seg_b22plain",
+  "gpu": [],
+  "level2_calls": 150,
+  "level2_median_s": 0.58,
+  "level2_mean_s": 0.62,
+  "level1_median_s": 0.38,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 30.0
+ },
+ {
+  "env": "scene",
+  "cell": "ACID",
+  "folder": "scene_l2o_fixed2_fd2/scene_l2_seg_acid",
+  "gpu": [],
+  "level2_calls": 150,
+  "level2_median_s": 1.01,
+  "level2_mean_s": 1.09,
+  "level1_median_s": 0.58,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 34.0
+ },
+ {
+  "env": "scene",
+  "cell": "GRASP 750",
+  "folder": "scene_l2o_fixed2_fd2/scene_l2_seg_k750_grasp",
+  "gpu": [],
+  "level2_calls": 150,
+  "level2_median_s": 11.09,
+  "level2_mean_s": 11.1,
+  "level1_median_s": 0.62,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 900.0
+ },
+ {
+  "env": "scene",
+  "cell": "GRASP 150",
+  "folder": "scene_l2o_fixed2_fd2/scene_l2_seg_grasp",
+  "gpu": [],
+  "level2_calls": 150,
+  "level2_median_s": 2.8,
+  "level2_mean_s": 2.81,
+  "level1_median_s": 0.75,
+  "level2_candidates": [
+   100
+  ],
+  "level2_median_iterations": 180.0
+ }
+]
