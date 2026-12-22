@@ -102,3 +102,9 @@ Measured run times at the authors' 750 steps (from the task files that the runni
 Consequence for AntMaze, under the rule of the addendum of 14:11. The GRASP cell of AntMaze will hold the 150-step value with its mark, or "not finished". The 150-step run of AntMaze moves to Cloud Bursting as one job with three planner seeds, and the three 750-step AntMaze jobs on Torch stay in the queue without an expected result. I note that the cost of the 750-step loss inside a plan is much higher at step 150 than at step 750 (FourRoom 279 against 3.0, Push-T 251 against 44.5, read by an auditor from the planner logs), meaning that a 150-step cell is a weaker form of GRASP than the authors' setting. The report will say so next to the mark.
 
 Compute. The administrators are draining the A100 nodes of Torch for security patching today. For this reason I moved the two AWM training jobs to my second Torch account at 14:37 (the same job file, the L40S partition). No setting changed.
+
+## Addendum, 14:50 EST on 22 Dec: one rule for a cell that finishes on both clusters
+
+Some AntMaze evaluations wait in the queue of Torch and will also run on Cloud Bursting, as I do not know which queue is faster tonight. No AntMaze evaluation of a remedy has saved a task at this time (task files on Torch: 0 for ACID, GRASP and the plain check, 0 for AWM and Skill-JEPA; nothing has run on Cloud Bursting).
+
+Rule. If a cell finishes on both clusters, the table reports the value from Torch, as Torch holds the reference rows. The value from Cloud Bursting is then given in the notes of `jobs/06_results/remedies/` and is not used in any mean. If a cell finishes on Cloud Bursting only, the table reports that value with the mark for Cloud Bursting.
