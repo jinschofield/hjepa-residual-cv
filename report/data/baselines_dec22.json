@@ -173,22 +173,50 @@
     "all_found": []
    },
    "cube": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 46.0,
+     "43": 56.0,
+     "44": 42.0
+    },
+    "mean": 48.0,
+    "n": 3,
     "path": "cube_l2o_fixed2_awm_fd2/cube_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "cube_l2o_fixed2_awm_fd2/cube_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 46.0,
+       "43": 56.0,
+       "44": 42.0
+      }
+     }
+    ]
    },
    "scene": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 42.0,
+     "43": 48.0,
+     "44": 42.0
+    },
+    "mean": 44.0,
+    "n": 3,
     "path": "scene_l2o_fixed2_awm_fd2/scene_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "scene_l2o_fixed2_awm_fd2/scene_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 42.0,
+       "43": 48.0,
+       "44": 42.0
+      }
+     }
+    ]
    },
    "reacher": {
     "per_planner_seed": {},
@@ -223,31 +251,73 @@
     "all_found": []
    },
    "pusht": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 48.0,
+     "43": 38.0,
+     "44": 46.0
+    },
+    "mean": 44.0,
+    "n": 3,
     "path": "pusht_l2o_fixed2_fd2/pusht_l2_seg_acid",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "pusht_l2o_fixed2_fd2/pusht_l2_seg_acid",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 48.0,
+       "43": 38.0,
+       "44": 46.0
+      }
+     }
+    ]
    },
    "cube": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 54.0,
+     "43": 46.0,
+     "44": 48.0
+    },
+    "mean": 49.3,
+    "n": 3,
     "path": "cube_l2o_fixed2_fd2/cube_l2_seg_acid",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "cube_l2o_fixed2_fd2/cube_l2_seg_acid",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 54.0,
+       "43": 46.0,
+       "44": 48.0
+      }
+     }
+    ]
    },
    "scene": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 48.0,
+     "43": 46.0,
+     "44": 48.0
+    },
+    "mean": 47.3,
+    "n": 3,
     "path": "scene_l2o_fixed2_fd2/scene_l2_seg_acid",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "scene_l2o_fixed2_fd2/scene_l2_seg_acid",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 48.0,
+       "43": 46.0,
+       "44": 48.0
+      }
+     }
+    ]
    },
    "reacher": {
     "per_planner_seed": {},
@@ -291,26 +361,58 @@
     "all_found": []
    },
    "cube": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 24.0,
+     "43": 34.0,
+     "44": 18.0
+    },
+    "mean": 25.3,
+    "n": 3,
     "path": "cube_l2o_fixed2_fd2/cube_l2_seg_k750_grasp",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "cube_l2o_fixed2_fd2/cube_l2_seg_k750_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 24.0,
+       "43": 34.0,
+       "44": 18.0
+      }
+     },
+     {
+      "path": "cube_l2o_fixed2_fd2/cube_l2_seg_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 34.0,
+       "43": 30.0,
+       "44": 18.0
+      }
+     }
+    ]
    },
    "scene": {
     "per_planner_seed": {
-     "42": 56.0,
-     "43": 44.0,
-     "44": 48.0
+     "42": 54.0,
+     "43": 48.0,
+     "44": 44.0
     },
-    "mean": 49.3,
+    "mean": 48.7,
     "n": 3,
-    "path": "scene_l2o_fixed2_fd2/scene_l2_seg_grasp",
+    "path": "scene_l2o_fixed2_fd2/scene_l2_seg_k750_grasp",
     "cluster": "torch",
-    "mark": "$^{\\ddagger}$",
+    "mark": "",
     "all_found": [
+     {
+      "path": "scene_l2o_fixed2_fd2/scene_l2_seg_k750_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 54.0,
+       "43": 48.0,
+       "44": 44.0
+      }
+     },
      {
       "path": "scene_l2o_fixed2_fd2/scene_l2_seg_grasp",
       "cluster": "torch",
@@ -566,22 +668,50 @@
     "all_found": []
    },
    "cube": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 24.0,
+     "43": 34.0,
+     "44": 18.0
+    },
+    "mean": 25.3,
+    "n": 3,
     "path": "cube_l2o_fixed2_fd2/cube_l2_seg_k750_grasp",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "cube_l2o_fixed2_fd2/cube_l2_seg_k750_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 24.0,
+       "43": 34.0,
+       "44": 18.0
+      }
+     }
+    ]
    },
    "scene": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 54.0,
+     "43": 48.0,
+     "44": 44.0
+    },
+    "mean": 48.7,
+    "n": 3,
     "path": "scene_l2o_fixed2_fd2/scene_l2_seg_k750_grasp",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "scene_l2o_fixed2_fd2/scene_l2_seg_k750_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 54.0,
+       "43": 48.0,
+       "44": 44.0
+      }
+     }
+    ]
    },
    "reacher": {
     "per_planner_seed": {},
@@ -625,13 +755,27 @@
     "all_found": []
    },
    "cube": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 34.0,
+     "43": 30.0,
+     "44": 18.0
+    },
+    "mean": 27.3,
+    "n": 3,
     "path": "cube_l2o_fixed2_fd2/cube_l2_seg_grasp",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "cube_l2o_fixed2_fd2/cube_l2_seg_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 34.0,
+       "43": 30.0,
+       "44": 18.0
+      }
+     }
+    ]
    },
    "scene": {
     "per_planner_seed": {
@@ -748,26 +892,49 @@
     "all_found": []
    },
    "pusht": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
-    "path": "pusht_l2o_fixed2_fd2/pusht_l2_seg_b22plain",
-    "cluster": null,
-    "mark": "",
-    "all_found": []
-   },
-   "cube": {
     "per_planner_seed": {
-     "42": 42.0,
-     "43": 44.0,
-     "44": 46.0
+     "42": 44.0,
+     "43": 34.0,
+     "44": 36.0
     },
-    "mean": 44.0,
+    "mean": 38.0,
     "n": 3,
-    "path": "cube_l2o_fixed2_fd2/cube_l2_seg_b22plainh",
+    "path": "pusht_l2o_fixed2_fd2/pusht_l2_seg_b22plain",
     "cluster": "torch",
     "mark": "",
     "all_found": [
+     {
+      "path": "pusht_l2o_fixed2_fd2/pusht_l2_seg_b22plain",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 44.0,
+       "43": 34.0,
+       "44": 36.0
+      }
+     }
+    ]
+   },
+   "cube": {
+    "per_planner_seed": {
+     "42": 44.0,
+     "43": 46.0,
+     "44": 48.0
+    },
+    "mean": 46.0,
+    "n": 3,
+    "path": "cube_l2o_fixed2_fd2/cube_l2_seg_b22plain",
+    "cluster": "torch",
+    "mark": "",
+    "all_found": [
+     {
+      "path": "cube_l2o_fixed2_fd2/cube_l2_seg_b22plain",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 44.0,
+       "43": 46.0,
+       "44": 48.0
+      }
+     },
      {
       "path": "cube_l2o_fixed2_fd2/cube_l2_seg_b22plainh",
       "cluster": "torch",
@@ -780,13 +947,27 @@
     ]
    },
    "scene": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 54.0,
+     "43": 48.0,
+     "44": 46.0
+    },
+    "mean": 49.3,
+    "n": 3,
     "path": "scene_l2o_fixed2_fd2/scene_l2_seg_b22plain",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "scene_l2o_fixed2_fd2/scene_l2_seg_b22plain",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 54.0,
+       "43": 48.0,
+       "44": 46.0
+      }
+     }
+    ]
    },
    "reacher": {
     "per_planner_seed": {},

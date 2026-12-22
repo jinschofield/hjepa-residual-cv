@@ -1,6 +1,6 @@
 """Dec 22: collect the standard-goal results of the four published remedies on the plain top level (training seed 42).
 Reads metrics.yaml of planner seeds 42/43/44; writes report/data/baselines_dec22.json and, with --tex, the LaTeX rows of
-Table "remedies" (main text) and Table "remediesfull" (appendix) into report/tables/ and into report/main.tex.
+Table "remedies" (main text) and Table "remediesfull" (appendix) into report/tables/, into report/main.tex and into report/appendix.tex (--main-only leaves the appendix file untouched).
 
 Rules that were filed in docs/baselines_prediction_dec22.md before the results:
 - A cell is read from Torch first and from the Cloud Bursting copy second (dagger = measured on Cloud Bursting).
@@ -96,9 +96,10 @@ if "--tex" in sys.argv:
     open(os.path.join(tdir, "remedies_rows.tex"), "w").write("\n".join(short) + "\n")
     open(os.path.join(tdir, "remedies_rows_full.tex"), "w").write("\n".join(full) + "\n")
     print("wrote tables/remedies_rows.tex and tables/remedies_rows_full.tex")
-    mt = os.path.join(here, "..", "main.tex"); m = open(mt).read()
-    for name, rows in (("remedies_rows", short), ("remedies_rows_full", full)):
-        b, e_ = "    %% BEGIN-%s\n" % name, "    %% END-%s\n" % name
-        i, j = m.index(b) + len(b), m.index(e_)
+    which = [("main.tex", "remedies_rows", short)] + ([] if "--main-only" in sys.argv else [("appendix.tex", "remedies_rows_full", full)])
+    for fname, name, rows in which:
+        mt = os.path.join(here, "..", fname); m = open(mt).read()
+        b, e_ = "%% BEGIN-%s\n" % name, "%% END-%s\n" % name
+        i = m.index(b) + len(b); j = m.rindex("\n", 0, m.index(e_)) + 1
         m = m[:i] + "\n".join(rows) + "\n" + m[j:]
-    open(mt, "w").write(m); print("updated the two tables in main.tex")
+        open(mt, "w").write(m); print("updated the rows of %s in %s" % (name, fname))
