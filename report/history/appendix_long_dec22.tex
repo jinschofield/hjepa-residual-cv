@@ -1,0 +1,680 @@
+% Appendices B to I of the report. main.tex includes this file after the Agent Log (agent_log.tex).
+\clearpage
+\section{Experimental Set-up Details}
+\label{app:setup}
+
+This appendix holds the level-2 settings of Section~\ref{sec:setup}.
+Level 2 follows the H-JEPA configuration of each environment.
+\begin{itemize}
+  \item Encoder. The encoder is a multilayer perceptron (MLP) that maps the level-1 state to the level-2 state. Its hidden width is 384, and its output width is 384 in AntMaze and 192 elsewhere.
+  \item Predictor. The predictor is a transformer conditioned on the latent action via adaptive layer normalization (AdaLN). It has depth 5 with 12 heads in AntMaze, depth 4 with 8 heads in FourRoom, and depth 6 with 16 heads in Push-T, Cube and Scene.
+  \item Training. I train level 2 with AdamW, learning rate $10^{-5}$, batch 128, and 5 epochs of 71{,}875 steps (the defaults of \texttt{h\_jepa/train\_l3.py}).
+  \item Code. The residual predictor is \texttt{--factored\_mode resid} with \texttt{--factored\_lambda 0} (\texttt{h\_jepa/models/jepa.py}, \texttt{factored\_combine}).
+  \item Compute. Most planning runs and all diagnostics ran on the NYU Torch cluster, while Reacher and the single-level models ran on NYU Cloud Bursting.
+  \item Figures. Two scripts in \texttt{report/scripts} draw the figures from the numbers in the result files. The exception is panel (a) of Figure~\ref{fig:success}, as its values for the standard goals are typed into \texttt{make\_figures.py} with their source.
+\end{itemize}
+
+\paragraph{Methods with a Similar Name.}
+Three methods have a similar name to the residual predictor and a different idea (Section~\ref{sec:related}).
+ResWM \cite{zhang2026reswm} makes the \emph{action} an increment over the previous action.
+ResDreamer \cite{xu2026resdreamer} passes residuals between the levels of a hierarchy.
+RLA-WM \cite{zhang2026rlawm} encodes the change of DINO features as a latent action.
+
+
+\section{The Transplant Test}
+\label{app:transplant}
+
+\subsection{Summary and Result}
+\label{sec:transplant}
+
+Given the CEM result, I need an account that does not rely on gradients, and I test one candidate.
+I hypothesize that in \plain\ a latent action encodes \emph{where to end up}, an absolute destination, whereas in \resid\ it encodes a \emph{change} from the current state.
+I apply the latent action $u_A$ of a real segment $A$ to the start state $s_B$ of a real segment $B$ from another episode.
+For each pair, $D$ measures whether the prediction lands nearer $A$'s destination ($D > 0.5$) or nearer $A$'s move repeated from $B$ ($D < 0.5$).
+I filed the prediction and the decision rule before any number was computed (\texttt{transplant\_prediction\_dec9.md}).
+The definitions, the rule and Table~\ref{tab:transplant} follow below.
+The hypothesis is not supported.
+\begin{itemize}
+  \item By the filed rule, the verdict is inconclusive. The pass condition holds in 0 of 4 environments. \plain's $D$ is above \resid's by only 0.002 to 0.015, meaning that the fail condition also does not hold.
+  \item $D$ is below 0.5 everywhere (Table~\ref{tab:transplant}). In both models, a real latent action acts as a change from the current state.
+  \item In FourRoom, in true positions (3000 pairs), the prediction is closer to ``$B$'s start plus $A$'s move'' than to $A$'s end in 98\% of pairs, for both models. The median cosine between the predicted move and $A$'s move is 0.77 for \plain\ and 0.81 for \resid.
+  \item Linear (ridge) probes from the latent action to the end state, to the displacement or to the start state reach $R^2 \le 0.09$ for every model.
+\end{itemize}
+This negative result narrows the account, as the two models do not differ on real latent actions.
+They differ on small off-data changes of the state (the keep share) and on off-data latent actions (the extra move).
+
+\subsection{Definitions and Rule}
+
+I take pairs $(A, B)$ of real length-2 segments from different validation episodes.
+I apply $A$'s latent action $u_A$ to $B$'s start state, such that $p = \mathrm{step}(s_B, u_A)$.
+I compare $p$ with the following two answers, both divided by the median real move $m$.
+\begin{itemize}
+  \item The destination answer is $d_{\mathrm{dest}} = \lVert p - s_A^{\mathrm{end}} \rVert / m$.
+  \item The move answer is $d_{\mathrm{move}} = \lVert p - (s_B + s_A^{\mathrm{end}} - s_A) \rVert / m$.
+\end{itemize}
+Per pair, I define $D = d_{\mathrm{move}} / (d_{\mathrm{dest}} + d_{\mathrm{move}})$, and I report the median over pairs.
+$D$ above 0.5 means that the prediction lies nearer $A$'s destination.
+$D$ below 0.5 means that it lies nearer $A$'s move repeated from $B$.
+Far pairs are the half of the pairs with the largest $\lVert s_A - s_B \rVert$.
+The rule counts FourRoom, AntMaze, Push-T and Cube.
+\begin{itemize}
+  \item The hypothesis passes if, in at least 3 of 4 environments, \plain's far-pair $D$ is above 0.5 and at least 0.2 above \resid's.
+  \item It fails if \plain's far-pair $D$ is at or below \resid's in 2 or more environments.
+  \item Otherwise, the test is inconclusive.
+\end{itemize}
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{\textbf{Transplant Test.} The values denote the far-pair $D$, as the mean over training seeds 42/43/44 of the per-seed median (Scene uses seed 42 only and is not counted). A value below 0.5 means that the prediction lies nearer the transplanted move than the transplanted destination. Source: \texttt{transplant\_table\_dec9\_out.txt}.}
+  \label{tab:transplant}
+  \begin{tabular}{lccccc}
+    \toprule
+    Model & AntMaze & FourRoom & Push-T & Cube & Scene \\
+    \midrule
+    \plain & 0.367 & 0.362 & 0.388 & 0.406 & 0.155 \\
+    \resid & 0.365 & 0.355 & 0.380 & 0.391 & 0.151 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\section{Properties Against Success Across Models}
+\label{app:corr}
+\label{sec:corr}
+
+I aim to determine whether the two properties predict success among all top levels trained in this program, rather than only the two models of the main text (Figure~\ref{fig:corr} in Appendix~\ref{app:figures}).
+Here, I measure the keep share at push 0.25, and \texttt{diag\_why.py} names it the forward share.
+Before the computation, I filed the expectation that the keep share correlates with success at Spearman $\rho \ge 0.3$ in at least three of the environments.
+This expectation is not met.
+\begin{itemize}
+  \item The keep share gives AntMaze $+0.38$ ($n=89$), FourRoom $+0.50$ ($n=44$), Push-T $-0.20$ ($n=110$) and Cube $+0.23$ ($n=74$), meaning that two of four reach 0.3.
+  \item The extra move gives AntMaze $-0.27$, FourRoom $-0.41$, Push-T $-0.06$ and Cube $-0.33$.
+\end{itemize}
+The two properties track success only weakly.
+Over 317 trained top levels in four environments, the keep share and the extra move correlate with success at Spearman $|\rho| \le 0.50$, mostly because of the split between models with and without the copy.
+The relation is weak to moderate.
+Most of it comes from the split between the 66 models with the copy and the 255 models without it (these two counts include 4 Scene models, which the correlations exclude).
+Inside the groups, the relation is inconsistent, for example Push-T without the copy gives $\rho=-0.43$, Cube with the copy $\rho=-0.72$, and AntMaze without the copy $\rho=+0.28$.
+In Cube, among the models with the copy, the models with the largest keep share solve the fewest tasks.
+Thus the properties describe what the copy does, although the value of a property alone does not rank the models.
+I thus use interventions.
+
+
+\section{Alternative Explanation: Better Prediction}
+\label{app:acc}
+\label{sec:alt}
+
+The residual model is not more accurate.
+I measure the open-loop error after six top-level steps, with the model's own outputs fed back, relative to a baseline that predicts no change (\texttt{diag\_compose2.py}; curves in Appendix~\ref{app:figures}, Figure~\ref{fig:errgrowth}).
+A lower value denotes better prediction.
+\begin{itemize}
+  \item In AntMaze, the error is equal (\resid\ 0.48/0.48/0.38 against \plain\ 0.48/0.48/0.39).
+  \item In Scene, it is equal (0.157 for both).
+  \item In FourRoom, Push-T and Cube, it is slightly higher for \resid\ (FourRoom about 0.018 against 0.015, Push-T 0.65 against 0.57, Cube 0.075 against 0.069).
+\end{itemize}
+\citet{terver2025jepawms} argue that residual blocks (Jacobian $I+J$) can make rollout error grow.
+In my models, the growth of the error from one to six steps overlaps between the two models in AntMaze, FourRoom and Cube.
+In Push-T, it is smaller for \resid\ (2.3 to 3.0 against 3.4 to 3.7).
+My identity is one copy of the state at the output. It differs from the identity inside the transformer blocks, which both models share.
+
+
+\section{Baselines}
+\label{app:baselines}
+
+
+
+Table~\ref{tab:baselines} compares the H-JEPA planners with other methods on Push-T.
+\begin{itemize}
+  \item I checked the data split, and 0 of the 50 task episodes appear in the training file.
+  \item LeWM with CEM at LeWM's published settings solves 5.3 (ordinary) and 7.3 (residual). LeWAM's own paper reports LeWM with CEM at 3.3\% for 75-step Push-T goals \cite{fu2026lewam}, meaning that this low level of success does not come from an error in my evaluation code.
+  \item LeWM with CEM at horizon 15 and my replanning schedule solves 12 with the residual model (seed 42 only; I have not located its result file).
+  \item LeWAM with its policy switched off solves 6.0. Here, LeWAM draws 32 Gaussian proposals in its normalized action space, with its horizon of 15, 5 refinement steps and a trust region of 0.01. Its released code offers random proposals only for best-of-$K$, thus I added this switch in my adapter.
+  \item LeWAM with its learned policy proposals solves 70.7. As this method uses a learned goal-conditioned policy, I list it in a separate group.
+\end{itemize}
+Among the methods that I ran that plan with a world model alone, the H-JEPA planners solve the most Push-T tasks.
+
+\subsection{Published Remedies: Settings and Differences from the Papers}
+\label{app:remedies}
+
+This subsection supports Section~\ref{sec:remedies}.
+I filed the settings and the predictions before the runs (\texttt{docs/baselines\_spec\_dec22.md} and \texttt{docs/baselines\_prediction\_dec22.md}).
+Every remedy acts on \plain\ at level 2 (training seed 42), and level 1 is unchanged.
+The evaluation is that of \plain, namely the same 50 standard tasks, the same budgets and the planner seeds 42/43/44.
+I denote the level-2 state by $z_t$, the latent action by $u_t$, the plain predictor by $P_\theta$, the imagined states of a plan by $\hat z_t$, the goal state by $g$ and the number of steps of a level-2 plan by $T$ (2 to 12).
+% REMEDY-ITEMS
+
+\paragraph{AWM \cite{agrawal2025traintest}.}
+AWM fine-tunes a trained world model on the following objective.
+\begin{equation*}
+  \min_\theta\; \mathbb{E}\Big[\max_{\|\delta_z\|_\infty\le\epsilon_z,\;\|\delta_u\|_\infty\le\epsilon_u}\big\|P_\theta(z_t+\delta_z,\,u_t+\delta_u)-z_{t+1}\big\|^2\Big]
+\end{equation*}
+As in the paper, one signed-gradient step of size $1.25\,\epsilon$ from a uniform start in the box approximates the inner maximum, and the result is clipped to the box.
+The radii are $\epsilon=\lambda\cdot\mathrm{std}$, where std denotes the mean over the windows of the first batch of the standard deviation over the entries of one window.
+I use the following settings of the paper.
+\begin{itemize}\setlength\itemsep{0pt}
+  \item Scales (the paper's Table 4, by task family): $\lambda_z=0.20$ and $\lambda_u=0.08$ in AntMaze and FourRoom, and $\lambda_z=0.05$ and $\lambda_u=0.02$ in Push-T, Cube, Scene and Reacher.
+  \item Learning rate $10^{-5}$ with no schedule, and one epoch (two in Reacher, as in the paper's Table 4).
+  \item The fine-tune starts from the trained \plain\ model, and the adversarial prediction term replaces the prediction term of the loss.
+\end{itemize}
+My implementation differs from the paper as follows.
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item The paper perturbs frozen DINOv2 features and the action embedding of a single-level model. I perturb the output of the trainable level-2 state encoder and the 4-dimensional latent action, which is the variable that the planner searches.
+  \item One epoch of my trainer is 71,875 steps of 128 windows. This equals 9.9, 99.7, 51.3, 55.2 and 94.8 passes over the distinct training windows of AntMaze, FourRoom, Push-T, Cube and Scene. An epoch of the paper is one pass over its data.
+  \item The learning rate of $10^{-5}$ equals the rate of the base run of \plain, whereas in the paper it is 1/50 of the base rate.
+  \item The other terms of my loss stay as in the base run, namely SIGReg on the unperturbed states and a target without a stop-gradient. The official code detaches the target.
+  \item The radii stay fixed after the first batch. The paper allows this form, and the official code recomputes the radii for every batch by default.
+  \item The optimizer settings are those of my trainer (AdamW with weight decay 0.001, gradient clipping at 1.0 and a batch of 128 windows).
+  \item The head of my predictor has batch normalization, which is in training mode during the perturbation step. The predictor of the paper has layer normalization only.
+\end{enumerate}
+Note that my first fine-tunes used the cosine schedule of my trainer, whereas the official code has no schedule. I cancelled those runs before any evaluation, and every reported AWM model is trained at a constant rate.
+
+\paragraph{ACID \cite{seo2026acid}.}
+ACID adds a consistency cost to the cost of the planner. The level-2 planner minimizes $c=c_g+w_u\,c_u$, where $c_g$ is the goal cost of \plain\ and
+\begin{equation*}
+  c_u=\frac{1}{T}\sum_{t=0}^{T-1}\big\|u_t-G(\hat z_t,\hat z_{t+1})\big\|^2,\qquad w_u=\lambda\,\frac{\sigma_g}{\sigma_u}.
+\end{equation*}
+$G$ denotes an inverse dynamics model, and $\sigma_g$ and $\sigma_u$ denote the standard deviations of $c_g$ and $c_u$ over the candidates of the current iteration.
+I use $\lambda=0.07$, which is the paper's value for LeWM (its values for PLDM and DINO-WM are 0.1 and 0.5).
+I fit $G$ on real consecutive level-2 states of the training data, with the latent actions standardized per dimension (60,000 windows, 10\% of the transitions held out, 20,000 steps at a learning rate of $10^{-3}$).
+The held-out error of $G$, as a share of the error of predicting the mean action, is 0.259 in AntMaze, 0.023 in FourRoom, 0.005 in Push-T, 0.007 in Cube and 0.019 in Scene.
+My implementation differs from the paper as follows.
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item The paper plans with CEM. My planner is gradient descent over 100 to 800 candidates, such that the gradient of $c_u$ passes through $G$ and through the imagined states. The paper names gradient planning as compatible and does not test it.
+  \item The chosen plan is the candidate with the lowest cost $c$, in place of the mean of the elites of CEM.
+  \item $G$ is an MLP regressor. The paper trains a flow-matching transformer for 200,000 steps at $10^{-4}$ on the whole data set and samples it with one Euler step.
+  \item The cost acts on latent actions at the top level only, whereas the paper uses the actions of a single-level model.
+\end{enumerate}
+
+\paragraph{GRASP \cite{psenka2026grasp}.}
+GRASP optimizes the intermediate states $s_1,\dots,s_{T-1}$ together with the latent actions, with $s_0$ the current state and $s_T=g$. One step lowers the following loss, where sg denotes the stop-gradient.
+\begin{equation*}
+  L=\sum_{t=0}^{T-1}\big\|P_\theta(\mathrm{sg}(s_t),u_t)-s_{t+1}\big\|^2+\gamma\sum_{t=0}^{T-1}\big\|P_\theta(\mathrm{sg}(s_t),u_t)-g\big\|^2
+\end{equation*}
+After every step, Gaussian noise of scale $\sigma$ is added to the states. After every 50 steps, 10 steps of gradient descent on the goal cost of the full rollout update the latent actions alone.
+I use the settings that the authors released for a JEPA model (their adapter for LeWM), which are the following.
+\begin{itemize}\setlength\itemsep{0pt}
+  \item Adam with a rate of 0.1 for the states and 0.005 for the latent actions, and a rate of 0.05 in the steps on the full rollout.
+  \item $\sigma=0.005$, $\gamma=1$, and states that start on the line from $s_0$ to $g$.
+  \item 750 steps per planning call.
+\end{itemize}
+My implementation differs from the paper as follows.
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item The values of the paper's Table 2 belong to DINO-WM features (for example $\sigma=0.5$). I use the values of the authors' adapter for a JEPA model instead.
+  \item The authors run one plan per episode, open loop, at horizons of 10 to 80 steps. My evaluation plans again in closed loop at horizons of 2 to 12 steps, with a new start in every call.
+  \item The authors optimize one plan from zero actions. I optimize the 100 to 800 candidates of \plain\ from the start of \plain, and I return the candidate with the lowest goal cost under the full rollout.
+  \item The latent actions are clipped to the box of H-JEPA after every step. The authors use no box.
+  \item My first GRASP runs used 150 steps per planning call. I filed the rule for the two budgets before I read any GRASP result. Table~\ref{tab:remediesfull} lists both budgets, and $\ddagger$ marks a cell of Table~\ref{tab:remedies} that relies on 150 steps.
+\end{enumerate}
+
+\paragraph{Skill-JEPA \cite{coddou2026skilljepa}.}
+Skill-JEPA trains the action encoder as a conditional VAE. For a segment with the pooled code $e$ of the action encoder and the start state $z_t$, the posterior is $q(u\mid e,z_t)=\mathcal{N}(\mu,\mathrm{diag}\,\sigma^2)$, the prior is $p(u)=\mathcal{N}(0,I)$, and a decoder reconstructs the segment from $(u,z_t)$. The loss is
+\begin{equation*}
+  L=L_{\text{base}}+L_{\text{rec}}+\beta\,\mathrm{KL}\big(q\,\|\,p\big),\qquad \beta=0.01,
+\end{equation*}
+where $L_{\text{base}}$ is the loss of \plain. The predictor consumes a sample of $u$ in training and the mean $\mu$ in evaluation.
+I train the model from scratch with the schedule of \plain. At every planning call the planner starts from the prior, with one candidate at 0 and the others drawn from $\mathcal{N}(0,I)$, as in the paper.
+My implementation differs from the paper as follows.
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item A skill of the paper encodes four raw actions of a single-level model, and its decoder returns the actions that the agent executes. Here a skill encodes one level-2 segment (two level-1 steps), the decoder serves the training loss only, and level 1 receives the imagined state as its subgoal.
+  \item The encoder and the decoder of the VAE are MLPs on the pooled code of the H-JEPA action encoder. The paper uses transformers.
+  \item The skill has 4 dimensions, which is the latent-action dimension of H-JEPA. The paper uses twice the dimension of the raw action.
+  \item The paper plans with CEM and sets no bound on the skills. I keep the gradient planner and its box, which I compute from the stored posterior means. As a check, I also evaluate with the box of the prior itself ($\pm 2.054$ per dimension) in four environments (Table~\ref{tab:remediesfull}).
+  \item The training keeps the schedule of \plain\ (5 epochs at $10^{-5}$), whereas the paper trains for 10 epochs with a peak rate of $5\cdot 10^{-5}$.
+\end{enumerate}
+
+\paragraph{Reach of the Two Planner Remedies.}
+ACID and GRASP act only when the top level plans. In the runs of \plain, the top level plans 31 times per task in AntMaze, 19 times in FourRoom, 7 times in Push-T, and once per task in Cube and in Scene. Thus in Cube and Scene these two remedies change one plan per task.
+
+\paragraph{Verification.}
+Nine auditor agents compared the four implementations with the papers and, for AWM and GRASP, with the authors' code. They found two avoidable differences, namely the learning-rate schedule of AWM and the step budget of GRASP, and I corrected both before the reported runs.
+The last row of Table~\ref{tab:remediesfull} evaluates \plain\ again with the final code and with every remedy switched off, as a check that the added code paths do not change the plain planner.
+
+\paragraph{Filed Predictions.}
+I filed the following predictions before the runs. \todo{The outcome of each prediction follows when the evaluations finish.}
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item AWM is within 5 points of \plain\ in the mean over the environments that finish.
+  \item ACID is at least 5 points above \plain\ in Cube, and it is not above \plain\ in AntMaze.
+  \item GRASP is not more than 5 points above \plain\ in the mean over the environments that finish.
+  \item Skill-JEPA is within 5 points of \plain\ in the mean over the environments that finish.
+  \item In FourRoom, \resid\ stays at least 15 points above each of the four remedies.
+  \item In Reacher, every remedy is within 5 points of \plain\ (filed later on the same day, before any result).
+\end{enumerate}
+
+\begin{table}[h]
+  \centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+  \caption{\textbf{Tasks solved (\%) with each published remedy.} The three planner seeds 42/43/44 are in brackets. The rows below the second line are checks. $\dagger$ denotes a value that was measured on the second cluster, $\ddagger$ denotes GRASP with 150 steps per planning call, and n.f.\ denotes a run that has not finished.}
+  \label{tab:remediesfull}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Top level & AntMaze & FourRoom & Push-T & Cube & Scene & Reacher \\
+    \midrule
+    % BEGIN-remedies_rows_full
+    \plain & 42.0 (50/38/38) & 67.3 (64/68/70) & 37.3 (44/32/36) & 44.7 (40/48/46) & 49.3 (48/52/48) & 97.3 (96/100/96) \\
+    \plain\ + AWM & n.f. & n.f. & n.f. & n.f. & n.f. & n.f. \\
+    \plain\ + ACID & n.f. & n.f. & n.f. & n.f. & n.f. & n.f. \\
+    \plain\ + GRASP & n.f. & n.f. & n.f. & n.f. & 49.3 (56/44/48)$^{\ddagger}$ & n.f. \\
+    \plain\ + Skill-JEPA & n.f. & n.f. & n.f. & n.f. & n.f. & n.f. \\
+    \midrule
+    \resid\ (ours) & 51.3 (46/52/56) & 98.7 (98/98/100) & 45.3 (44/40/52) & 53.3 (52/48/60) & 42.0 (36/42/48) & 100.0 (100/100/100) \\
+    \midrule
+    GRASP, 750 steps per call & -- & -- & -- & -- & -- & -- \\
+    GRASP, 150 steps per call & -- & -- & -- & -- & 49.3 (56/44/48) & -- \\
+    Skill-JEPA, box of the prior & -- & -- & -- & -- & -- & -- \\
+    \plain, final code (check) & -- & -- & -- & 44.0 (42/44/46) & -- & -- \\
+    % END-remedies_rows_full
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Compute Comparison with ID-WM on Push-T}
+\label{app:idwmcompute}
+
+This subsection holds the details of the comparison in Section~\ref{sec:normal}.
+The ID-WM paper \cite{zhou2026idwm} reports 50\% on Push-T from pixels with goals 75 steps away, which is the paper's number.
+My re-implementation follows the paper and DINO-WM \cite{zhou2024dinowm} wherever they are specific.
+However, it does not reproduce the paper's number.
+\begin{itemize}
+  \item The protocol is the paper's own (success checked after each plan, at most 15 plans), on 10 tasks per goal distance.
+  \item It reaches 10 / 10 / 0\% at $d$ = 25 / 50 / 75, against the paper's 90 / 60 / 50\%.
+  \item My run has one seed, 10 tasks and a smaller backbone than the paper may have used (CDiT-S, a small conditional diffusion transformer; the paper gives no size).
+\end{itemize}
+Thus I treat the paper's number as the reference and my run as a failed reproduction, rather than as evidence against ID-WM.
+The settings match, namely the same environment, the same goal distance and the DINO-WM success measure.
+However, the tasks are not the same draws.
+ID-WM allows up to 15 replans.
+Its state-based Push-T allows 2,000 steps, and it states no step budget for vision (\cite{zhou2026idwm}, Sec.~4.4 and Table~10).
+\begin{itemize}
+  \item H-JEPA with \resid\ solves 47.6\% ($\pm$2.4 SEM, 9 runs = 3 training $\times$ 3 planner seeds).
+  \item Its planning compute, as measured, is $1.83\times10^{6}$ per episode, counted in equivalents of one forward pass of the world model (level 1: 33,876 predictor sample-steps; level 2: 587,558; forward plus backward weighted 2$\times$ and 3$\times$ from measured FLOPs).
+  \item ID-WM uses $1.35\times10^{6}$ forward passes per plan, derived from its stated settings (CEM 300$\times$30; 5 subgoals $\times$ 25 DDIM steps; low level 5 $\times$ CEM 300$\times$30 $\times$ horizon 5). Multiplied by 8 to 15 MPC iterations, this gives $1.08\times10^{7}$ to $2.03\times10^{7}$. Note that these numbers are derived rather than measured.
+\end{itemize}
+Thus H-JEPA with \resid\ reaches a similar success with 6 to 11 times fewer forward passes of the world model.
+Note that the two counts are forward passes of models of different size, meaning that they are not matched in floating-point operations (FLOPs).
+
+
+\section{Learned Distances: Results, Filed Predictions and Status}
+\label{app:residheads}
+
+This appendix supports Section~\ref{sec:learneddist}.
+It holds the values of the three tests, and the filed predictions of the third test with their outcomes.
+
+\subsection{Exploitation Gap}
+For each chosen plan, I score the imagined endpoint and the real state that the agent reaches with the same QRL head.
+I define the gap as how much closer to the goal the imagined endpoint appears than the real state, relative to the start-to-goal distance (training seed 42, planner seed 42, 50 tasks; paired bootstrap 95\% intervals).
+I predict a larger gap for \plain\ than for \resid.
+\begin{itemize}
+  \item The premise holds, for the imagined endpoints are optimistic with the learned distance (AntMaze \plain\ 1.28 [0.86, 1.79]; FourRoom 0.32 [0.30, 0.34]).
+  \item The prediction is not confirmed, as \plain\ minus \resid\ is $+0.42$ [$-0.09$, $+1.00$] in AntMaze and $-0.02$ [$-0.05$, $0.00$] in FourRoom.
+  \item However, the search relies less on the learned distance with \resid. Switching the cost from the latent distance to QRL raises optimism by $+0.86$ (AntMaze) and $+0.34$ (FourRoom) for \plain, against $+0.28$ and $+0.13$ for \resid. One step ahead, \resid's imagined endpoints are half as optimistic in AntMaze (0.17 against 0.36).
+  \item With QRL, \plain\ and \resid\ solve 76 and 80 in AntMaze, and 100 and 100 in FourRoom.
+\end{itemize}
+
+\subsection{Success with a Weaker Distance}
+I train QRL heads on 100\%, 25\% and 10\% of the training episodes (AntMaze, training seed 42, three planner seeds).
+I predict that \resid\ + QRL loses less than \plain\ + QRL as the data shrinks.
+\begin{itemize}
+  \item The premise fails, as \plain\ + QRL does not degrade (AntMaze 82.7\% with 100\% and with 10\% of the episodes).
+  \item The length loss with \resid\ + QRL performs worse than \plain\ + QRL at 10\% ($-13.3$ [$-21.3$, $-4.7$] points).
+  \item \resid\ alone + QRL at 10\% is not shown to differ from \plain\ + QRL, with $-6.0$ [$-14.7$, $+2.7$] points at standard goals and $-10.0$ [$-22.7$, $+2.7$] at five cells (Table~\ref{tab:coverage}). Thus the filed contrast of $+10$ points does not hold.
+  \item At 100\% of the episodes, \resid\ alone + QRL is also not shown to differ from \plain\ + QRL, with $+0.7$ [$-6.7$, $+8.7$] points at standard goals and $-4.7$ [$-15.3$, $+6.7$] at five cells. These two cells are the AntMaze + QRL cells of Table~\ref{tab:residheads}.
+  \item From 100\% to 10\% of the episodes, \resid\ + QRL falls from 83.3 to 76.7 at standard goals and from 64.0 to 54.7 at five cells, whereas \plain\ + QRL moves from 82.7 to 82.7 and from 68.7 to 64.7. Note that no interval is computed for these falls.
+\end{itemize}
+For reference, \plain\ + QRL solves 82.7\% of AntMaze tasks and 68.7\% at five cells (training seed 42), against 42.0\% and 8.7\% for \plain\ alone.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{\textbf{QRL Heads Trained on Reduced Data.} The values denote tasks solved (\%) in AntMaze at training seed 42, as the mean over planner seeds 42/43/44 (single runs in brackets). The difference is \resid\ + QRL minus \plain\ + QRL, with a paired bootstrap over the 50 tasks (10,000 resamples, 95\% percentile interval). ``not run'' denotes that no evaluation exists and none is planned. The filed contrast is at least $+10$ points at 10\% with an interval that excludes 0 (\texttt{t2g\_both\_prediction\_dec13.md}, P3). Sources: \texttt{results/l2o\_\{fixed2,fact\_fixed2\_resid\}\_fd2/ant\_l2\_seg\{,\_d5\}\_dc\_qrl\_f\{10,25\}}; script \texttt{report/scripts/coverage\_cells.py}, output \texttt{report/data/coverage\_cells.txt}. The 100\% rows of \resid\ + QRL come from \texttt{jobs/08\_learned\_distance/bm16/resid\_heads.md}.}
+  \label{tab:coverage}
+  \begin{tabular}{llccc}
+    \toprule
+    Goals & Share of episodes & \plain\ + QRL & \resid\ + QRL & Difference \\
+    \midrule
+    Standard & 10\% & 82.7 (84/74/90) & 76.7 (78/68/84) & $-6.0$ [$-14.7$, $+2.7$] \\
+    Standard & 25\% & not run & not run & -- \\
+    Standard & 100\% & 82.7 (82/82/84) & 83.3 (86/80/84) & $+0.7$ [$-6.7$, $+8.7$] \\
+    Five cells & 10\% & 64.7 (66/66/62) & 54.7 (46/58/60) & $-10.0$ [$-22.7$, $+2.7$] \\
+    Five cells & 25\% & 65.3 (66/70/60) & 65.3 (80/58/58) & $0.0$ [$-10.0$, $+10.0$] \\
+    Five cells & 100\% & 68.7 (66/72/68) & 64.0 (54/64/74) & $-4.7$ [$-15.3$, $+6.7$] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{The Residual-Only Model with a Learned Distance}
+I aim to determine whether the residual-only model with a learned distance head solves more tasks than \plain\ with the same kind of head.
+I filed the test on 17 Dec, before any of its jobs was submitted (\texttt{resid\_heads\_prediction\_dec17.md}).
+\begin{itemize}
+  \item Models. The \resid\ and \plain\ top levels use training seed 42, planner seeds 42/43/44 and 50 tasks.
+  \item Heads. I train each head on the level-2 latent states of its own model, on the training split, with hindsight-relabeled goals. QRL \cite{wang2023qrl} is added to the model cost (weight 1, power 2), whereas T2G \cite{yu2026t2g} replaces the model cost (power 1).
+  \item Statistic. Per task, I take the mean success over the three planner seeds. The interval is a paired bootstrap over the 50 tasks (10,000 resamples, 95\% percentile interval).
+  \item I define E1 = (\resid\ + head) $-$ (\plain\ + head), with the same kind of head. ``Above'' denotes at least $+5$ points with an interval that excludes 0, and ``below'' denotes at most $-5$ points with an interval that excludes 0.
+  \item Filed rule. The residual predictor alone carries the gain with heads if E1 is ``above'' in Cube and in FourRoom far for at least one kind of head each, and E1 is ``below'' in at most one of the other settings.
+  \item Also filed (E2). \resid\ + head is above \resid\ alone in FourRoom far and in both AntMaze settings, and within 5 points in Cube, Push-T and FourRoom at standard goals.
+\end{itemize}
+On 19 Dec, 34 of the 36 evaluation runs (6 settings $\times$ 2 heads $\times$ 3 planner seeds) are complete.
+The pending cell is \resid\ + T2G in FourRoom at standard goals, where planner seed 42 is complete (100) while planner seeds 43 and 44 are not.
+Table~\ref{tab:residheads} shows the tasks solved, Table~\ref{tab:residheadsdiff} shows E1 and E2, and Table~\ref{tab:residheadspred} compares each filed prediction with its outcome.
+\begin{itemize}
+  \item Filed rule. The rule fails, meaning that the claim that the residual predictor alone carries the gain with heads is not supported. E1 is not ``above'' in Cube for either kind of head ($+4.0$ [$-6.7$, $+14.7$] with QRL, $+7.3$ [$-4.0$, $+18.7$] with T2G). The other two conditions hold, as E1 is ``above'' in FourRoom far with T2G ($+54.0$ [$+39.3$, $+68.0$]), and E1 is ``below'' in none of the other four settings (aside from the pending cell, which cannot change the verdict).
+  \item FourRoom far. We observe that the two heads give opposite results. With T2G, \resid\ solves 93.3 against 39.3 for \plain, and E1 is ``above'' as filed. With QRL, \resid\ solves 18.0 against 45.3 for \plain, and E1 is ``below'' ($-27.3$ [$-41.3$, $-12.7$]), whereas the filed prediction was ``above'' by about $+10$ with 50 to 70 solved. Thus this filed prediction is wrong in sign and in range. Note that the two heads also differ in mode, as QRL is added to the model cost and T2G replaces it, thus the contrast does not separate the kind of head from the mode.
+  \item Cube. Both filed predictions of ``above'' are wrong, as neither E1 interval excludes 0. The tasks solved (52.0 and 52.0) lie in the filed ranges.
+  \item AntMaze (standard goals and five cells), Push-T and FourRoom at standard goals with QRL. E1 is ``no difference shown'' in all seven finished cells, as filed, and every value of tasks solved lies in its filed range.
+  \item E2. \resid\ + head is above \resid\ alone in both AntMaze settings with both heads ($+28.0$ to $+60.0$ points) and in FourRoom far with T2G ($+69.3$ [$+58.7$, $+79.3$]), as filed. In FourRoom far with QRL the filed ``above'' is wrong ($-6.0$ [$-20.0$, $+7.3$]). In Cube, Push-T and FourRoom at standard goals with QRL, E2 is within 5 points, as filed.
+\end{itemize}
+The \resid\ + QRL cells with heads trained on reduced data belong to the coverage study of Section~\ref{sec:learneddist}, and Table~\ref{tab:coverage} lists them.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{\textbf{Learned Distances by Top Level.} The values denote tasks solved (\%) at training seed 42, as the mean over planner seeds 42/43/44, on 50 tasks. ``both'' denotes \resid\ + length loss (the companion project's model), shown as context. ``pending'' denotes that the head is trained and the evaluation is not complete (planner seed 42 gives 100). Source: \texttt{jobs/08\_learned\_distance/bm16/resid\_heads.md} (refreshed 19 Dec, 11:18, from \texttt{/scratch/js16012/tmp/bypass/bm16}), which names the result directory of each cell.}
+  \label{tab:residheads}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccccccccc}
+    \toprule
+     & \multicolumn{3}{c}{\plain} & \multicolumn{3}{c}{\resid} & \multicolumn{3}{c}{both} \\
+    Setting & no head & + QRL & + T2G & no head & + QRL & + T2G & no head & + QRL & + T2G \\
+    \midrule
+    Cube & 44.7 & 48.0 & 44.7 & 53.3 & 52.0 & 52.0 & 64.0 & 59.3 & 60.7 \\
+    FourRoom far (3 doors) & 1.3 & 45.3 & 39.3 & 24.0 & 18.0 & 93.3 & 68.0 & 62.7 & 99.3 \\
+    AntMaze, standard goals & 42.0 & 82.7 & 78.0 & 51.3 & 83.3 & 79.3 & 72.7 & 77.3 & 68.7 \\
+    AntMaze far (5 cells) & 8.7 & 68.7 & 68.7 & 5.3 & 64.0 & 65.3 & 28.7 & 56.7 & 59.3 \\
+    Push-T & 37.3 & 48.0 & 48.7 & 45.3 & 41.3 & 45.3 & 43.3 & 36.0 & 39.3 \\
+    FourRoom, standard goals & 67.3 & 100.0 & 100.0 & 98.7 & 100.0 & pending & 100.0 & 100.0 & 100.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{\textbf{E1 and E2 for the Residual-Only Cells.} E1 = (\resid\ + head) $-$ (\plain\ + head), and E2 = (\resid\ + head) $-$ (\resid, no head), in points, with the paired bootstrap 95\% interval. $^{*}$ denotes an interval that excludes 0. Source: \texttt{jobs/08\_learned\_distance/bm16/resid\_heads.md}.}
+  \label{tab:residheadsdiff}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccc}
+    \toprule
+     & \multicolumn{2}{c}{E1} & \multicolumn{2}{c}{E2} \\
+    Setting & QRL & T2G & QRL & T2G \\
+    \midrule
+    Cube & $+4.0$ [$-6.7$, $+14.7$] & $+7.3$ [$-4.0$, $+18.7$] & $-1.3$ [$-13.3$, $+10.0$] & $-1.3$ [$-12.0$, $+9.3$] \\
+    FourRoom far (3 doors) & $-27.3$ [$-41.3$, $-12.7$]$^{*}$ & $+54.0$ [$+39.3$, $+68.0$]$^{*}$ & $-6.0$ [$-20.0$, $+7.3$] & $+69.3$ [$+58.7$, $+79.3$]$^{*}$ \\
+    AntMaze, standard goals & $+0.7$ [$-6.7$, $+8.7$] & $+1.3$ [$-7.3$, $+10.0$] & $+32.0$ [$+21.3$, $+43.3$]$^{*}$ & $+28.0$ [$+15.3$, $+40.7$]$^{*}$ \\
+    AntMaze far (5 cells) & $-4.7$ [$-15.3$, $+6.7$] & $-3.3$ [$-16.0$, $+9.3$] & $+58.7$ [$+50.7$, $+66.7$]$^{*}$ & $+60.0$ [$+52.0$, $+68.0$]$^{*}$ \\
+    Push-T & $-6.7$ [$-16.0$, $+2.7$] & $-3.3$ [$-14.7$, $+7.3$] & $-4.0$ [$-13.3$, $+6.0$] & $0.0$ [$-8.7$, $+8.7$] \\
+    FourRoom, standard goals & $0.0$ [$0.0$, $0.0$] & pending & $+1.3$ [$0.0$, $+4.0$] & pending \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{\textbf{Filed Predictions and Outcomes for the Residual-Only Cells.} I filed the predictions on 17 Dec. The range is the predicted share of tasks solved (\%). The second entry states whether \resid\ + head is predicted to be above \plain\ + head, with the filed probability. The outcome gives the tasks solved, the E1 verdict under the filed definition, and whether the filed prediction of E1 is correct. Source: \texttt{resid\_heads\_prediction\_dec17.md}.}
+  \label{tab:residheadspred}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llp{5.4cm}p{5.0cm}}
+    \toprule
+    Setting & Head & Filed prediction & Outcome \\
+    \midrule
+    Cube & QRL & 52 to 60; yes, about $+6$ (55\%) & 52.0; no difference shown; wrong \\
+    Cube & T2G & 52 to 60; yes, about $+10$ (60\%) & 52.0; no difference shown; wrong \\
+    FourRoom far (3 doors) & QRL & 50 to 70; yes, about $+10$ (55\%) & 18.0; below; wrong \\
+    FourRoom far (3 doors) & T2G & 60 to 95; yes, $+20$ or more (65\%) & 93.3; above; correct \\
+    AntMaze, standard goals & QRL & 72 to 84; no difference shown (70\%) & 83.3; no difference shown; correct \\
+    AntMaze, standard goals & T2G & 65 to 80; no difference shown (65\%) & 79.3; no difference shown; correct \\
+    AntMaze far (5 cells) & QRL & 55 to 70; no difference shown or below (75\%) & 64.0; no difference shown; correct \\
+    AntMaze far (5 cells) & T2G & 50 to 68; no difference shown or below (70\%) & 65.3; no difference shown; correct \\
+    Push-T & QRL & 40 to 50; no difference shown (60\%) & 41.3; no difference shown; correct \\
+    Push-T & T2G & 40 to 50; no difference shown (60\%) & 45.3; no difference shown; correct \\
+    FourRoom, standard goals & QRL & 98 to 100; no difference shown (95\%) & 100.0; no difference shown; correct \\
+    FourRoom, standard goals & T2G & 98 to 100; no difference shown (95\%) & pending \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+
+\clearpage
+\section{Additional Results, Tables and Figures}
+\label{app:figures}
+
+\paragraph{Further Planning-Log Measures.}
+The following measures complete the list of Section~\ref{sec:notfix} (AntMaze planning logs, training seed 42, 50 tasks per model).
+\begin{itemize}
+  \item For both models, the chosen plan has a lower imagined cost than every plan of real latent actions in 98\% of planning steps.
+  \item The two models do not differ in how well a plan tracks reality (median 0.53 against 0.54), in the progress that a plan promises compared with the progress that the agent achieves, or in path efficiency (0.22 against 0.24).
+  \item \plain\ with every planned latent state snapped to its nearest real state before execution solves 26 of 50 tasks, against 21 unsnapped (one run).
+\end{itemize}
+
+\paragraph{Farther AntMaze Goals.}
+Every model fails at farther AntMaze goals (Section~\ref{sec:far}).
+\plain\ and both changes together (the full recipe) solve 4.7 and 6.0 at six cells, and 0 and 1.3 at nine cells.
+
+\paragraph{Residual Lower Level.}
+The following values complete Section~\ref{sec:lower} (Table~\ref{tab:lower}).
+\begin{itemize}
+  \item In AntMaze and FourRoom, the best cell is the same with either lower level (\resid\ + length loss). With the plain and the residual lower level, it solves 69.8 and 64.0 in AntMaze, and 100 and 99.8 in FourRoom.
+  \item In Push-T and Cube (one training seed), the residual lower level helps the \plain\ top (37.3 to 44.7; 44.7 to 49.3).
+  \item However, it harms the tops with the length loss (\resid\ + length loss: Push-T 43.3 to 32.7; Cube 64.0 to 54.0).
+\end{itemize}
+
+\paragraph{CEM Results by Training Seed.}
+The following values complete Section~\ref{sec:cem} (FourRoom, planner seed 42, Table~\ref{tab:cem}).
+\begin{itemize}
+  \item Training seed 43 agrees with training seed 42, as \plain\ solves 22 and \resid\ 78 under CEM (+56), against +22 under gradient descent (76 to 98, planner seed 42). The ratio is 2.5.
+  \item At training seed 44, \plain\ solves 38 under CEM. The \resid\ run stopped after 10 of its 50 tasks (7 solved) and was not resumed.
+\end{itemize}
+
+\paragraph{Pending Experiments.}
+One residual-only cell with a learned distance is pending: \resid\ + T2G in FourRoom at standard goals, planner seeds 43 and 44 (Appendix~\ref{app:residheads}).
+I have neither run nor queued the following: (1) CEM in Push-T and Cube and the rest of FourRoom seed 44 (Section~\ref{sec:cem}), (2) the two properties in the single-level models (Section~\ref{sec:single}), and (3) training seeds 43 and 44 for the Push-T and Cube cells of Table~\ref{tab:lower}.
+
+\paragraph{Reacher at the Hard Tolerance.}
+The following are the tasks solved (\%) by the single-level models on Reacher at the hard tolerance, by planner seed, for the ordinary model against the residual model (Section~\ref{sec:single}).
+\begin{itemize}
+  \item With goals 25 steps away (o25), they are 46/42/42 against 38/32/40.
+  \item With goals 50 steps away (o50), they are 64/82/72 against 64/70/78.
+  \item With goals 100 steps away (o100), they are 84/88/86 against 88/88/86.
+\end{itemize}
+The residual model does not help in Reacher.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{\textbf{Single-Level Models.} The values denote tasks solved (\%), as the mean over planner seeds 42/43/44. Reacher uses the standard tolerance at o100. ``3 training seeds'' denotes 3 training seeds $\times$ 3 planner seeds, and ``--'' denotes that only training seed 42 was run. Push-T uses CPU runs (the GPU run of the ordinary model gives 40.7). Sources: Bursting result files copied to \texttt{/scratch/js16012/burst\_results/<env>\_lewm\{,\_resid\}\{,\_s43,\_s44\}/<env>\_flat/p4?/metrics.yaml}; Push-T \texttt{results/pusht\_lewm\{,\_resid\}/cpu\_flat}.}
+  \label{tab:single}
+  \begin{tabular}{lcccc}
+    \toprule
+     & \multicolumn{2}{c}{Training seed 42} & \multicolumn{2}{c}{3 training seeds} \\
+    Environment & Ordinary & Residual & Ordinary & Residual \\
+    \midrule
+    FourRoom & 14.7 & 64.7 & 14.0 & 62.9 \\
+    Cube & 21.3 & 50.0 & 28.9 & 54.7 \\
+    Push-T & 37.3 & 50.0 & -- & -- \\
+    Scene & 45.3 & 48.0 & -- & -- \\
+    AntMaze & 22.7 & 30.0 & -- & 33.1 \\
+    Reacher & 97.3 & 98.0 & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  % AntMaze: Bursting log, tr_ant_lewm_68121.out (ordinary 22/30/16) and tr_ant_lewm_resid_68122.out (residual 28/28/34); copied to data/lower_level_dec9.json
+\end{table}
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{\textbf{Gradient Descent (GD) Against CEM at the Top Level.} The values denote tasks solved (\%) at planner seed 42 on 50 tasks, by training seed. The GD columns are the filed reference runs. ``not run'' denotes that no CEM run exists. $^a$49 of 50 tasks finished. $^b$10 of 50 tasks finished (7 solved), and the run was not resumed. The gain is \resid\ minus \plain, as the mean over training seeds, with partial runs scored on their finished tasks, and $r$ = (CEM gain) / (GD gain). The three-seed GD means are 66.0 and 98.7 in FourRoom, 39.3 and 47.3 in Push-T, and 38.7 and 58.7 in Cube. The $r$ of 1.53 in Section~\ref{sec:cem} divides the seed-42 CEM gain ($+50$) by the three-seed GD gain. The seed-43 ratio of 2.5 in Section~\ref{sec:cem} uses the standard evaluation run of \plain\ (76); with the filed reference run (72) the GD gain is $+26$ and the ratio is 2.15. Source: \texttt{cem2\_table.py}, with its output of 18 Dec in \texttt{report/data/cem2\_table\_dec18.txt}.}
+  \label{tab:cem}
+  \begin{tabular}{llcccc}
+    \toprule
+     & & \multicolumn{2}{c}{GD} & \multicolumn{2}{c}{CEM} \\
+    Environment & Training seed & \plain & \resid & \plain & \resid \\
+    \midrule
+    FourRoom & 42 & 66 & 98 & 22 & 72 \\
+    FourRoom & 43 & 72 & 98 & 22 & 78 \\
+    FourRoom & 44 & 60 & 100$^a$ & 38 & 70$^b$ \\
+    FourRoom & gain, 3 seeds & \multicolumn{2}{c}{$+32.7$} & \multicolumn{2}{c}{$+46.0$ ($r$ = 1.41)} \\
+    \midrule
+    Push-T & 42 / 43 / 44 & 46 / 36 / 36 & 44 / 50 / 48 & not run & not run \\
+    Cube & 42 / 43 / 44 & 40 / 42 / 34 & 66 / 52 / 58 & not run & not run \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{\textbf{Lower Level $\times$ Top Level.} The values denote tasks solved (\%) over 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks. The plain lower level is H-JEPA's own level 1, and the residual lower level is a level 1 trained alone with the residual predictor (Cloud Bursting). FourRoom with the plain lower level and the residual top is reported over finished tasks (four runs are partial). $^\ast$Training seed 42 only (Torch); the same seed with the plain lower level gives Push-T 37.3 / 39.3 / 45.3 / 43.3 and Cube 44.7 / 47.3 / 53.3 / 64.0 (\plain\ / length loss / \resid\ / both).}
+  \label{tab:lower}
+  \begin{tabular}{llcccc}
+    \toprule
+    Lower level & Top level & AntMaze & FourRoom & Push-T & Cube \\
+    \midrule
+    \plain & \plain & 35.1 & 70.0 & 39.3 & 43.1 \\
+    \plain & length loss & 64.2 & 88.7 & 37.1 & 49.8 \\
+    \plain & \resid & 49.1 & 99 & 47.5 & 56.0 \\
+    \plain & \resid\ + length loss & 69.8 & 100 & 45.5 & 64.0 \\
+    \midrule
+    \resid & \plain & 45.6 & 64.7 & 44.7$^\ast$ & 49.3$^\ast$ \\
+    \resid & length loss & 58.0 & 81.8 & 34.0$^\ast$ & 46.0$^\ast$ \\
+    \resid & \resid & 47.1 & 88.9 & 47.3$^\ast$ & 51.3$^\ast$ \\
+    \resid & \resid\ + length loss & 64.0 & 99.8 & 32.7$^\ast$ & 54.0$^\ast$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/correlations.pdf}
+  \caption{\textbf{Properties Against Success Across the Trained Top Levels.} Each panel is one environment, and one dot is one trained model. The models are the training variants of the whole program: plain, residual, other predictor forms and other losses. Blue denotes a model with the copy, and orange denotes a model without it. The titles give $n$ and Spearman's $\rho$ with a 95\% bootstrap interval. Source: \texttt{report/data/fws\_corr\_dec9.json}.}
+  \label{fig:corr}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.66\linewidth]{figures/single_level.pdf}
+  \caption{\textbf{Single-Level Visual World Models.} The models are LeWM-style, with no hierarchy and the flat gradient planner. Ordinary LeWM is compared with residual LeWM (CTWM's SIGReg ablation, not CTWM), with the same recipe per pair (4 epochs, batch 64; AntMaze 1 epoch) and one training seed. Bars are means over planner seeds 42/43/44, and dots are single runs. Reacher uses the standard tolerance at o100. Source: Bursting run logs, 9 and 10 Dec, and the Reacher result files in \texttt{burst\_results} (\texttt{report/data/lower\_level\_dec9.json}). Push-T ran on Torch.}
+  \label{fig:single}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/overshoot_curves.pdf}
+  \caption{\textbf{Imagined Move Against Latent-Action Scale.} A real latent action $u$ is scaled to $\mu + k(u - \mu)$. The y-axis is the median imagined move divided by the median move at $k = 1$. There is one line per training seed (Scene has one seed). The dotted line denotes no extra move. Source: \texttt{report/data/anchor\_k\_<env>.json} (\texttt{diag\_anchor\_k.py}). Figure~\ref{fig:properties}a shows the value at $k = 4$.}
+  \label{fig:overshoot}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/error_growth.pdf}
+  \caption{\textbf{Open-Loop Error of the Top Level.} The error is measured after 1 to 6 segments of length 2, with the model's own output fed back, and divided by the error of predicting no change. There is one line per training seed (Scene has one seed). Each environment uses its own validation cache. Source: \texttt{report/data/compose2.json} (\texttt{diag\_compose2.py}). Push-T uses 125 validation windows, against 2,800 to 4,000 elsewhere.}
+  \label{fig:errgrowth}
+\end{figure}
+
+
+\section{Details Omitted from the Main Text}
+\label{app:omitted}
+This section holds the details that I moved out of the main text to shorten it. They are grouped by the section of the main text that they belong to.
+
+\paragraph{Abstract.}
+The following statements of the abstract are now made only in the sections that they summarize.
+\begin{itemize}
+  \item The latent actions of the top level are macro-actions, which an action encoder produces from segments of real actions. The planner searches the latent actions directly.
+  \item On real data, the top-level predictor keeps the differences between states at the same rate as the real dynamics do.
+  \item I find two failures in planning, namely that one in four new plans reverses the direction of the previous plan and that plans need low-level moves that the agent cannot make.
+  \item With the residual predictor, the agent reaches fewer subgoals and its chosen latent actions are farther from the data.
+  \item The residual predictor also helps a single-level visual world model in four of the six environments that I test.
+  \item I also test interventions at planning time. With a planner that uses no gradient, the gain of the residual predictor remains in FourRoom, which is the only environment that I tested.
+\end{itemize}
+
+\paragraph{Introduction.}
+\begin{itemize}
+  \item The top level of H-JEPA does not act with real actions.
+  \item As the planner moves its imagined states off the training data, it queries the model at states and latent actions that are absent from the training data.
+  \item Problem. The plain top level erases an off-data change of the state much more than a difference between real states. The erasure is stronger at higher levels of the hierarchy.
+  \item Results. The residual predictor is one part of a recipe that solves far goals in FourRoom and AntMaze.
+  \item Mechanism. When I block the gradient route, I leave every imagined value unchanged. A third intervention erases the kept changes and thus measures their value. Under the cross-entropy method (CEM), which is a planner that uses no gradient, the gain remains in FourRoom (partial result).
+  \item The contributions are listed in the order of the report.
+  \item The learned goal distances that this report and the companion project use are the following: contrastive reinforcement learning (CRL) \cite{eysenbach2022crl}, quasimetric reinforcement learning (QRL) \cite{wang2023qrl}, Hilbert foundation policies (HILP) \cite{park2024hilp}, Time-to-Goal (T2G) \cite{yu2026t2g} and distances trained on positive pairs only.
+\end{itemize}
+
+\paragraph{Related Work.}
+\begin{itemize}
+  \item In the CTWM paper, under SIGReg, success with the form $\hat z' = z + T(z,a)$ falls from 83.3 to 81.8 in Reacher and from 91.5 to 88.7 in Push-T, and it rises from 64.8 to 78.0 in Cube.
+  \item The full CTWM method adds more than the residual form: (1) a log-determinant regularizer, (2) a penalty of 0.1 on the size of $T$ with $(1+0.1)\,T$ at rollout, (3) a latent dimension of 64, and (4) CEM planning.
+  \item Slow SVReg \cite{ren2026svreg} pairs a gated residual predictor with JEPA planning to keep slowly changing factors.
+  \item ResWAM \cite{wang2026reswam} is a world-action model for robot policies, and it supervises only the change of frozen DINOv3 features.
+  \item ID-WM \cite{zhou2026idwm} is a hierarchical world model with a generated subgoal.
+\end{itemize}
+
+\paragraph{Background: Planning in H-JEPA.}
+\begin{itemize}
+  \item Planning at level 1. The model-predictive controller compares candidate sequences of real actions by their predicted outcome.
+  \item Training of the top level. I train the top level on latent states of the level below that are stored in a cache.
+  \item Planning at the top level. The planner keeps the sequence of latent actions that ends closest to the goal. The search is initialized from the mean and the spread, per dimension, of a stored set of latent actions from the training data, plus noise.
+  \item Tasks. For the share of tasks solved, a higher value is desired.
+  \item Seeds. The three training seeds of AntMaze, FourRoom, Push-T and Cube are 42, 43 and 44.
+\end{itemize}
+
+\paragraph{Problem: Erasure of Off-Data Changes at the Top Level.}
+The following details belong to Section~\ref{sec:problem}.
+\begin{itemize}
+  \item Keep share test. In this test no model is trained and no plan is made, and the data are validation windows (\texttt{collapse\_dec10.py}).
+  \item Three-level plain model (training seed 42). In AntMaze, level 3 keeps 7\% of the off-data change against 42\% for level 2.
+  \item Fidelity on real pairs. The script is \texttt{forward\_share\_\allowbreak truth\_dec10.py}. Pooled over pairs, in all four environments and all three training seeds, the real share is 0.40 to 0.80 in latent space. \plain\ and \resid\ both match it within 0.03 in every run (aside from Cube, \plain, seed 42: 0.04).
+  \item Unreachable subgoals in the planning logs of \plain\ (AntMaze, training seed 42). Of the chosen latent actions, 99\% lie beyond the 95th percentile of the nearest-neighbor distances between the latent actions of the training data. In 98\% of planning steps, the chosen plan has a lower imagined cost under the model than two alternatives: (1) the same plan snapped to real latent actions, and (2) 64 plans of real latent actions.
+  \item The AntMaze task of Figure~\ref{fig:demo}. For each plan of \plain, I compare two shares of the latent gap: (1) the share that the plan promises to close, and (2) the share that the agent then closes. \plain\ stays near the start for all 350 steps, whereas \resid\ reaches the goal at step 284.
+  \item Caption of Figure~\ref{fig:demo}. The panels are a top-down replay of the logged states. The imagined waypoints are decoded to positions with a linear read-out. The columns are four times in the video (15 frames per second). The rule for the choice of task and the check of the rendering are in \texttt{scripts/demo\_video/README.md}.
+  \item The filed prediction of the erasure by level (Section~\ref{sec:problem}). The file is \texttt{collapse\_prediction\_dec10.md}.
+\end{itemize}
+
+\paragraph{Method: The Residual Predictor.}
+The following details belong to Section~\ref{sec:fix}.
+\begin{itemize}
+  \item Caption of Figure~\ref{fig:properties}. The script of panel (a) is \texttt{diag\_anchor\_k.py}, and the script of panel (b) is \texttt{diag\_why.py}. Panel (a) shows the median imagined move for a latent action scaled to four times its distance from the mean, divided by the median move for the unscaled latent action. The dashed line marks no extra move. Appendix~\ref{app:figures}, Figure~\ref{fig:overshoot}, shows the full curve over the scale.
+  \item Keep share at push 0.1 by training seed. In AntMaze, the keep share of \resid\ (81\% in the main text) is 83.5\%, 83.6\% and 77.1\% at the three training seeds.
+  \item Residual predictor on real pairs. \resid\ matches the real dynamics as \plain\ does (AntMaze: 60\% for the model and 60\% for the real dynamics). Off the data, the residual predictor keeps more than the real dynamics keep on the data.
+  \item Keep share at push 0.25 (Figure~\ref{fig:properties}b). The keep share of \plain\ is 0.23 (AntMaze), 0.31 (FourRoom), 0.28 (Push-T), 0.12 (Cube) and 0.65 (Scene). For \resid\ it is 0.79, 0.87, 0.91, 0.75 and 0.99.
+  \item Extra move by environment (Figure~\ref{fig:properties}a). For \plain, the extra move is 1.56 (AntMaze), 1.44 (FourRoom), 1.53 (Push-T), 1.38 (Cube) and 2.59 (Scene). For \resid, it is 0.80, 0.57, 0.76, 0.58 and 0.37.
+  \item Reversed plans paired by task (AntMaze, training seed 42). Fewer plans reverse with \resid\ in 35 of 50 tasks. My reading is that a plan that keeps the change that the agent has already made stays consistent with the position of the agent.
+  \item Logged CPU runs of the reversed-plan measure (AntMaze, training seed 42). Note that in these logged CPU runs, \plain\ solves 21 of 50 tasks and \resid\ 25, whereas the GPU evaluations of the same models and seeds give 50\% and 46\%. Thus I use these runs to describe the planner, and not to compare success.
+  \item Distance of the chosen latent actions from the real latent actions (plan realism, Section~\ref{sec:notfix}). The share of chosen latent actions beyond the 95th percentile of the nearest-neighbor distances between real latent actions is 99\% for \plain\ and 100\% for \resid.
+  \item Nearest-neighbor ratio (plan realism, Section~\ref{sec:notfix}). The median nearest-neighbor ratio of the chosen latent actions (the distance to the nearest latent action in the stored set, divided by the median nearest-neighbor distance between real latent actions) is 25$\times$ for \plain\ and 34$\times$ for \resid. Uniform draws in the box give 32$\times$, and draws from a Gaussian fit to the training set give 13$\times$ to 14$\times$.
+\end{itemize}
+
+\paragraph{Results.}
+The following details belong to Section~\ref{sec:results}.
+\begin{itemize}
+  \item Single-level world models, AntMaze over three training seeds. The residual single-level model averages 33 over three seeds, although the ordinary model was run at training seed 42 only.
+  \item Caption of Figure~\ref{fig:success}. The length loss is the companion project's change (variable-length segments, lengths 1 to 3).
+  \item Single-level world models, planner. I plan with the flat gradient planner (one level, real actions).
+  \item Far goals, planner without hierarchy. A flat planner without hierarchy solves 0 of 50 at three doors in FourRoom, in all three planner seeds.
+  \item Residual lower level, Push-T and Cube (Section~\ref{sec:lower}). In Push-T and Cube (one training seed), the residual lower level helps the \plain\ top level and hurts the top levels that use the length loss (Appendix~\ref{app:figures} gives the values).
+  \item Far goals, FourRoom at three doors. The share of the combined gain that \resid\ gives alone is 22.7 of 66.7 points.
+  \item Caption of Table~\ref{tab:baselines}, sentences removed from the main text. The H-JEPA rows use 3 training seeds $\times$ 3 planner seeds and the gradient planner. LeWM + CEM uses LeWM's published settings unless stated. LeWAM uses its released checkpoint. ID-WM is my re-implementation of \cite{zhou2026idwm}, training seed 42, scored as in its paper (success checked after each executed plan, at most 15 plans). Sources: LeWM + CEM \texttt{results/pusht\_lewm/pusht\_flat\_lewmcem} and \texttt{results/pusht\_lewm\_resid/pusht\_flat\_lewmcem}; LeWAM \texttt{results/lewam\_pusht/}; ID-WM \texttt{idwm\_work/pusht42*}.
+\end{itemize}
+
+\paragraph{Mechanism: Why the Residual Predictor Helps.}
+The following details belong to Section~\ref{sec:why}.
+\begin{itemize}
+  \item Implementation of the three interventions at planning time of Section~\ref{sec:causal}. They are set with \texttt{ZSNAP\_MODE} in \texttt{h\_jepa/models/jepa.py}.
+  \item Definitions of the interventions in Figure~\ref{fig:causal}. Route blocked: \resid\ with $\hat z_{t+1} = \mathrm{sg}(z_t) + P_\theta$, where sg stops the gradient, which gives the same imagined values but no gradient through the copy. Plain + route: \plain\ with $\hat z_{t+1} = P_\theta + (z_t - \mathrm{sg}(z_t))$, which gives the same values plus an identity gradient. Kept changes erased: every imagined state is replaced by its nearest real state before the next step, with a straight-through gradient.
+  \item Shares of the gain in Section~\ref{sec:causal}. Every share of the gain in the text comes from the means over the three training seeds in Figure~\ref{fig:causal}.
+  \item Single training seeds in Figure~\ref{fig:causal}. The FourRoom \resid\ values are 98, 98 and 100, the last being the run that is marked *.
+  \item The further test of Section~\ref{sec:causal}, in which \plain\ carries the departure of each imagined state forward by value. It is set with \texttt{ZSNAP\_MODE=carry}, and the FourRoom values are 34/26/14 over training seeds.
+  \item CEM in FourRoom, single training seeds (Section~\ref{sec:cem}). In FourRoom at training seed 42, the success of \plain\ falls from 66 to 22 under CEM, while \resid\ solves 72. The gain under CEM (+50) is larger than under gradient descent (+33), such that the ratio is 1.53. Training seed 43 gives the same result (ratio 2.5), and training seed 44 has a partial \resid\ run (Appendix~\ref{app:figures}). The gains over the three training seeds are computed with that partial run scored on its finished tasks.
+  \item The account and the CEM result (Section~\ref{sec:cem}). The CEM result is consistent with the account at the start of Section~\ref{sec:why}, where the extra move on off-data latent actions biases any search toward unrealistic latent actions.
+  \item The filed rule of the negative result on latent actions as destinations (Section~\ref{sec:cem}). The file is \texttt{transplant\_prediction\_dec9.md}.
+\end{itemize}
+
+\paragraph{Dynamics Realism Under a Learned Objective.}
+The following details belong to the three filed predictions on a learned goal distance.
+\begin{itemize}
+  \item \textbf{Exploitation gap.} I score the imagined endpoint of each chosen plan and the real state that the agent reaches with the same QRL head, and I define the gap as how much closer to the goal the imagined endpoint looks. The gap is measured with training seed 42 and planner seed 42. In FourRoom, the gap of \plain\ minus the gap of \resid\ is $-0.02$ [$-0.05$, $0.00$] (paired bootstrap interval, as for the AntMaze value in the main text).
+  \item \textbf{Success with a weaker distance.} I train QRL heads on 100\%, 25\% and 10\% of the training episodes (AntMaze, training seed 42). \resid\ alone + QRL is not shown to differ from \plain\ + QRL at 10\% or at 100\%.
+  \item \textbf{The residual-only model with a learned distance.} In the FourRoom values of E1 at far goals, T2G replaces the model cost and QRL is added to it. The other environments, in which no difference in E1 is shown, are AntMaze, Push-T and FourRoom at standard goals.
+\end{itemize}
+
+\paragraph{Limitations and Open Problems.}
+\begin{itemize}
+  \item The CEM test covers FourRoom only. Two training seeds are complete, and the third has a partial \resid\ run.
+\end{itemize}
+
+\paragraph{Conclusion.}
+The following parts of the takeaways were removed from the conclusion. Each of them is stated in the body of the report.
+\begin{itemize}
+  \item The plain top level almost erases an off-data change, although it keeps differences between real states at the real rate.
+  \item The residual predictor behaves like \plain\ on real latent actions.
+  \item Under CEM, the gain of the residual predictor remains in FourRoom.
+\end{itemize}
