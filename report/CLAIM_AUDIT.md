@@ -365,3 +365,10 @@ Second round, on the main session's instruction (same day). Each step was follow
 Definition added (Section 5.2): "median nearest-neighbor ratio of the chosen latent actions (the distance to the nearest latent action in the stored set, divided by the median nearest-neighbor distance between real latent actions)". Source: `jobs/04_problem/hijack/hijack_analyze.py` (`nn_ratio_median = median(nn) / med`) and `jobs/04_problem/hijack_prediction_dec9.md`, item 2 ("per planned z, nearest-queue distance / median real-vs-real nearest-neighbour distance"). As row 333 notes, the reported 25x and 34x are means over tasks of the per-task median. The sentence in the report does not say this.
 
 Final number check: no token occurs more often in the new text. Four tokens occur once less: "70.7" (cut 13; still in Appendix G), "1" (the "Level 1" of cut 8), "594" (cut (c); still in the caption of Figure 5) and "2026" (the cite key hauri2026ctwm in cut (b); the key is still cited elsewhere). No cite key, label, provenance comment or TODO mark is missing.
+
+## 22 Dec: prose rewrite in the author's voice
+- The whole report (main text, appendices, Agent Log) was rewritten for voice only, at the author's request, to match the author's DL summary and talk script. The version before it is `history/main_before_dec22_style_rewrite.tex` and `history/agent_log_before_dec22_style_rewrite.tex`.
+- Check (`scripts`-style comparison, numbers, references, citations, labels, figures, `\texttt` names and environments, old against new): 0 differences in `main.tex` and 0 in `agent_log.tex`. Words: main.tex 12,577 to 12,592; agent_log.tex 2,046 to 2,049. Every table body is unchanged.
+- The main text ends on page 9, the references start on page 10, and the Agent Log starts on page 12. The PDF has 24 pages.
+- The idea graveyard is no longer part of the PDF (`graveyard.tex` stays in the repository). The author works alone: title block and contributions paragraph say so; "The team's work" in the Agent Log is "My work".
+- Open: two red notes in the Agent Log for the author; the sentence "The course staff have access to it" (the repository has no collaborator yet).

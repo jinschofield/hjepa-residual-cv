@@ -18,12 +18,12 @@ Every case below comes from the project record: the session transcript, the date
 
 \paragraph{Claims the Agent Made and Later Retracted.}
 \begin{itemize}
-  \item \textbf{``The residual keeps latent actions on the data.''} This claim is refuted. The plans that the residual predictor finds are not closer to the latent actions of the training data, and bounding \plain's latent actions recovers the gain only in Push-T. Note that the numbers of the bound test trace only to deck notes (\texttt{causal1\_notes.txt}), as the claim audit found no result directory for them.
-  \item \textbf{``The kept imagined values cause the gain'' (6 Dec).} The agent put this on the advisor slides. The erase test then failed its own filed prediction (``below 85 in every seed''): FourRoom erase gave 84, 88 and 84 against 98 to 100. The same day, the account was corrected to the gradient route (Section~\ref{sec:causal}).
+  \item \textbf{``The residual keeps latent actions on the data.''} This claim is refuted. The plans that the residual predictor finds are not closer to the latent actions of the training data, and bounding \plain's latent actions recovers the gain only in Push-T. The numbers of the bound test trace only to deck notes (\texttt{causal1\_notes.txt}), as the claim audit found no result directory for them.
+  \item \textbf{``The kept imagined values cause the gain'' (6 Dec).} The agent put this on the advisor slides. The erase test then failed its own filed prediction (``below 85 in every seed''), as FourRoom erase gave 84, 88 and 84 against 98 to 100. The same day, the account was corrected to the gradient route (Section~\ref{sec:causal}).
   \item \textbf{``A dead direction of the latent action is the mechanism'' (25 Nov).} Every \plain\ top level ignores one direction of the latent action, and the agent proposed this as the cause. However, it does not predict success among about 110 \plain\ models, and grafting the missing path onto \plain\ revived the direction and changed nothing.
   \item \textbf{``Freezing level 1 hurts in DROID.''} This came from an uncontrolled comparison. The controlled test was a tie (end-point error 2.54 against 2.62).
   \item \textbf{In the companion length-loss study,} the agent stated a start-noise account and ``the box carries it'' for FourRoom. The filed prediction held in AntMaze and failed in FourRoom.
-  \item \textbf{``Plans do not stop short'' (5 Dec, companion study).} The agent told me that an earlier finding was absent. Its diagnostics used held-out windows cut to the plan length, meaning the goal was reachable by construction. I remembered the earlier finding from the real task logs, and it held: the first plan of \plain\ leaves 0.83 (AntMaze) and 0.77 (FourRoom) of the way to the goal.
+  \item \textbf{``Plans do not stop short'' (5 Dec, companion study).} The agent told me that an earlier finding was absent. Its diagnostics used held-out windows cut to the plan length, meaning that the goal was reachable by construction. I remembered the earlier finding from the real task logs, and it held, as the first plan of \plain\ leaves 0.83 (AntMaze) and 0.77 (FourRoom) of the way to the goal.
 \end{itemize}
 
 \paragraph{False Statements in the Agent's Draft of This Report.}
@@ -46,19 +46,19 @@ It found the following errors, and the text was corrected afterwards (commit \te
 \begin{itemize}
   \item \textbf{Wrong data in a diagnostic.} \texttt{diag\_compose.py} loaded the Push-T validation cache for every environment except AntMaze. A Cube number from it was used in an argument before the bug was found. The script was replaced by \texttt{diag\_compose2.py}, which loads each environment's own cache, and Section~\ref{sec:alt} uses only the new file.
   \item \textbf{A wrong config key.} The flat planner's device override used the hierarchical key (\texttt{solver.solvers.level1.device}) instead of \texttt{solver.device}. The job failed 14 times before the agent read the error.
-  \item \textbf{A lost variable.} The ablation job on Bursting did not export the results root \texttt{H} from \texttt{common.sh}, meaning its child processes failed.
+  \item \textbf{A lost variable.} The ablation job on Bursting did not export the results root \texttt{H} from \texttt{common.sh}, meaning that its child processes failed.
   \item \textbf{Time limits.} The FourRoom one-door shards were given 1.5 hours and timed out, and the limit was raised to 3 hours.
   \item \textbf{A self-matching kill.} \texttt{pkill -f} on the feeder's name also matched the agent's own shell (exit 144).
-  \item \textbf{A rendering bug in CPU evaluations.} On CPU nodes, MuJoCo renders through OSMesa. When one process evaluated several task chunks of AntMaze, every chunk after the first rendered from a freed framebuffer, meaning those tasks were invalid (later chunks: 1 of 45 solved, against 23 of 45 on GPU). The subagent that made the demo video found it when its read-out of positions did not match the recording. An audit subagent traced it to the order in which the evaluation loop frees the old renderer. GPU runs and the other five environments are not affected. No number in this report comes from an affected run.
+  \item \textbf{A rendering bug in CPU evaluations.} On CPU nodes, MuJoCo renders through OSMesa. When one process evaluated several task chunks of AntMaze, every chunk after the first rendered from a freed framebuffer, meaning that those tasks were invalid (later chunks: 1 of 45 solved, against 23 of 45 on GPU). The subagent that made the demo video found it when its read-out of positions did not match the recording. An audit subagent traced it to the order in which the evaluation loop frees the old renderer. GPU runs and the other five environments are not affected. No number in this report comes from an affected run.
   \item \textbf{Missing renderer settings.} The CEM job script (\texttt{cpu\_eval\_cem.sbatch}) lacked the OSMesa exports for the MuJoCo environments. They were added on 9 Dec.
   \item \textbf{A write race.} Concurrent CPU jobs merged their output into the same JSON file (\texttt{anchor.json}), and the result of one job was lost.
-  \item \textbf{A test design that cannot be read.} The Push-T erase test used a pool of only 594 real states, meaning its result is not comparable with the other environments.
+  \item \textbf{A test design that cannot be read.} The Push-T erase test used a pool of only 594 real states, thus its result is not comparable with the other environments.
 \end{itemize}
 
 \paragraph{Wrong Approaches and Unfinished Work.}
 \begin{itemize}
   \item \textbf{The ID-WM re-implementation.} The agent's re-implementation does not reproduce the paper (10 / 10 / 0\% against 90 / 60 / 50\%, Appendix~\ref{app:idwmcompute}). I have not established the cause.
-  \item \textbf{A confounded test.} A penalty on off-data imagined states in the real planner also lowered \plain\ from 66 to about 35 in FourRoom, meaning the test could not be read.
+  \item \textbf{A confounded test.} A penalty on off-data imagined states in the real planner also lowered \plain\ from 66 to about 35 in FourRoom, thus the test could not be read.
   \item \textbf{An unfinished filed test.} The CEM test was filed for three environments. Only FourRoom ran, and the \resid\ run of training seed 44 stopped after 10 of 50 tasks (Section~\ref{sec:cem}).
   \item \textbf{Results without a located file.} The LeWM + CEM result at horizon 15 (Table~\ref{tab:baselines}) has no located result file, and the data-split check of Appendix~\ref{app:baselines} has no cited script.
   \item \textbf{Rewrites that dropped facts.} On 2 Nov a rewrite by the agent dropped a goal tolerance, a config name and a formula, and turned ``frozen level 1'' into ``frozen level 2''. I caught the first drop. Rewrites are now checked item by item.
@@ -71,13 +71,13 @@ It found the following errors, and the text was corrected afterwards (commit \te
   \item \textbf{Host keys.} Once the agent asked me to accept a changed cluster host key before checking its fingerprint from inside the cluster. The rule now is to verify first.
   \item \textbf{Idle GPU allocations (25 Nov).} Spare chunks of training that were chained together reserved a GPU and exited in two seconds, and one planning evaluation used 41\% of a GPU. I received utilization warnings. Now three processes share one GPU, and new code is tested on a CPU node first.
   \item \textbf{Heavy work on the login node (26 Nov).} The agent ran a CPU smoke test (model load and caching) on the login node, and the session died three times. Such work now runs as a batch job.
-  \item \textbf{Slides and drafts.} I judged early slides ``too Claude'' (added subtitles and styling), and I had to repeat the layout of the first slide. I rejected the agent's first weekly write-up as unreadable (10 Oct), as it held long paragraphs packed with numbers.
+  \item \textbf{Slides and drafts.} I judged early slides ``too Claude'' (added subtitles and styling), and I had to repeat the layout of the first slide. I rejected the agent's first weekly write-up as unreadable (10 Oct), for it held long paragraphs packed with numbers.
 \end{itemize}
 
 \subsection{Verification of the Results}
 \begin{itemize}
   \item \textbf{Predictions filed before runs.} Each causal test and diagnostic has a file with the prediction and the pass rule, written before the run, and the outcome appended after it: \texttt{why\_prediction\_dec6.md}, \texttt{zsnap\_prediction\_dec6.md}, \texttt{cem\_resid\_prediction\_dec8.md}, \texttt{fwdshare\_corr\_expect\_dec9.md}. Five failed and are reported as failed: (1) the erase threshold, (2) the correlation of Section~\ref{sec:corr}, (3) the CEM rule (Section~\ref{sec:cem}), (4) the collapse-test verdict, and (5) the carry prediction.
-  \item \textbf{Interventions that change one thing.} Route blocked and route added keep every imagined value and change only the gradient, whereas erase changes the values and keeps the gradient. Each run prints one line on first use that names the active intervention, meaning the logs show which intervention ran.
+  \item \textbf{Interventions that change one thing.} Route blocked and route added keep every imagined value and change only the gradient, whereas erase changes the values and keeps the gradient. Each run prints one line on first use that names the active intervention, thus the logs show which intervention ran.
   \item \textbf{Checks of the data a script loads.} After the cache bug, every diagnostic names the cache it loads, and the report uses only diagnostics that load each environment's own data.
   \item \textbf{Videos.} Rendered rollouts were checked against the recorded rollout of the same run (positions and outcome) before use.
   \item \textbf{Seeds.} I use three training seeds and three planner seeds where the compute allowed, and single-seed results are marked in the text. Correlations carry 95\% bootstrap intervals.
