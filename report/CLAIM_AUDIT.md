@@ -382,3 +382,12 @@ Final number check: no token occurs more often in the new text. Four tokens occu
 - Figures 1, 3, 4 and 5 redrawn from the same data with a shared style (`scripts/figstyle.py`); Figure 1 now has a block diagram of each predictor. The label "a real move" in Figure 3a became "(dashed line)" in the panel subtitle.
 - Layout changed to two columns for the main text and one column for the appendices. The single-column version is `history/main_dec22_single_column.tex`.
 - Heading "Far Goals" became "Far Goals and Variable-Length Training".
+
+## Dec 22 (early afternoon): figures from the talk, and the baseline plan
+
+- Figure `fig:demo` now shows the last frame of each run of AntMaze Task 30 (`figures/trajectories.pdf`), in place of the four-frame strip. The appendix note on the four columns of the strip still describes the video (`scripts/demo_video`).
+- New figure `fig:failures` (`figures/failures.pdf`): a move through a wall and a plan that loses progress, AntMaze Task 35, chosen by the rule in `scripts/demo_video/RULE_failure_task.md` that was written before the scan. Panel (b) shows progress that is lost inside one plan. This is a different measure from the 24% of new plans that reverse the previous plan, and the caption gives its own share (5.2% of plans).
+- New figure `fig:levels` (`figures/keep_by_level.pdf`): the keep share at push 0.1 at level 1, level 2 and level 3, the figure of the Dec 10 talk redrawn from `collapse_dec10_<env>_{l1,up}.json` (copied to `data/keep_by_level.json`). Medians over FourRoom, AntMaze, Push-T and Cube: plain 0.59 / 0.15 / 0.09, residual 0.89 / 0.86. Level 3 exists for the plain model only.
+- Check of the three talk slides and their notes against the report: every statistic is in the report. One was missing and is added, namely the median keep share of the residual model in AntMaze (84%, next to the mean 81%). One slide value differs from the report: the slide shows FourRoom residual 100, and the report gives the mean over nine runs, 99.
+- The file name `collapse_prediction_dec10.md` is back in the report (appendix of omitted details).
+- Baselines. Two arms that I submitted at 12:45 (inverse-dynamics term with SIGReg on the latent action; SVReg) were rejected by the author and cancelled at 12:55 before any evaluation. Four published remedies were approved at about 13:00: AWM, ACID, GRASP and Skill-JEPA. Their hyperparameters are fixed in `docs/baselines_spec_dec22.md`, and the predictions are filed in `docs/baselines_prediction_dec22.md` (13:03, before any run).

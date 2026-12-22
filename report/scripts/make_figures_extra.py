@@ -167,3 +167,49 @@ ax[0].set_ylabel("open-loop error\n(x no-change baseline)", fontsize=7.5)
 ax[0].plot([], [], color=PLAIN, label="plain"); ax[0].plot([], [], color=RESID, label="residual"); ax[0].legend(frameon=False, fontsize=7, loc="lower right")
 fig.tight_layout(pad=0.3); fig.savefig(os.path.join(FIG, "error_growth.pdf")); plt.close(fig)
 print("done")
+
+# ---------- (5) trajectories (task 30) and the two failure moments (task 35), from stills of the demo videos ----------
+# Stills are made by scripts/demo_video/render_video.py; the failure task and moments follow scripts/demo_video/RULE_failure_task.md.
+try:
+    from PIL import Image
+    VD = os.path.dirname(VIDEO)
+    fig, ax = plt.subplots(1, 2, figsize=(3.45, 1.95))
+    for a, (fn, lab, col) in zip(ax, [("task30_plain_last.png", "plain", PLAIN), ("task30_residual_last.png", "residual", RESID)]):
+        im = Image.open(os.path.join(VD, fn)).convert("RGB"); w, h = im.size
+        a.imshow(im.crop((20, 110, w - 20, h - 50))); a.set_xticks([]); a.set_yticks([]); a.grid(False)
+        for s in a.spines.values():
+            s.set_visible(True); s.set_edgecolor(col); s.set_linewidth(1.6)
+        a.set_title(lab, color=col, fontsize=9, loc="center", pad=4)
+    fig.subplots_adjust(wspace=0.04); fig.savefig(os.path.join(FIG, "trajectories.pdf"), dpi=300); plt.close(fig)
+    fig, ax = plt.subplots(1, 2, figsize=(3.45, 1.75))
+    for a, (fn, lab) in zip(ax, [("demo_task35_wall.png", "(a) move through a wall"), ("demo_task35_lost.png", "(b) progress lost")]):
+        im = Image.open(os.path.join(VD, fn)).convert("RGB")
+        a.imshow(im.crop((130, 300, 590, 640))); a.set_xticks([]); a.set_yticks([]); a.grid(False)
+        for s in a.spines.values():
+            s.set_visible(True); s.set_edgecolor(PLAIN); s.set_linewidth(1.6)
+        a.set_title(lab, color=INK, fontsize=7.5, loc="center", pad=4, weight="normal")
+    fig.subplots_adjust(wspace=0.04); fig.savefig(os.path.join(FIG, "failures.pdf"), dpi=300); plt.close(fig)
+except Exception as e:
+    print("trajectory and failure figures skipped:", e)
+
+# ---------- (6) keep share by level (the talk's "worse at higher levels" figure) ----------
+# data/keep_by_level.json is a copy of B.keep_0.1 from /scratch/js16012/tmp/bypass/collapse_dec10_<env>_{l1,up}.json
+# (median over training seeds, as collapse_dec10_table.py). L3T is level 3 of the three-level plain model (training seed 42).
+KL = json.load(open(os.path.join(DATA, "keep_by_level.json")))
+plt.rcParams.update({"axes.grid": True})
+fig, ax = plt.subplots(figsize=(3.45, 2.2))
+LEV = [("L1", "Level 1\nreal actions"), ("L2", "Level 2\nlatent actions"), ("L3T", "Level 3\nthree-level model")]
+EN = ["fourroom", "ant", "pusht", "cube"]
+for i, (lev, lab) in enumerate(LEV):
+    for k, (model, col) in enumerate([("plain", PLAIN), ("resid", RESID)]):
+        vals = [KL[e].get("%s/%s" % (lev, model), {}).get("median") for e in EN]
+        vals = [v for v in vals if v is not None]
+        if not vals:
+            continue
+        xk = i + (k - 0.5) * 0.38; m = float(np.median(vals))
+        ax.bar(xk, m, 0.34, color=col, label={"plain": "plain", "resid": "residual"}[model] if i == 0 else None)
+        ax.scatter(xk + np.linspace(-0.09, 0.09, len(vals)), vals, color="white", edgecolor=INK, linewidth=0.6, s=10, zorder=3)
+        ax.text(xk, max(vals) + 0.04, "%.2f" % m, ha="center", fontsize=7.5, color=INK)
+ax.set_xticks(range(3), [l for _, l in LEV], fontsize=7.5); ax.set_ylim(0, 1.12); ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+ax.set_ylabel("keep share", fontsize=8); ax.legend(loc="upper right", ncol=1, fontsize=7.5)
+fig.savefig(os.path.join(FIG, "keep_by_level.pdf")); plt.close(fig)

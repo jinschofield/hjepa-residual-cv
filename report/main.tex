@@ -194,6 +194,14 @@ I find that the plain model erases off-data changes, and more so at higher level
 In AntMaze, \plain\ level 1 keeps 38\% of the change and \plain\ level 2 keeps 11\% (all three training seeds).
 Across FourRoom, AntMaze, Push-T and Cube, \plain\ level 2 keeps 7\% to 21\%, whereas \plain\ level 1 keeps 38\% to 69\%.
 In a three-level plain model (training seed 42), level 3 keeps less than level 2 in all four environments.
+Figure~\ref{fig:levels} shows the keep share at each level.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/keep_by_level.pdf}
+  \caption{\textbf{The plain predictor erases more of an off-data change at higher levels.} The bars denote the median keep share at push 0.1 over FourRoom, AntMaze, Push-T and Cube, and the dots denote single environments (the median over three training seeds at level 2, and one training seed elsewhere). Level 3 is the top level of a three-level plain model (training seed 42), and I did not train a residual level 3. The plain model keeps 0.59 at level 1, 0.15 at level 2 and 0.09 at level 3, whereas the residual model keeps 0.89 and 0.86.}
+  \label{fig:levels}
+\end{figure}
 
 \paragraph{Fidelity on Real Data.}
 On real data the plain model is faithful.
@@ -214,6 +222,14 @@ The first failure is backtracking.
 A new plan reverses when its first move points more than 90 degrees away from the first move of the previous plan, and 24\% of the new plans reverse, which is about one in four.
 The second failure is unreachable subgoals, meaning that plans contain moves that the agent cannot make, for example a move through a wall.
 The agent reaches 31\% of the subgoals that the plans propose, where a subgoal is ``reached'' if, at the next planning call, the real state is within half the planned distance of the subgoal.
+Figure~\ref{fig:failures} shows a move through a wall and a plan that loses progress, in a task that \plain\ fails.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/failures.pdf}
+  \caption{\textbf{Two failure moments of \plain\ (AntMaze, Task 35).} The orange discs denote the imagined level-2 states of one plan, which a linear read-out places on the map. (a) An imagined move (navy) passes through a wall. (b) A later imagined state is farther from the goal than an earlier one (both ringed). Over the 50 tasks, 2.3\% of the plans of \plain\ (36 of 1,550) contain a move through a wall and 5.2\% lose progress, and both occur only in the 25 tasks that \plain\ fails. I chose the task by a rule that I wrote before the scan, namely the task that \plain\ fails with the largest value of the smaller of the two shares (here 55\% and 35\% of 31 plans). Neither model solves this task. The median error of the read-out on this task is 1.28 m, and the deepest move is 1.99 m inside the wall.}
+  \label{fig:failures}
+\end{figure}
 
 The plans also promise more progress than the agent makes.
 Figure~\ref{fig:demo} shows one AntMaze task, chosen by a fixed rule, namely that \plain\ fails it, \resid\ solves it, and \plain's first plan claims the most progress.
@@ -225,8 +241,8 @@ I call these failures \emph{wishful thinking}, meaning moves and progress that e
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/demo_strip.pdf}
-  \caption{\textbf{One AntMaze Task (Task 30).} Both models have the same start and goal (training seed 42, planner seed 42). The gray trail denotes the real path of the ant, the colored discs denote the imagined waypoints, and the dark disc denotes the goal. Plain uses all 350 steps and does not reach the goal. Residual reaches the goal at step 284.}
+  \includegraphics[width=\linewidth]{figures/trajectories.pdf}
+  \caption{\textbf{One AntMaze Task (Task 30).} Both models have the same start and goal (training seed 42, planner seed 42). The gray trail denotes the real path of the ant, the colored discs denote the imagined waypoints, and the dark disc denotes the goal. Plain uses all 350 steps and does not reach the goal. Residual reaches the goal at step 284. Each panel shows the last frame of the run.}
   \label{fig:demo}
 \end{figure}
 
@@ -256,7 +272,7 @@ I now ask what the residual predictor changes in the dynamics of the top level.
 \paragraph{Keep Share of Off-Data Changes.}
 The residual predictor keeps off-data changes.
 % [K] collapse_dec10_ant_up.json L2/resid keep_0.1: 0.8345/0.8364/0.7712, mean 0.814; table: resid L2 FR 0.89, Ant 0.83, PushT 0.93, Cube 0.78 (median over seeds); plain 0.21/0.11/0.20/0.07
-In AntMaze at push 0.1, \resid\ keeps 81\%, whereas \plain\ keeps 11\%.
+In AntMaze at push 0.1, \resid\ keeps 81\% (the mean over the three training seeds, and their median is 84\%), whereas \plain\ keeps 11\%.
 Across FourRoom, AntMaze, Push-T and Cube, \resid\ keeps 78\% to 93\% and \plain\ keeps 7\% to 21\%.
 We observe the same difference at push 0.25 in every environment (Figure~\ref{fig:properties}b).
 
@@ -1033,6 +1049,7 @@ The following details belong to Section~\ref{sec:problem}.
   \item Unreachable subgoals in the planning logs of \plain\ (AntMaze, training seed 42). Of the chosen latent actions, 99\% lie beyond the 95th percentile of the nearest-neighbor distances between the latent actions of the training data. In 98\% of planning steps, the chosen plan has a lower imagined cost under the model than two alternatives: (1) the same plan snapped to real latent actions, and (2) 64 plans of real latent actions.
   \item The AntMaze task of Figure~\ref{fig:demo}. For each plan of \plain, I compare two shares of the latent gap: (1) the share that the plan promises to close, and (2) the share that the agent then closes. \plain\ stays near the start for all 350 steps, whereas \resid\ reaches the goal at step 284.
   \item Caption of Figure~\ref{fig:demo}. The panels are a top-down replay of the logged states. The imagined waypoints are decoded to positions with a linear read-out. The columns are four times in the video (15 frames per second). The rule for the choice of task and the check of the rendering are in \texttt{scripts/demo\_video/README.md}.
+  \item The filed prediction of the erasure by level (Section~\ref{sec:problem}). The file is \texttt{collapse\_prediction\_dec10.md}.
 \end{itemize}
 
 \paragraph{Method: The Residual Predictor.}
