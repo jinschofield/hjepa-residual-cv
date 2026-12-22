@@ -76,3 +76,15 @@ Nine independent auditors compared the four implementations with the papers and,
 1. AWM. The code matches Algorithm 3 of the paper. The fine-tune keeps its filed length, namely one epoch of my trainer (71,875 steps of 128 windows), now at a constant learning rate. This length equals 9.9, 99.7, 51.3, 55.2 and 94.8 passes over the distinct training windows of AntMaze, FourRoom, Push-T, Cube and Scene. An epoch of the paper is one pass over its data. The report states these counts.
 2. ACID. No change. The weight 0.07 is the paper's value for LeWM (its values for PLDM and DINO-WM are 0.1 and 0.5). My inverse model is an MLP that I train for 20,000 steps at a learning rate of 1e-3 on 60,000 windows, whereas the paper trains a flow-matching transformer for 200,000 steps at 1e-4 on the whole data set. The report states this difference and the held-out error of each inverse model.
 3. Skill-JEPA. No change to the training. The table reports the filed planner, which starts from the prior N(0, I) and keeps the box of H-JEPA, computed from the stored posterior means. The paper's planner has no box. As a check, I also evaluate the same models with the box of the prior itself (plus or minus 2.054 per dimension) in Cube, Scene, Push-T and FourRoom, and the appendix reports both.
+
+## Addendum, 14:19 EST on 22 Dec: far goals in FourRoom, filed before any far-goal run of a baseline
+
+The report has two far-goal settings. I add the baselines to the first one, FourRoom at three doors, as its evaluation runs on CPU nodes, which are free today. No far-goal run of a baseline exists at this time.
+
+Setting. The same 50 far tasks, budget and CPU evaluation as the plain and residual rows (config `fourroom_l2_seg` with the task file `fourroom_tp35_cross3_goal115_n50_d1.pt`, goal offset 92, budget 322), planner seeds 42/43/44, training seed 42. Reference values at training seed 42: plain 1.3 (2/2/0), residual 24.0 (22/28/22).
+
+Which baselines. AWM, ACID and Skill-JEPA run on CPU nodes like the reference rows. GRASP needs a GPU, as one GRASP call takes minutes on a CPU node. I run GRASP at far goals only if a GPU is free after the standard cells, and I report it as not run otherwise.
+
+Prediction 7. At three doors in FourRoom, every baseline solves at most 10% of the tasks in the mean over the planner seeds, meaning that no baseline reaches the 24.0 of the residual predictor.
+
+AntMaze at five cells needs about 3 GPU-hours per evaluation. I run it only if GPUs are free after the standard cells, and I report it as not run otherwise.
