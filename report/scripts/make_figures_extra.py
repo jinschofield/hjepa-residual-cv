@@ -1,8 +1,8 @@
-"""Extra figures for the CV report: H-JEPA schematic, demo strip, overshoot curves, open-loop error growth.
+"""Extra figures for the CV report: H-JEPA schematic, demo strip, open-loop error growth.
 Run from the repository root:  /scratch/js16012/envs/hjepa/bin/python report/scripts/make_figures_extra.py
 Sources: the schematic is drawn here; the demo strip reads frames from the talk video (made by scripts/demo_video/render_video.py);
-the curves read report/data/anchor_k_<env>.json (h_jepa/diag_anchor_k.py); error growth reads results/diag/compose2.json
-(h_jepa/diag_compose2.py, copied to report/data/compose2.json)."""
+error growth reads results/diag/compose2.json (h_jepa/diag_compose2.py, copied to report/data/compose2.json).
+The curves of the imagined move against the latent-action scale are now panel (a) of figures/properties.pdf (make_figure_properties.py)."""
 import json, os, shutil
 import numpy as np
 import matplotlib
@@ -128,25 +128,9 @@ try:
 except Exception as e:  # the video lives outside the repository
     print("demo strip skipped:", e)
 
-# ---------- (3) overshoot curves: imagined move against latent-action scale ----------
-KS = [1, 1.1, 1.25, 1.5, 2, 3, 4]
-fig, ax = plt.subplots(1, 5, figsize=(7.0, 1.9), sharey=True)
-for j, env in enumerate(ENVS):
-    K = json.load(open(os.path.join(DATA, "anchor_k_%s.json" % env)))
-    for arm, col in (("l2o_fixed2", PLAIN), ("l2o_fact_fixed2_resid", RESID)):
-        for s in SEEDS:
-            m = PRE[env] + arm + s
-            for k, v in K.items():
-                if k.split("/")[-1] == m and v.get("disp_k1_median"):
-                    y = [v["disp_k%g_median" % kk] / v["disp_k1_median"] for kk in KS]
-                    ax[j].plot(KS, y, color=col, lw=1.2, marker="o", ms=2.5, alpha=0.85)
-    ax[j].axhline(1, color=GREY, ls=":", lw=0.8); ax[j].set_title(NAME[env], fontsize=8.5)
-    ax[j].set_xlabel("latent-action scale $k$", fontsize=7.5); ax[j].set_xticks([1, 2, 3, 4])
-    for sp in ("top", "right"):
-        ax[j].spines[sp].set_visible(False)
-ax[0].set_ylabel("imagined move\n(x move at $k=1$)", fontsize=7.5)
-ax[0].plot([], [], color=PLAIN, label="plain"); ax[0].plot([], [], color=RESID, label="residual"); ax[0].legend(frameon=False, fontsize=7)
-fig.tight_layout(pad=0.3); fig.savefig(os.path.join(FIG, "overshoot_curves.pdf")); plt.close(fig)
+# ---------- (3) the curves of the imagined move against the latent-action scale ----------
+# These curves are now panel (a) of figures/properties.pdf, which make_figure_properties.py draws from the same anchor_k_<env>.json files.
+# This script no longer draws figures/overshoot_curves.pdf, and the report no longer includes that file.
 
 # ---------- (4) open-loop error growth (accuracy check against Terver et al.) ----------
 src = os.path.join(HOME, "results", "diag", "compose2.json")

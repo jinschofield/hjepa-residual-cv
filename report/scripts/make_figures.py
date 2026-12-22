@@ -83,49 +83,12 @@ ax[1].set_title("(b) Far goals"); ax[1].legend(loc="upper left", ncol=2, fontsiz
 fig.savefig(os.path.join(FIG, "success.pdf")); plt.close(fig)
 
 # ---------- Figure 2: the two properties, plain vs residual, per environment ----------
-# Extra move: anchor_k_<env>.json, disp_k4_median / disp_k1_median (a real latent action scaled 4x vs unscaled).
-# Forward share: fws_corr_dec9.json (diag_why, shift 0.25 of the way to a far real state, share kept after one step).
-fws = json.load(open(os.path.join(DATA, "fws_corr_dec9.json")))
-prop = {}
-for env in ENVS:
-    K = json.load(open(os.path.join(DATA, "anchor_k_%s.json" % env)))
-    pts = {p["m"]: p for p in fws[env]["pts"]}
-    row = {}
-    for arm in ("l2o_fixed2", "l2o_fact_fixed2_resid"):
-        ex, fw = [], []
-        for s in SEEDS:
-            m = PRE[env] + arm + s
-            for k, v in K.items():
-                if k.split("/")[-1] == m and v.get("disp_k1_median"):
-                    ex.append(v["disp_k4_median"] / v["disp_k1_median"])
-            if m in pts and pts[m]["fwd"] is not None:
-                fw.append(pts[m]["fwd"])
-        row[arm] = (ex, fw)
-    prop[env] = row
-json.dump(prop, open(os.path.join(DATA, "properties.json"), "w"), indent=1)
-
-fig, ax = plt.subplots(1, 2, figsize=(7.1, 2.5), gridspec_kw={"wspace": 0.2})
-for j, (idx, title, sub, ref) in enumerate([(0, "(a) Imagined move, oversized latent action", "x a real move (dashed line), at 4x the training size; lower is less wishful", 1.0),
-                                            (1, "(b) Share of an off-data change kept", "after one predicted step; 1 = all of the change", None)]):
-    for i, env in enumerate(ENVS):
-        a = prop[env]["l2o_fixed2"][idx]; b = prop[env]["l2o_fact_fixed2_resid"][idx]
-        if not a or not b:
-            continue
-        ma, mb = np.mean(a), np.mean(b); xa, xb = i - 0.17, i + 0.17
-        ax[j].annotate("", xy=(xb, mb), xytext=(xa, ma), arrowprops=dict(arrowstyle="-", color=GREY, lw=1.3, shrinkA=5, shrinkB=5), zorder=1)
-        ax[j].scatter([xa] * len(a), a, color=PLAIN, s=11, alpha=0.35, linewidth=0); ax[j].scatter([xb] * len(b), b, color=RESID, s=11, alpha=0.35, linewidth=0)
-        ax[j].scatter([xa], [ma], color=PLAIN, s=62, zorder=3, edgecolor="white", linewidth=1.2, label="plain" if i == 0 else None)
-        ax[j].scatter([xb], [mb], color=RESID, s=62, zorder=3, edgecolor="white", linewidth=1.2, label="residual" if i == 0 else None)
-        up = mb > ma; off = 0.085 if j == 1 else 0.2
-        ax[j].text(xa, ma + (-off if up else off), "%.2f" % ma, ha="center", va="center", fontsize=7.2, color=INK)
-        ax[j].text(xb, mb + (off if up else -off), "%.2f" % mb, ha="center", va="center", fontsize=7.2, color=INK, weight="bold")
-    if ref:
-        ax[j].axhline(ref, color=MUTED, ls=(0, (4, 3)), lw=0.9, zorder=0)
-    ax[j].set_xticks(range(len(ENVS)), [NAME[e] for e in ENVS]); ax[j].set_xlim(-0.6, len(ENVS) - 0.4); ax[j].tick_params(axis="x", labelsize=7.0)
-    ax[j].set_title(title, pad=19); ax[j].text(0, 1.035, sub, transform=ax[j].transAxes, fontsize=7.2, color=MUTED, va="bottom")
-ax[0].set_ylim(0, 3.0); ax[1].set_ylim(0, 1.12); ax[1].set_yticks([0, 0.25, 0.5, 0.75, 1.0])
-ax[0].legend(loc="upper center", ncol=2, bbox_to_anchor=(0.42, 1.0), columnspacing=1.2)
-fig.savefig(os.path.join(FIG, "properties.pdf")); plt.close(fig)
+# The data block and the drawing of this figure are in make_figure_properties.py: (a) the imagined move against the latent-action
+# scale, one line per training seed (anchor_k_<env>.json), and (b) the keep share at push 0.25 as a dumbbell chart (fws_corr_dec9.json).
+# Its main() writes figures/properties.pdf and data/properties.json, and it returns the content of properties.json.
+import make_figure_properties
+prop = make_figure_properties.main()
+fws = json.load(open(os.path.join(DATA, "fws_corr_dec9.json")))  # also read by the next figure
 
 # ---------- Figure 3: across models, each property vs success, coloured by whether the model has the copy ----------
 fig, ax = plt.subplots(2, 4, figsize=(7.0, 4.0), sharey="col")
