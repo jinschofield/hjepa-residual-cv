@@ -1,5 +1,6 @@
-\documentclass[10pt]{article}
-\usepackage[margin=0.7in]{geometry}
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in]{geometry}
+\setlength{\columnsep}{0.26in}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -12,6 +13,8 @@
 \usepackage{enumitem}
 \setlist{itemsep=0pt,topsep=1pt,parsep=0pt,leftmargin=1.4em,beginpenalty=0,midpenalty=0}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\dbltopfraction}{0.9}
 \setlength{\intextsep}{6pt plus 2pt minus 2pt}
 \setlength{\abovecaptionskip}{3pt}
 \renewcommand{\topfraction}{0.9}
@@ -25,8 +28,8 @@
 \newcommand{\plain}{\textsc{plain}}
 \newcommand{\resid}{\textsc{residual}}
 \makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}{-2.0ex \@plus -0.5ex \@minus -.2ex}{1.0ex \@plus .2ex}{\normalfont\Large\bfseries}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.6ex\@plus -0.5ex \@minus -.2ex}{0.6ex \@plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.0ex \@plus -0.5ex \@minus -.2ex}{1.0ex \@plus .2ex}{\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.6ex\@plus -0.5ex \@minus -.2ex}{0.6ex \@plus .2ex}{\normalfont\normalsize\bfseries\raggedright}}
 \renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{0.8ex \@plus 0.5ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}
 \makeatother
 
@@ -72,12 +75,12 @@ In H-JEPA \cite{zhang2026hjepa}, each level is a joint-embedding predictive arch
 The top level of H-JEPA acts with \emph{latent actions}, as an action encoder turns a segment of real actions into one latent action.
 At planning time, the planner searches the latent actions of the top level by gradient descent, and each imagined top-level state becomes a subgoal for the lower level (Figure~\ref{fig:schematic}).
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=0.92\linewidth]{figures/schematic.pdf}
+  \includegraphics[width=0.9\linewidth]{figures/schematic.pdf}
   \caption{\textbf{H-JEPA and the two predictor forms, which share the network $P_\theta$, the loss and the data.} Dark discs denote latent states from the frame encoder, and gray arrows denote predictions. Dotted arrows denote the real actions of a segment, which enter the action encoder, and the action encoder outputs one latent action $u$. Dashed orange denotes planning time, as gradient descent searches $u$ directly, and the imagined level-2 state (open disc) becomes a waypoint (subgoal) for level 1. The right panel shows the plain and the residual predictor.}
   \label{fig:schematic}
-\end{figure}
+\end{figure*}
 
 This design has a weakness, for the search may choose any latent action inside a box around the latent actions of the training data, and no constraint ties a chosen latent action to a real segment of actions.
 Thus the planner moves its imagined states off the training data.
@@ -87,7 +90,10 @@ I aim to determine how the top-level model carries such a change forward, and ho
 I study one design change to the top-level predictor $P_\theta$, which I call \emph{the residual predictor}.
 It outputs the change of the state, and the model adds the change to the state:
 \begin{equation}
-  \hat z_{t+1} = z_t + P_\theta(z_t, u_t) \quad (\resid) \qquad\text{against}\qquad \hat z_{t+1} = P_\theta(z_t, u_t) \quad (\plain).
+  \begin{aligned}
+  \hat z_{t+1} &= z_t + P_\theta(z_t, u_t) && (\resid), \\
+  \hat z_{t+1} &= P_\theta(z_t, u_t) && (\plain).
+  \end{aligned}
 \end{equation}
 Here $z_t$ denotes the latent state and $u_t$ the latent action.
 I call the term $z_t$ in the residual form \emph{the copy}.
@@ -219,7 +225,7 @@ I call these failures \emph{wishful thinking}, meaning moves and progress that e
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.72\linewidth]{figures/demo_strip.pdf}
+  \includegraphics[width=\linewidth]{figures/demo_strip.pdf}
   \caption{\textbf{One AntMaze Task (Task 30).} Both models have the same start and goal (training seed 42, planner seed 42). The gray trail denotes the real path of the ant, the colored discs denote the imagined waypoints, and the dark disc denotes the goal. Plain uses all 350 steps and does not reach the goal. Residual reaches the goal at step 284.}
   \label{fig:demo}
 \end{figure}
@@ -238,12 +244,12 @@ Over a plan of several steps, the gradient of the goal cost with respect to an e
 \subsection{Dynamics Realism: What the Residual Predictor Changes}
 \label{sec:props}
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=0.9\linewidth]{figures/properties.pdf}
+  \includegraphics[width=0.93\linewidth]{figures/properties.pdf}
   \caption{\textbf{Two Properties of the Top Level.} Orange denotes \plain\ and blue denotes \resid. Small dots are training seeds, and large dots are their mean. (a) The extra move of a latent action that is scaled to four times its distance from the mean. (b) The keep share at a push of a quarter of the way to a far real state.}
   \label{fig:properties}
-\end{figure}
+\end{figure*}
 
 I now ask what the residual predictor changes in the dynamics of the top level.
 
@@ -297,12 +303,12 @@ I read the smaller share of reversed plans as a consequence of this.
 \subsection{Standard Goals}
 \label{sec:normal}
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=0.95\linewidth]{figures/success.pdf}
+  \includegraphics[width=0.96\linewidth]{figures/success.pdf}
   \caption{\textbf{Tasks solved.} (a) Standard goals, \plain\ against \resid. AntMaze to Cube are means over 3 training seeds $\times$ 3 planner seeds $\times$ 50 tasks, while Scene (default 20-step goals) and Reacher use 1 training seed. (b) Far goals, training seed 42. The bars denote means over planner seeds 42/43/44, and the dots denote single runs.}
   \label{fig:success}
-\end{figure}
+\end{figure*}
 
 I first evaluate whether the residual predictor solves more tasks at the standard goals (Figure~\ref{fig:success}a).
 I find that \resid\ solves more of the standard tasks than \plain\ in every environment (aside from Scene at the default goals).
@@ -320,6 +326,22 @@ The ID-WM paper \cite{zhou2026idwm} reports 50\% on Push-T from pixels with goal
 Note that my re-implementation does not reproduce it, as it solves 0\% at this goal distance (one seed, 10 tasks).
 H-JEPA with \resid\ solves 47.6\% ($\pm$2.4 standard error of the mean, SEM, over 9 runs = 3 training $\times$ 3 planner seeds), thus it reaches a similar success with 6 to 11 times fewer forward passes of the world model.
 Note that the ID-WM count is derived rather than measured, that the two counts are not matched in floating-point operations, and that the tasks are not the same draws (Appendix~\ref{app:idwmcompute}).
+
+\begin{table*}[t]
+  \centering\small
+  \caption{\textbf{Tasks solved (\%) in all six environments.} The single-level rows are LeWM-style world models with the flat gradient planner (training seed 42, 3 planner seeds). The H-JEPA rows are means over 3 training seeds $\times$ 3 planner seeds, aside from Scene and Reacher (1 training seed). Every cell uses 50 tasks. H-JEPA with the \plain\ top level is the published method.}
+  \label{tab:envs}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Method & AntMaze & FourRoom & Push-T & Cube & Scene & Reacher \\
+    \midrule
+    Single-level, ordinary predictor & 22.7 & 14.7 & 37.3 & 21.3 & 45.3 & 97.3 \\
+    Single-level, residual predictor & 30.0 & 64.7 & 50.0 & 50.0 & 48.0 & 98.0 \\
+    H-JEPA, \plain\ top level \cite{zhang2026hjepa} & 35 & 70 & 39 & 43 & 49 & 97 \\
+    H-JEPA, \resid\ top level (ours) & 49 & 99 & 48 & 56 & 42 & 100 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
 
 \subsection{Single-Level World Models}
 \label{sec:single}
@@ -360,9 +382,9 @@ I find that a residual lower level does not add to a residual top level, as in A
 \subsection{Comparison with Other World-Model Planners}
 \label{sec:baselines}
 
-\begin{table}[!htb]
-  \centering\small
-  \caption{\textbf{Baselines on Push-T.} Every row uses the same 50 tasks (75-step goals) in my evaluation code. The values denote tasks solved (\%), as the mean over planner seeds 42/43/44 (single runs in brackets). $^\ddagger$This row uses its paper's protocol (budget 1875 env steps) rather than the 90-step budget of the other rows, with 10 tasks; at $d$ = 25 / 50 it reaches 10 / 10\%.}
+\begin{table}[t]
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
+  \caption{\textbf{Baselines on Push-T.} Every row uses the same 50 tasks (75-step goals) in my evaluation code. The values denote tasks solved (\%), as the mean over planner seeds 42/43/44 (single runs in brackets). $^\ddagger$This row uses its paper's protocol (budget 1875 env steps) rather than the 90-step budget of the other rows, with 10 tasks; at $d$ = 25 / 50 it reaches 10 / 10\%. $^\S$I have not located the result file of this run.}
   \label{tab:baselines}
   \begin{tabular}{lc}
     \toprule
@@ -373,9 +395,9 @@ I find that a residual lower level does not add to a residual top level, as in A
     H-JEPA, \resid\ top level & 48 \\
     LeWM + CEM, ordinary \cite{maes2026lewm} & 5.3 (6/6/4) \\
     LeWM + CEM, residual & 7.3 (2/12/8) \\
-    LeWM + CEM, residual, horizon 15 & 12 (seed 42; file not located) \\
-    LeWAM, policy off (Gaussian proposals) & 6.0 (10/6/2) \\
-    ID-WM, my re-implementation, $d=75$ (paper: 50) & 0 (0/10)$^\ddagger$ \\
+    LeWM + CEM, residual, horizon 15 & 12 (seed 42)$^\S$ \\
+    LeWAM, policy off & 6.0 (10/6/2) \\
+    ID-WM, re-implemented (paper: 50) & 0 (0/10)$^\ddagger$ \\
     \midrule
     \multicolumn{2}{l}{\emph{Uses a learned goal-conditioned policy}} \\
     LeWAM, policy proposals & 70.7 (70/70/72) \\
@@ -383,6 +405,7 @@ I find that a residual lower level does not add to a residual top level, as in A
   \end{tabular}
 \end{table}
 
+Table~\ref{tab:envs} places the results of Sections~\ref{sec:normal} and~\ref{sec:single} side by side for all six environments.
 Table~\ref{tab:baselines} compares the H-JEPA planners with other methods on the same 50 Push-T tasks (Appendix~\ref{app:baselines} gives the settings of each method).
 Among the methods that I ran that plan with a world model alone, the H-JEPA planners solve the most Push-T tasks.
 Note that this comparison covers Push-T only, and that LeWAM with its learned goal-conditioned policy solves more tasks than either H-JEPA planner, as the table shows.
@@ -409,12 +432,12 @@ The two properties track success only weakly across the trained top levels, thus
 \subsection{Causal Tests with the Gradient Planner}
 \label{sec:causal}
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=0.88\linewidth]{figures/causal.pdf}
+  \includegraphics[width=0.9\linewidth]{figures/causal.pdf}
   \caption{\textbf{Tests of causality.} The planner seed is 42, the bars denote means over the three training seeds 42/43/44, and the dots denote single training seeds. Route blocked denotes \resid\ with no gradient through the copy, plain + route denotes \plain\ with an added identity gradient, and kept changes erased denotes that every imagined state is replaced by its nearest real state before the next step. The Push-T erase test is not comparable (n/c), as its pool holds only 594 real states. The mark * denotes a FourRoom \resid\ run that is scored on 49 of 50 tasks.}
   \label{fig:causal}
-\end{figure}
+\end{figure*}
 
 I ask which route carries the gain with the gradient planner.
 The two properties suggest two routes to the gain, of which the first is the \emph{value}, meaning that the kept change gives imagined states that differ from the real states.
@@ -521,6 +544,7 @@ I worked alone on this project. The division of work between the agent and me is
 \bibliography{refs}
 
 \clearpage
+\onecolumn
 \appendix
 \sloppy
 \input{agent_log}

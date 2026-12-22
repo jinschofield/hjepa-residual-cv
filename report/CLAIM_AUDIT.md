@@ -372,3 +372,13 @@ Final number check: no token occurs more often in the new text. Four tokens occu
 - The main text ends on page 9, the references start on page 10, and the Agent Log starts on page 12. The PDF has 24 pages.
 - The idea graveyard is no longer part of the PDF (`graveyard.tex` stays in the repository). The author works alone: title block and contributions paragraph say so; "The team's work" in the Agent Log is "My work".
 - Open: two red notes in the Agent Log for the author; the sentence "The course staff have access to it" (the repository has no collaborator yet).
+
+## Dec 22 (afternoon): format pass against the 15 example reports
+
+- Main text shortened from about 6,900 to about 5,200 words and rewritten as paragraphs. Every detail that left the main text is in the new appendix section "Details Omitted from the Main Text" (`app:omitted`). The number checker against `history/main_before_dec22_format_match.tex` reports no missing number; the only differences are the old figure widths and one list marker.
+- Returned to the main text after the pass, as they are limits or negative results: the scope sentence on the companion project, "the residual model is not more accurate", the filed prediction with its "fail" verdict, Scene 12 to 12 for the added route, the erase control on plain (66 to 75), the Cube values 0.78 and 0.38, and the far-goal sentence in the conclusion.
+- The Push-T baselines table moved from the appendix to Section 6.5 (cells unchanged; two row labels shortened; the note "file not located" moved to the caption).
+- New Table 1 (`tab:envs`) places existing numbers side by side for six environments: single-level values from `tab:single` (training seed 42) and H-JEPA values from Figure 4a. No new run.
+- Figures 1, 3, 4 and 5 redrawn from the same data with a shared style (`scripts/figstyle.py`); Figure 1 now has a block diagram of each predictor. The label "a real move" in Figure 3a became "(dashed line)" in the panel subtitle.
+- Layout changed to two columns for the main text and one column for the appendices. The single-column version is `history/main_dec22_single_column.tex`.
+- Heading "Far Goals" became "Far Goals and Variable-Length Training".
