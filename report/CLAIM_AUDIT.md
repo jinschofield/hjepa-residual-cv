@@ -391,3 +391,77 @@ Final number check: no token occurs more often in the new text. Four tokens occu
 - Check of the three talk slides and their notes against the report: every statistic is in the report. One was missing and is added, namely the median keep share of the residual model in AntMaze (84%, next to the mean 81%). One slide value differs from the report: the slide shows FourRoom residual 100, and the report gives the mean over nine runs, 99.
 - The file name `collapse_prediction_dec10.md` is back in the report (appendix of omitted details).
 - Baselines. Two arms that I submitted at 12:45 (inverse-dynamics term with SIGReg on the latent action; SVReg) were rejected by the author and cancelled at 12:55 before any evaluation. Four published remedies were approved at about 13:00: AWM, ACID, GRASP and Skill-JEPA. Their hyperparameters are fixed in `docs/baselines_spec_dec22.md`, and the predictions are filed in `docs/baselines_prediction_dec22.md` (13:03, before any run).
+
+## Dec 22 (afternoon): appendix shortened at the author's request
+
+The author read the PDF and wrote "appendix way too long". Appendices B to I (`appendix.tex`) were shortened by moving text into five files in `docs/`. Nothing was deleted outright, apart from the repetitions listed below. The long version is kept verbatim in `report/history/appendix_long_dec22.tex` (copy of 14:43).
+
+Size.
+- Words of `appendix.tex` (`wc -w`, which counts table markup): 9,554 before, 5,362 after. The count after includes about 450 words that came in from the main text at 15:25 (see "Passages that came in from the main text").
+- Pages of Appendices B to I: about 13.5 before (pages 15 to 28 of the PDF of 14:18), about 7.3 after (from 70% of page 15 to the first lines of page 23, PDF of 15:33). Before the passages from the main text came in, the shortened appendix took about 6.9 pages.
+
+Order. The appendices now follow the order in which the main text first cites them, and each one opens with one or two sentences that state its purpose and the section that it supports.
+- B Experimental Set-up Details (letter unchanged).
+- C Additional Results, Tables and Figures (was H).
+- D Properties Against Success Across Models (letter unchanged).
+- E The Transplant Test (was C).
+- F Alternative Explanation: Better Prediction (was E).
+- G Baselines (was F): G.1 Published Remedies (was F.1), G.2 Push-T Baselines: Settings and Checks (new heading over the former opening list of F), G.3 Compute Comparison with ID-WM (was F.2).
+- H Learned Distances (was G; H.1 to H.3 were G.1 to G.3).
+- I Details Omitted from the Main Text (letter unchanged).
+
+Moves to `docs/` (what, from which appendix section in the old letters, to which file).
+- Old I, the whole section, item by item in the same order: to `docs/details_omitted_from_main_text.md`. The text was copied from the live file at 15:27:38, with the three items on Figure 5 as the other writer had left them. The report keeps one paragraph of two sentences under the same heading and label.
+- Old F.1, the four displayed equations, the bullet lists of settings, the complete numbered lists of differences (7, 4, 5 and 5 items, same numbers), the note on the first AWM fine-tunes and the notation sentence: to `docs/baselines_differences_dec22.md`. The report keeps one paragraph per remedy with the settings and the main differences.
+- Old G.1, results 3 and 4 of the list (reliance on the learned distance, tasks solved with QRL): to `docs/learned_distance_details.md`.
+- Old G.2, results 2, 4 and 5 of the list, the sentence "For reference, ..." and the table "QRL Heads Trained on Reduced Data": to `docs/learned_distance_details.md`.
+- Old G.3, the item "Also filed (E2)", the result items "FourRoom far", "Cube", "AntMaze ...", "E2", the closing sentence on the reduced-data cells, the table "E1 and E2 for the Residual-Only Cells" and the table "Filed Predictions and Outcomes for the Residual-Only Cells": to `docs/learned_distance_details.md`. The last table was on the keep list of the plan and moved because the appendix was still above 6.5 pages.
+- Old C, the subsection "Definitions and Rule": to `docs/transplant_test_details.md`.
+- Old H, the first item of "Residual Lower Level" (AntMaze and FourRoom), the first item of "CEM Results by Training Seed" (training seed 43), two sentences of the caption of the CEM table (the ratios 1.53 and 2.5 of single training seeds, which the main text no longer states) and the paragraph "Pending Experiments": to `docs/additional_results_details.md`.
+
+Sentences cut as repetitions.
+- Old F, opening: "Among the methods that I ran that plan with a world model alone, the H-JEPA planners solve the most Push-T tasks." It repeats the same sentence of Section 8 of the main text.
+- Old F.1, opening: "Every remedy acts on \plain\ at level 2 (training seed 42), and level 1 is unchanged." It repeats "I apply each remedy to \plain\ at level 2 (training seed 42) with the settings of its paper, which I filed before the runs, and level 1 is unchanged" of Section 8.
+- Old D: "I thus use interventions." It repeats "thus I test the account with interventions" of Section 7.
+- Old D, a clause: ", mostly because of the split between models with and without the copy". It repeats the sentence "Most of it comes from the split between the 66 models with the copy and the 255 models without it" of the same paragraph.
+- Old G.3: "Models. The \resid\ and \plain\ top levels use training seed 42, planner seeds 42/43/44 and 50 tasks." It repeats the caption of the table "Learned Distances by Top Level".
+- Old G.3: "The pending cell is \resid\ + T2G in FourRoom at standard goals, where planner seed 42 is complete (100) while planner seeds 43 and 44 are not." It repeats the same caption and the cell marked "pending".
+
+Sentences changed in place (no number and no claim changed).
+- Old H, "Reacher at the Hard Tolerance": the paragraph is now "Single-Level Models". Its last sentence "The residual model does not help in Reacher." now stands at the start as "The residual model does not help in Reacher at the hard tolerance."
+- Old F.2: the sentence "Thus H-JEPA with \resid\ reaches a similar success with 6 to 11 times fewer forward passes of the world model." now opens its paragraph without "Thus". "SEM" is written out as in the former main text.
+- Old G.3: the verdict of the filed rule is a paragraph and no longer a list item.
+- Old C: the lone heading "Summary and Result" is removed.
+- Figures "Properties Against Success Across the Trained Top Levels" and "Open-Loop Error of the Top Level" moved from old H into their own appendices (D and F).
+- The remedy paragraphs do not describe what each remedy optimizes, as Section 4 of the main text describes it. The original descriptions are in `docs/baselines_differences_dec22.md`.
+
+Passages that came in from the main text (flow pass of the main text, 15:25), verbatim apart from the notes.
+- Table "Baselines on Push-T" (`tab:baselines`): G.2, after the list, with `[!htb]` and `\small`.
+- Three sentences on the seeds behind each result: B, paragraph "Seeds Behind Each Result".
+- Values of Figure 2 and the task of Figure 3: C, two paragraphs.
+- Scene at 80-step goals: C, with one joining sentence that restates the Scene result of Section 6.1.
+- Four sentences on the residual lower level: C, before "The following values complete ...". "The change above" reads "The change of Section 5", and "Table ... in Appendix ..." reads "Table ...".
+- G.3 points to Section 8 and holds every number of the former main-text paragraph on ID-WM.
+- Data file of Figure 5a and the sentence removed from the conclusion: added to `docs/details_omitted_from_main_text.md`, as Appendix I now only names that file.
+
+Layout.
+- The forced page break before Appendix B is removed.
+- The table of G.1 is scaled to the width of the text (it was 15.6 pt too wide). The marker lines and the rows between them are unchanged.
+- `\appendixfloatbarrier` (defined at the top of `appendix.tex`) starts a new page before an appendix only if a table or figure is still waiting for its place.
+
+Numbers of tables and figures in the PDF of 15:33.
+- Main text: Table 1 (environments), Table 2 (published remedies, was Table 3).
+- Appendix: Table 3 single-level models (was 10), Table 4 lower level (was 12), Table 5 CEM (was 11), Table 6 transplant test (was 4), Table 7 remedies with seeds (was 5), Table 8 Push-T baselines (was Table 2 of the main text), Table 9 learned distances (was 7). Old Tables 6, 8 and 9 are in `docs/learned_distance_details.md`.
+- Figure 8 single-level models (was 9), Figure 9 properties against success (was 8), Figure 10 open-loop error (was 11).
+
+Changes that other files now need (not made here).
+- `main.tex`, Section 8: "Appendix~\ref{app:remedies} gives the equations, the settings and every difference from the papers." should read "Appendix~\ref{app:remedies} gives the settings and the main differences from the papers, and \texttt{docs/baselines\_differences\_dec22.md} holds the equations and every difference."
+- `main.tex`, Section 9: "gives the definitions and all values" should read "gives the definitions and the main values".
+- `agent_log.tex`, A.3: "Appendix~\ref{app:remedies} lists the remaining differences from each paper." should read "Appendix~\ref{app:remedies} lists the main remaining differences from each paper, and \texttt{docs/baselines\_differences\_dec22.md} lists all of them."
+- `README.md`, `report/README.md`, `jobs/README.md`, `jobs/05_method/README.md`, `jobs/06_results/README.md`, `jobs/06_results/remedies/README.md` and `docs/WALKTHROUGH.md` name appendix letters and numbers of tables and figures. They need the mapping above (letters C to H, Tables 2 to 12, Figures 8 to 11, sections of the main text).
+
+Checks.
+- Every `\ref` of `appendix.tex` (43) points to a label of `main.tex`, `agent_log.tex` or `appendix.tex`, and no label is defined twice.
+- The compile of 15:33 has no error, no undefined reference and no overfull box from `appendix.tex`.
+- A script compared the numbers of the moved text with the numbers in the five `docs/` files, and none is missing.
+- Not checked: the five `docs/` files as rendered on GitHub.
