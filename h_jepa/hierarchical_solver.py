@@ -370,6 +370,8 @@ class HierarchicalSolver:
                 for _d in _pick.tolist(): self._lensearch_hist[_d] = self._lensearch_hist.get(_d, 0) + 1
                 self._lensearch_calls = getattr(self, '_lensearch_calls', 0) + 1
                 if self._lensearch_calls % 20 == 0: print(f"metrics lensearch chosen lengths after {self._lensearch_calls} calls: {dict(sorted(self._lensearch_hist.items()))}", flush=True)
+            elif os.environ.get('GRASP') == '1' and level == int(os.environ.get('GRASP_LEVEL', 2)):   # Dec 22: GRASP baseline (grasp.py, Psenka et al. 2026) plans this level in place of the gradient planner
+                import grasp as _grasp; result = _grasp.solve(self.level_solvers[level], level_info, planning_horizon=planning_horizon, steps_taken=steps_taken, eval_budget=eval_budget)
             else:
                 result = self.level_solvers[level].solve(
                     info_dict=level_info,
@@ -717,6 +719,9 @@ class LevelCostModel(nn.Module):
 
     def get_latent_action_queue(self) -> torch.Tensor | None:
         """Forward latent-action queue access to the wrapped level model."""
+        if getattr(self.model, "skill_prior_start", False):                                           # Dec 22 Skill-JEPA baseline (skillvae.py): the planner's start statistics are those of the prior N(0, I); the clip box keeps the stored posterior means
+            import sys, skillvae
+            if sys._getframe(1).f_code.co_name == "_get_action_prior_stats": return skillvae.prior_set(self)
         _qo = os.environ.get("QUEUE_OVERRIDE")                                                         # Dec 6: replace the top level's stored codes (save_len2_queue.py): the
         if _qo and self.level == int(os.environ.get("QUEUE_OVERRIDE_LEVEL", 2)):                        # planner's start and clip box then come from length-2 codes only
             if not hasattr(self, "_qo"):
@@ -802,6 +807,9 @@ class LevelCostModel(nn.Module):
             if not getattr(self, "_sp_said", False):
                 self._sp_said = True; print(f"skill prior cost: level {self.level} weight {_w} | goal cost mean {float(cost.mean()):.4f} | prior cost mean {float(_o.mean()):.4f} | shapes {tuple(cost.shape)} {tuple(_o.shape)}", flush=True)
             cost = cost + _w * _o.reshape(cost.shape)
+        _ac = info_dict.get("predicted_acid_0")                                                        # Dec 22: ACID baseline (acid.py): c_g + lambda * sigma_g / sigma_a * c_a, spreads over this call's candidates
+        if _ac is not None and self.level == int(os.environ.get("ACID_LEVEL", 2)):
+            import acid as _acid; cost = _acid.augment(self, cost, _ac)
         _pcp = os.environ.get("POSCOST")                                                                # Dec 5: position cost (fit_posprobe.py): a goal distance that keeps measuring at range
         if _pcp and float(os.environ.get("POSCOST_W", 0)) != 0 and self.level == int(os.environ.get("POSCOST_LEVEL", 2)):
             if not hasattr(self, "_pc"):

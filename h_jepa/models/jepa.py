@@ -132,6 +132,7 @@ def segment_states_and_actions(jepa, emb1, act1, seg_len, d_max):
     chunks = torch.gather(act1, 1, idx.reshape(B, -1)[:, :, None].expand(B, n * d_max, act1.shape[-1])).view(B, n, d_max, -1)
     chunks = chunks * valid[..., None].to(chunks.dtype)
     latent = jepa.action_encoder(chunks, ~valid)                                                             # (B, n, macro_dim)
+    if getattr(jepa, "skill_vae", None) is not None: latent = jepa.skill_vae(latent, h[:, :n], chunks, valid)   # Dec 22 Skill-JEPA baseline (skillvae.py): sampled skill in training, posterior mean otherwise; absent by default
     c = jepa.action_embed(latent) + jepa.dur_embed((seg_len.to(latent.dtype) / d_max)[..., None])
     return h, c, latent
 
@@ -733,6 +734,8 @@ class JEPA(nn.Module):
             else:
                 _m, _ls = _g(((emb[:, :-1].float() - _n["mu_h"]) / _n["sd_h"]).detach()).chunk(2, -1); _e = (((_za - _m) / _ls.clamp(-4.0, 2.0).exp()) ** 2).mean(-1)
             info["predicted_prior_0"] = rearrange(torch.relu(_e - float(os.environ.get("SKILLPRIOR_TOL", 1.0))), "(b s) t -> b s t", b=B, s=S)
+        if segmented and os.environ.get("ACID_IDM") and float(os.environ.get("ACID_LAMBDA", 0)) != 0:      # Dec 22: ACID baseline (acid.py): per planned step, the action that an inverse model of REAL transitions reads from the imagined move, against the planned action
+            import acid as _acid; info["predicted_acid_0"] = rearrange(_acid.step_residual(self, emb, act), "(b s) t -> b s t", b=B, s=S)
         if segmented:
             with torch.no_grad():
                 d_all = self.predict_duration(emb[:, :-1], self.action_embed(act))                    # (BS, T) length of every planned segment

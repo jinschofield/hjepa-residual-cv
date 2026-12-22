@@ -292,6 +292,9 @@ def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
             try: target, _, _ = segment_states_and_actions(jepa3, emb, act, seg_len, a.d_max)
             finally: jepa3.encoder = online
     pred_loss = F.mse_loss(pred, target[:, 1 : history + 1].detach() if reg == "ema" else target[:, 1 : history + 1])
+    _awm_parts = None
+    if (getattr(a, "awm_z", 0) > 0 or getattr(a, "awm_a", 0) > 0) and torch.is_grad_enabled():   # Dec 22: AWM (Agrawal et al. 2025, Alg. 3): the prediction term is trained on FGSM-perturbed (state, macro-action) inputs, see awm.py; off by default
+        import awm as _awm; _awm_clean = pred_loss.detach(); pred_loss, _awm_parts = _awm.adversarial_pred_loss(jepa3, h, latent, seg_len, a, history, mode); _awm_parts["pred_clean"] = _awm_clean
     if reg == "sigreg":
         sig = sigreg(h.flatten(2).transpose(0, 1)); reg_loss = a.sigreg_weight * sig
     else:
@@ -394,6 +397,9 @@ def level3_losses(jepa3, sigreg, emb, act, seg_len, a, history=3):
     dur_loss = F.cross_entropy(logits, target); dur_acc = (logits.argmax(-1) == target).float().mean()
     loss = pred_loss + reg_loss + a.dur_loss_weight * dur_loss
     parts = dict(pred=pred_loss, sigreg=sig, dur=dur_loss, dur_acc=dur_acc)
+    if getattr(jepa3, "skill_vae", None) is not None and "rec" in jepa3.skill_vae.last:   # Dec 22 Skill-JEPA baseline (skillvae.py): L_rec + beta * L_KL on the segments of this call
+        _sk = jepa3.skill_vae.last; loss = loss + _sk["rec"] + jepa3.skill_vae.beta * _sk["kl"]; parts["rec"] = _sk["rec"]; parts["kl"] = _sk["kl"]
+    if _awm_parts is not None: parts.update(_awm_parts)                                    # Dec 22: AWM log values ("pred" is then the adversarial prediction loss, "pred_clean" the unperturbed one)
     if sv is not None: parts["svreg"] = sv
     if getattr(a, "ppe_weight", 0) > 0:                                                   # Nov 15: predicted-performance-error head: log of the squared error at each segment end, from (state, conditioning)
         e_t = ((pred.float() - h[:, 1 : history + 1].float()) ** 2).sum(-1).detach()
@@ -554,7 +560,9 @@ def main():
     ap.add_argument("--wp_act_coeff", type=float, default=0.0, help="Dec 1: with --wp_unroll: weight of the imitation term, the solver's plan against the logged macro-actions (in their spread)")
     ap.add_argument("--wp_states", type=int, default=48); ap.add_argument("--wp_starts", type=int, default=4); ap.add_argument("--wp_inner", type=int, default=12); ap.add_argument("--wp_every", type=int, default=4)
     ap.add_argument("--emp_coeff", type=float, default=0.0, help="Nov 25: weight of the empowerment term on imagined transitions: the inverse model must recover the macro-action from (state, PREDICTED next state); 0 = off")
+    ap.add_argument("--skill_vae_beta", type=float, default=None, help="Dec 22: Skill-JEPA baseline (Coddou et al. 2026): the top-level action becomes a conditional VAE skill with prior N(0, I); the value is the KL weight (paper: 0.01); unset = off")
     ap.add_argument("--idm_coeff", type=float, default=0.0, help="Oct 31: weight of the authors' inverse-dynamics term on (h_t, h_t+1) -> u_t (DROID config: 50); 0 = off (all earlier arms)")
+    ap.add_argument("--awm_z", type=float, default=0.0, help="Dec 22: AWM (awm.py; Agrawal et al. 2025): radius of the adversarial perturbation of the top-level state input, in units of the std of the first minibatch; 0 = off"); ap.add_argument("--awm_a", type=float, default=0.0, help="Dec 22: AWM: the same for the latent macro-action")
     ap.add_argument("--action_sigreg_coeff", type=float, default=0.0, help="Oct 31: weight of SIGReg on the macro-action latent (DROID config: 0.005); 0 = off")
     ap.add_argument("--no_refresh", action="store_true")
     ap.add_argument("--rule_from_start", action="store_true"); ap.add_argument("--err_source", choices=["lower", "upper"], default="lower"); ap.add_argument("--upper_ckpt", default=None); ap.add_argument("--upper_cache", default=None); ap.add_argument("--upper_level", type=int, default=3)
@@ -569,6 +577,7 @@ def main():
     ap.add_argument("--score_path", default=None, help="Nov 9 (UG-STR): per-episode dict of per-step standardised scores (refine_merge.py); replaces the density rule's error signal")
     ap.add_argument("--score_key", default="z_sens_rank", help="which score in --score_path drives the allocation (positive = shorter segments)")
     ap.add_argument("--score_shuffle_seed", type=int, default=None, help="shuffled control: permute the score values over steps with this seed")
+    ap.add_argument("--const_lr", action="store_true", help="Dec 22: keep the learning rate constant at --lr (no cosine decay); used by the AWM fine-tune, as the official AWM code has no scheduler")
     ap.add_argument("--init_from", default=None, help="Nov 13: start from the weights of this object checkpoint (e.g. an epoch checkpoint) instead of fresh")
     ap.add_argument("--start_epoch", type=int, default=None, help="Nov 13: begin at this epoch index (the schedule is advanced accordingly); with --init_from this replaces the later epochs")
     ap.add_argument("--start_score", default=None, help="Nov 13: per-episode dict of per-step scores (diag_cmi.py format); training windows are sampled with weight exp(+-z/temp) of the score at their start step")
@@ -679,10 +688,13 @@ def main():
         print(f"regulariser: EMA target encoder, momentum {a.ema_momentum}, no SIGReg", flush=True)
     elif a.reg != "sigreg": print(f"regulariser: {a.reg}" + (f" (var {a.vic_var}, cov {a.vic_cov})" if a.reg == "vicreg" else ""), flush=True)
     if a.svreg_weight > 0: print(f"SVReg: weight {a.svreg_weight}, {a.svreg_dirs} random directions per step, std over batch and time; SIGReg weight {a.sigreg_weight if a.reg == 'sigreg' else 0.0}", flush=True)
+    if a.skill_vae_beta is not None:                                                        # Dec 22 Skill-JEPA baseline (skillvae.py): conditional VAE over the top-level action with the prior N(0, I)
+        from skillvae import attach as _sk_attach; _sk_attach(jepa3, int(Lv.action_encoder.output_dim), int(Lv.wm.embed_dim), a.d_max, int(cache.act.shape[-1]), a.skill_vae_beta, dev)
     params = [p for p in jepa3.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=float(cfg.optimizer.weight_decay))
     total = a.epochs * a.steps_per_epoch
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=total)
+    if getattr(a, "const_lr", False): sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda _s: 1.0)   # Dec 22 (AWM fine-tune): the official AWM code has no scheduler, so the rate stays at --lr; off by default
     g = torch.Generator(device=dev); g.manual_seed(a.seed); step = 0; t0 = time.time(); first_epoch = 0
     resume_path = os.path.join(run_dir, "resume.pt")
     if os.path.exists(resume_path):                              # epoch-level resume (the job limit is shorter than 5 epochs)
@@ -766,6 +778,7 @@ def main():
             if a.reg == "ema":
                 with torch.no_grad():
                     for pe, po in zip(a._ema_enc.parameters(), jepa3.encoder.parameters()): pe.mul_(a.ema_momentum).add_(po.detach(), alpha=1 - a.ema_momentum)
+            if getattr(jepa3, "skill_vae", None) is not None: latent = jepa3.skill_vae.last["mu"]   # Dec 22 Skill-JEPA baseline: the stored set (the planner's clip box) holds posterior means
             jepa3._update_latent_action_queue(latent.detach().float())
             for k, v in parts.items(): run[k] = run.get(k, 0.0) + float(v); runc[k] = runc.get(k, 0) + 1                      # Dec 1: per-key counts (terms computed every Nth step were averaged over all steps and read N times too small)
             if (it + 1) % a.log_every == 0:
