@@ -52,3 +52,17 @@ Rules, fixed now.
 3. The Reacher check of the first addendum stands (a plain mean below 94 means that Reacher is reported as not run for the baselines). It now applies to the plain re-evaluation on Cloud Bursting.
 
 Correction to AWM. The official AWM code keeps the learning rate constant, and my first fine-tunes used the cosine schedule of my training script, which falls to zero. I cancelled those runs at 13:52 EST, before any of them was evaluated. Every AWM fine-tune now uses a constant learning rate of 1e-5.
+
+## Addendum, 14:11 EST on 22 Dec: the step budget of GRASP, filed before any GRASP result was read
+
+At this time one GRASP evaluation has finished (Scene, 3 result files). I have not opened a GRASP result.
+
+An audit of my GRASP planner against the authors' code found one avoidable difference. My first GRASP jobs run 150 lifted steps per planning call, whereas the authors' released settings for a JEPA model run 750. Every other setting is the authors'.
+
+Rules, fixed now.
+1. I also run GRASP with 750 lifted steps per planning call in every environment, under the tag `<env>_l2_seg_k750_grasp`. In FourRoom and AntMaze each planner seed is its own job, as the estimated time is 6 to 10 GPU-hours per environment.
+2. The table reports the value with 750 steps where that run finishes. It reports the value with 150 steps otherwise, with a mark on the cell.
+3. The appendix lists both values wherever both exist.
+4. The six predictions are judged on the values that the table reports.
+
+The audit also confirmed that the evaluation jobs run correctly on the H200 nodes today (the plain model in Cube, with the final code, solved 42/44/46 against 40/48/46 in the reference run). Evaluation jobs therefore use every GPU partition from now on.
