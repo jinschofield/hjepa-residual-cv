@@ -14,6 +14,7 @@ They produce Figure 4, Figure 7 and Tables 3, 8 and 10.
 - `far_tasks_gen.sbatch`, `far_tasks_gen2.sbatch` and `ant_far_tasks.sbatch` write far-goal task sets. Section 6.3 uses FourRoom at three doors and AntMaze at five cells. `reacher_tasks_far.sbatch` writes the Reacher task sets at 50 and 100 steps.
 - `ood/` builds and checks the AntMaze task sets at six and nine cells and the FourRoom door levels. `ood/PLAN.md` gives each task set and its step budget.
 - `pack_eval_rlb_dec14.sbatch` evaluates the top levels on the residual lower level (Section 6.4, Table 10).
+- `remedies/` trains and evaluates the four published remedies that I apply to the plain top level (Section 6.6). `remedies/README.md` names the module and the switch of each remedy.
 - `compute/` holds the compute comparison with ID-WM (Section 6.1, Appendix G.1): `flops.sbatch` runs `flops_pusht_resid.py`, which writes `flops_pusht_resid.json`, and `plot_scatter.py` draws the comparison.
 
 ## Which kits ran on NYU Cloud Bursting?

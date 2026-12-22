@@ -11,12 +11,12 @@ All numbers in this file come from the report (`report/main.pdf`).
 | Folder or file | What it holds |
 |---|---|
 | `report/` | The report (`main.pdf`, `main.tex`), its appendices, its figures, the scripts that draw them (`report/scripts/`), the small data files that they read (`report/data/`) and the claim audit (`CLAIM_AUDIT.md`) |
-| `h_jepa/` | The H-JEPA code of its authors, with my changes: the residual predictor, the planner hooks and the diagnostics (`diag_*.py`) |
+| `h_jepa/` | The H-JEPA code of its authors, with my changes: the residual predictor, the planner hooks, the diagnostics (`diag_*.py`) and the four published remedies that serve as baselines (`awm.py`, `acid.py` with `fit_acid_idm.py`, `grasp.py`, `skillvae.py`) |
 | `stable_worldmodel/` | The environment and evaluation library that H-JEPA uses, including the gradient planner (`solver/gd.py`) |
 | `baselines/` | The learned goal distances (`distance/`: CRL, QRL, HILP; `distance_t2g/`: T2G), the ID-WM re-implementation (`idwm/`) and the LeWAM adapter (`lewam_port/`) |
 | `jobs/` | The job scripts, grouped by the section of the report that they serve (see `jobs/README.md`) |
 | `scripts/` | The data collection scripts (`scripts/data/`), the basic Slurm scripts for training and evaluation (`scripts/slurm_nyu/`) and the scripts of the AntMaze video behind Figure 2 (`scripts/demo_video/`) |
-| `docs/` | A reading order through the code (`WALKTHROUGH.md`), the literature review, the shared bibliography, the README of the H-JEPA authors (`HJEPA_upstream.md`) and older notes (`docs/archive/`) |
+| `docs/` | A reading order through the code (`WALKTHROUGH.md`), the literature review, the shared bibliography, the settings and the filed predictions of the baseline comparison (`baselines_spec_dec22.md`, `baselines_prediction_dec22.md`), the README of the H-JEPA authors (`HJEPA_upstream.md`) and older notes (`docs/archive/`) |
 | `results/` | `fws_corr_dec9.json`, the output of the correlation script of Figure 6 (a copy is in `report/data/`) |
 | `logs/archive/` | Logs of early sanity and smoke runs from November. No reported result cites them. |
 | `ENV.md`, `requirements.txt`, `pyproject.toml` | The environment |
@@ -28,7 +28,7 @@ All numbers in this file come from the report (`report/main.pdf`).
 | `jobs/00_setup/` | Data and environment checks, and the rendering bug of the Agent Log (Appendix A.2); no reported number |
 | `jobs/04_problem/` | Section 4: the keep share, the share kept on real pairs, and the planning logs |
 | `jobs/05_method/` | Section 5: the extra move of a scaled latent action, the keep share at push 0.25, and the open-loop error (Appendix F) |
-| `jobs/06_results/` | Section 6: training and evaluation of every model, single-level models, far goals, the residual lower level, compute, and other planners |
+| `jobs/06_results/` | Section 6: training and evaluation of every model, single-level models, far goals, the residual lower level, compute, other planners, and the four published remedies (`remedies/`) |
 | `jobs/07_mechanism/` | Section 7: the causal tests, CEM, the transplant test, properties against success, and earlier tests of Appendices A and B |
 | `jobs/08_learned_distance/` | Section 8 and Appendix H: the learned goal distances |
 | `jobs/archive/` | Scripts that serve no reported result |
@@ -36,9 +36,14 @@ All numbers in this file come from the report (`report/main.pdf`).
 Sections 1 to 3 (introduction, related work and background) need no runs of their own.
 Each job folder has a `README.md` that says which figure or claim it produces and on which cluster it ran.
 
+## Which branch holds what?
+
+The repository has one branch, `main`.
+It holds everything that this file lists, namely the code, the job scripts, the report and the documents.
+
 ## What are the deliverables?
 
-- `report/main.pdf` is the report. The main text ends on page 9, and the references start on page 10.
+- `report/main.pdf` is the report. The main text ends on page 9, and the references start on the same page.
 - Appendix A of the report is the Agent Log (source: `report/agent_log.tex`). Appendix B is the Graveyard of Ideas (`report/graveyard.tex`). Appendices C to I are in `report/main.tex`.
 - `report/CLAIM_AUDIT.md` traces the numbers of the report to their result files.
 - `docs/WALKTHROUGH.md` is a reading order through the code, with line numbers.
@@ -154,6 +159,7 @@ Figure scripts without a folder are in `report/scripts/`.
 | Figure 4b: far goals (6.3, I) | config `h_jepa/config/eval/ant_l2_seg_d5.yaml` | `06_results/far_tasks_gen.sbatch`, `06_results/ant_far_tasks.sbatch`, `06_results/ood/`, `06_results/bursting/antood/`, `06_results/bursting/hier/jobs/hier_common.sh` (the far-goal settings) | `make_figures.py` (reads the result trees and writes `report/data/far_goals.json`) |
 | Table 10: residual lower level (6.4, I) | the `+level1.factored` overrides in `h_jepa/hjepa_utils.py` | `06_results/bursting/lower/`, `06_results/bursting/hier/`, `06_results/pack_eval_rlb_dec14.sbatch` | `report/CLAIM_AUDIT.md` gives the source of each value |
 | Table 3: other planners on Push-T (6.5, G) | `baselines/lewam_port/eval_lewam_on_hjepa_tasks.py`, `baselines/lewam_port/check_splits.py` | `06_results/bursting/lewam/jobs/cem_torch_cpu.sbatch`, `06_results/bursting/lewam/README_FIRST.txt` | `report/CLAIM_AUDIT.md` gives the source of each value |
+| Tables 3 and 5: published remedies applied to the plain top level (6.6, F.1) | `h_jepa/awm.py`, `h_jepa/acid.py`, `h_jepa/fit_acid_idm.py`, `h_jepa/grasp.py`, `h_jepa/skillvae.py`; the hooks in `h_jepa/train_l3.py`, `h_jepa/models/jepa.py` and `h_jepa/hierarchical_solver.py` are off by default | `06_results/remedies/`; settings in `docs/baselines_spec_dec22.md`, predictions in `docs/baselines_prediction_dec22.md` | `report/scripts/baselines_table.py --tex` |
 | Figure 5: causal tests (7.1) | `ZSNAP_MODE` in `h_jepa/models/jepa.py`, `h_jepa/dump_manpool.py` | `07_mechanism/launch_erase_envs.sh`, `06_results/cpu_eval_wp.sbatch`, `07_mechanism/manpool.sbatch`, `07_mechanism/zsnap_prediction_dec6.md` | `jobs/07_mechanism/zsnap_table_dec6.py`; figure: `make_figures.py` (writes `report/data/causal.json`) |
 | Table 9: CEM at the top level (7.2, I) | configs `h_jepa/config/eval/*_l2_seg_cem2.yaml`, `jobs/07_mechanism/cem_eval_wrap.py` | `07_mechanism/cpu_eval_cem.sbatch`, `07_mechanism/cem2_feeder.sh`, `07_mechanism/cem_resid_prediction_dec8.md` | `jobs/07_mechanism/cem2_table.py`; its output of 18 Dec is `report/data/cem2_table_dec18.txt` |
 | Table 2: transplant test (7.2, D) | `jobs/07_mechanism/transplant_dec9.py` | `07_mechanism/transplant_dec9.sbatch`, `07_mechanism/transplant_prediction_dec9.md` | `jobs/07_mechanism/transplant_table_dec9.py`; its output is `jobs/07_mechanism/transplant_table_dec9_out.txt` |
