@@ -66,3 +66,13 @@ Rules, fixed now.
 4. The six predictions are judged on the values that the table reports.
 
 The audit also confirmed that the evaluation jobs run correctly on the H200 nodes today (the plain model in Cube, with the final code, solved 42/44/46 against 40/48/46 in the reference run). Evaluation jobs therefore use every GPU partition from now on.
+
+## Addendum, 14:12 EST on 22 Dec: decisions after the audit of AWM, ACID and Skill-JEPA
+
+Result files at this time: AWM 0, Skill-JEPA 0, ACID 0. I have not opened a result of any baseline.
+
+Nine independent auditors compared the four implementations with the papers and, where it exists, with the authors' code. The decisions below are fixed now.
+
+1. AWM. The code matches Algorithm 3 of the paper. The fine-tune keeps its filed length, namely one epoch of my trainer (71,875 steps of 128 windows), now at a constant learning rate. This length equals 9.9, 99.7, 51.3, 55.2 and 94.8 passes over the distinct training windows of AntMaze, FourRoom, Push-T, Cube and Scene. An epoch of the paper is one pass over its data. The report states these counts.
+2. ACID. No change. The weight 0.07 is the paper's value for LeWM (its values for PLDM and DINO-WM are 0.1 and 0.5). My inverse model is an MLP that I train for 20,000 steps at a learning rate of 1e-3 on 60,000 windows, whereas the paper trains a flow-matching transformer for 200,000 steps at 1e-4 on the whole data set. The report states this difference and the held-out error of each inverse model.
+3. Skill-JEPA. No change to the training. The table reports the filed planner, which starts from the prior N(0, I) and keeps the box of H-JEPA, computed from the stored posterior means. The paper's planner has no box. As a check, I also evaluate the same models with the box of the prior itself (plus or minus 2.054 per dimension) in Cube, Scene, Push-T and FourRoom, and the appendix reports both.
