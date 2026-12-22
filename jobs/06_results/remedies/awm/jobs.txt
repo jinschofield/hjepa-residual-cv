@@ -1,0 +1,16 @@
+smoke 27633624 13:09
+train_a (ant fourroom pusht) 27634086 13:13
+train_b (cube scene) 27634087 13:13
+eval ant l2o_fixed2_awm 27634095 after 27634086 -> /scratch/js16012/hjepa_home/results/l2o_fixed2_awm_fd2/ant_l2_seg/p4{2,3,4}/metrics.yaml
+eval fourroom fourroom_l2o_fixed2_awm 27634097 after 27634086 -> /scratch/js16012/hjepa_home/results/fourroom_l2o_fixed2_awm_fd2/fourroom_l2_seg/p4{2,3,4}/metrics.yaml
+eval pusht pusht_l2o_fixed2_awm 27634101 after 27634086 -> /scratch/js16012/hjepa_home/results/pusht_l2o_fixed2_awm_fd2/pusht_l2_seg/p4{2,3,4}/metrics.yaml
+eval cube cube_l2o_fixed2_awm 27634102 after 27634087 -> /scratch/js16012/hjepa_home/results/cube_l2o_fixed2_awm_fd2/cube_l2_seg/p4{2,3,4}/metrics.yaml
+eval scene scene_l2o_fixed2_awm 27634160 after 27634087 -> /scratch/js16012/hjepa_home/results/scene_l2o_fixed2_awm_fd2/scene_l2_seg/p4{2,3,4}/metrics.yaml
+cancelled: AWM cosine train_a and the five AWM evaluations (27634086 27634095 27634097 27634101 27634102 27634160) at 13:52 - the official AWM code keeps the learning rate constant; the fine-tune is re-run with --const_lr
+14:00 moved the cosine-schedule model folders to <plain>_awmcosine_notreported and their radii files to cosine_notreported/ (not deleted; not reported)
+CONSTANT-RATE RELAUNCH 14:09: train_a (ant fourroom pusht) 27639243 ; train_b (cube scene) 27639245
+eval cube cube_l2o_fixed2_awm 27639246 after 27639245 (limit 00:45:00, any GPU partition, no bad-node bounce) -> /scratch/js16012/hjepa_home/results/cube_l2o_fixed2_awm_fd2/cube_l2_seg/p4{2,3,4}/metrics.yaml
+eval scene scene_l2o_fixed2_awm 27639247 after 27639245 (limit 00:45:00, any GPU partition, no bad-node bounce) -> /scratch/js16012/hjepa_home/results/scene_l2o_fixed2_awm_fd2/scene_l2_seg/p4{2,3,4}/metrics.yaml
+eval pusht pusht_l2o_fixed2_awm 27639248 after 27639243 (limit 01:15:00, any GPU partition, no bad-node bounce) -> /scratch/js16012/hjepa_home/results/pusht_l2o_fixed2_awm_fd2/pusht_l2_seg/p4{2,3,4}/metrics.yaml
+eval fourroom fourroom_l2o_fixed2_awm 27639249 after 27639243 (limit 02:30:00, any GPU partition, no bad-node bounce) -> /scratch/js16012/hjepa_home/results/fourroom_l2o_fixed2_awm_fd2/fourroom_l2_seg/p4{2,3,4}/metrics.yaml
+eval ant l2o_fixed2_awm 27639250 after 27639243 (limit 03:59:00, any GPU partition, no bad-node bounce) -> /scratch/js16012/hjepa_home/results/l2o_fixed2_awm_fd2/ant_l2_seg/p4{2,3,4}/metrics.yaml

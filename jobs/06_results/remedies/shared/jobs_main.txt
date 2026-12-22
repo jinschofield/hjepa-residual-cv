@@ -1,0 +1,13 @@
+plain check cube 27638470 13:57 -> results/cube_l2o_fixed2_fd2/cube_l2_seg_b22plain (plain model, today's code, no switch set; expected to reproduce the plain row)
+plain check scene 27638471 13:57 -> results/scene_l2o_fixed2_fd2/scene_l2_seg_b22plain (plain model, today's code, no switch set; expected to reproduce the plain row)
+H200 probe pusht 27638526 13:58 -> results/pusht_l2o_fixed2_fd2/pusht_l2_seg_b22plain (plain model, today's code, H200 partition, no bad-node bounce: does an evaluation survive on gh118-120 today?)
+H200 probe cube 27638527 13:58 -> results/cube_l2o_fixed2_fd2/cube_l2_seg_b22plainh (plain model, today's code, H200 partition, no bad-node bounce: does an evaluation survive on gh118-120 today?)
+27639391 b22_grasp750_cube K=750 -> results/cube_l2o_fixed2_fd2/cube_l2_seg_k750_grasp (limit 00:45:00, any GPU partition) submitted 14:11 by the main session
+27639393 b22_grasp750_scene K=750 -> results/scene_l2o_fixed2_fd2/scene_l2_seg_k750_grasp (limit 00:45:00, any GPU partition) submitted 14:11 by the main session
+27639394 b22_grasp750_pusht K=750 -> results/pusht_l2o_fixed2_fd2/pusht_l2_seg_k750_grasp (limit 03:59:00, any GPU partition) submitted 14:11 by the main session
+27639395 b22_grasp750_fourroom_p42 K=750 planner seed 42 -> results/fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp (limit 03:59:00, any GPU partition) submitted 14:11 by the main session
+27639397 b22_grasp750_fourroom_p43 K=750 planner seed 43 -> results/fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp (limit 03:59:00, any GPU partition) submitted 14:11 by the main session
+27639398 b22_grasp750_fourroom_p44 K=750 planner seed 44 -> results/fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp (limit 03:59:00, any GPU partition) submitted 14:11 by the main session
+27639399 b22_grasp750_ant_p42 K=750 planner seed 42 -> results/l2o_fixed2_fd2/ant_l2_seg_k750_grasp (limit 03:59:00, any GPU partition) submitted 14:11 by the main session
+27639403 b22_grasp750_ant_p43 K=750 planner seed 43 -> results/l2o_fixed2_fd2/ant_l2_seg_k750_grasp (limit 03:59:00, any GPU partition) submitted 14:11 by the main session
+27639405 b22_grasp750_ant_p44 K=750 planner seed 44 -> results/l2o_fixed2_fd2/ant_l2_seg_k750_grasp (limit 03:59:00, any GPU partition) submitted 14:11 by the main session

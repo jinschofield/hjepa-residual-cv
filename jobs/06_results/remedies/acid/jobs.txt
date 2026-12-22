@@ -1,0 +1,69 @@
+fit array 27633560 13:08
+smoke 27633566 (afterok fit) 13:08
+eval ant 27633625 (afterok smoke 27633566) 13:09
+eval fourroom 27633626 (afterok smoke 27633566) 13:09
+eval pusht 27633627 (afterok smoke 27633566) 13:09
+eval cube 27633628 (afterok smoke 27633566) 13:09
+eval scene 27633629 (afterok smoke 27633566) 13:09
+smoke2 27634620 (no dependency; the pusht fit is done) 13:19
+cancelled the first smoke job and the five evals chained to it (all still pending) 13:20; resubmitted below
+eval ant 27634681 (afterok:27634620:27633560_0) 13:20
+eval fourroom 27634682 (afterok:27634620:27633560_1) 13:20
+eval pusht 27634693 (afterok:27634620) 13:20
+eval cube 27634694 (afterok:27634620) 13:20
+eval scene 27634698 (afterok:27634620) 13:20
+smoke2 failed on my own override eval.eval_budget=6 (assertion of the evaluation: max_episode_steps must exceed the budget), before any planning; cancelled the five evals chained to it 13:21
+smoke3 27634823 (default budget, one task, 4 planner steps) 13:21
+eval ant 27634824 (afterok:27634823:27633560_0) 13:21
+eval fourroom 27634826 (afterok:27634823:27633560_1) 13:21
+eval pusht 27634827 (afterok:27634823) 13:21
+eval cube 27634831 (afterok:27634823) 13:21
+eval scene 27634834 (afterok:27634823) 13:21
+Submitted batch job 27636075
+Submitted batch job 27636212
+Submitted batch job 27636256
+Submitted batch job 27636260
+Submitted batch job 27636385
+Submitted batch job 27636387
+tried --exclude for the known bad nodes at 13:32: the cluster refuses that option (admin rule), so I removed it again; no job was submitted with it. The jobs keep the user's bounce-and-resubmit convention.
+Submitted batch job 27636512
+Submitted batch job 27636516
+current evaluation job ids at 13:32 (after bad-node bounces): scene 27636256, cube 27636260, pusht 27636384, ant 27636385, fourroom 27636387
+state at 13:35: five evaluation jobs pending (found by name b22_acid_<env>; ids at this time: ant 27636385, fourroom 27636387, pusht 27636511, scene 27636512, cube 27636516). Scheduler estimate of the starts: ant 14:44, fourroom 15:08, pusht/scene/cube 16:02. No GPU log line yet; the CPU smoke test 27634823 confirmed the cost at level 2.
+Submitted batch job 27637404
+Submitted batch job 27637660
+Submitted batch job 27637661
+Submitted batch job 27637682
+Submitted batch job 27637684
+Submitted batch job 27637718
+Submitted batch job 27637720
+Submitted batch job 27637778
+Submitted batch job 27637782
+Submitted batch job 27637796
+Submitted batch job 27637799
+Submitted batch job 27637849
+Submitted batch job 27637850
+Submitted batch job 27637862
+Submitted batch job 27637882
+Submitted batch job 27637884
+Submitted batch job 27637927
+Submitted batch job 27637929
+Submitted batch job 27637965
+Submitted batch job 27637967
+Submitted batch job 27638050
+Submitted batch job 27638052
+Submitted batch job 27638092
+Submitted batch job 27638093
+Submitted batch job 27638117
+Submitted batch job 27638121
+Submitted batch job 27638194
+Submitted batch job 27638195
+eval cube 27638236 (resubmitted 13:53 without the H200 partitions, limit 00:45:00)
+eval scene 27638237 (resubmitted 13:53 without the H200 partitions, limit 00:45:00)
+eval pusht 27638238 (resubmitted 13:53 without the H200 partitions, limit 01:15:00)
+eval fourroom 27638239 (resubmitted 13:53 without the H200 partitions, limit 02:30:00)
+eval ant 27638240 (resubmitted 13:53 without the H200 partitions, limit 03:59:00)
+eval scene 27639407 (resubmitted 14:11 on every GPU partition, no bad-node bounce, limit 00:45:00)
+eval pusht 27639408 (resubmitted 14:11 on every GPU partition, no bad-node bounce, limit 01:15:00)
+eval fourroom 27639409 (resubmitted 14:11 on every GPU partition, no bad-node bounce, limit 02:30:00)
+eval ant 27639410 (resubmitted 14:11 on every GPU partition, no bad-node bounce, limit 03:59:00)
