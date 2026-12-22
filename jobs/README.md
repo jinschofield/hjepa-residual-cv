@@ -8,10 +8,10 @@ Sections 1 to 3 (introduction, related work and background) need no runs of thei
 |---|---|
 | `00_setup/` | Data download and conversion, environment checks, the code bundle for Cloud Bursting, and the check of the rendering bug in the Agent Log (Appendix A.2) |
 | `04_problem/` | Section 4: the keep share of an off-data change, the share kept on real pairs, and the planning logs |
-| `05_method/` | Section 5: the extra move of a scaled latent action (Figures 3a and 8), the keep share at push 0.25 (Figure 3b), and the open-loop error (Appendix F, Figure 9) |
-| `06_results/` | Section 6: training and evaluation of plain and residual (Figure 4), single-level models, far goals, the residual lower level, compute, and other planners on Push-T |
-| `07_mechanism/` | Section 7: the causal tests (Figure 5), CEM (Table 9), the transplant test (Appendix D), properties against success (Figure 6), and the earlier tests of Appendices A and B |
-| `08_learned_distance/` | Section 8 and Appendix H: the exploitation gap, QRL and T2G heads, and the residual-only model with a learned distance |
+| `05_method/` | Section 5: the extra move of a scaled latent action (Figures 5a and 10), the keep share at push 0.25 (Figure 5b), and the open-loop error (Appendix E, Figure 11) |
+| `06_results/` | Section 6: training and evaluation of plain and residual (Figure 6), single-level models, far goals, the residual lower level, compute, and other planners on Push-T |
+| `07_mechanism/` | Section 7: the causal tests (Figure 7), CEM (Table 11), the transplant test (Appendix C), properties against success (Figure 8), and the earlier tests of Appendix A |
+| `08_learned_distance/` | Section 8 and Appendix G: the exploitation gap, QRL and T2G heads, and the residual-only model with a learned distance |
 | `archive/` | Scripts that serve no reported result (earlier ideas, tests of my DL project, smoke tests, slide drafts) |
 
 Each folder has its own `README.md`.

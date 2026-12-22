@@ -15,9 +15,9 @@ All numbers in this file come from the report (`report/main.pdf`).
 | `stable_worldmodel/` | The environment and evaluation library that H-JEPA uses, including the gradient planner (`solver/gd.py`) |
 | `baselines/` | The learned goal distances (`distance/`: CRL, QRL, HILP; `distance_t2g/`: T2G), the ID-WM re-implementation (`idwm/`) and the LeWAM adapter (`lewam_port/`) |
 | `jobs/` | The job scripts, grouped by the section of the report that they serve (see `jobs/README.md`) |
-| `scripts/` | The data collection scripts (`scripts/data/`), the basic Slurm scripts for training and evaluation (`scripts/slurm_nyu/`) and the scripts of the AntMaze video behind Figure 2 (`scripts/demo_video/`) |
+| `scripts/` | The data collection scripts (`scripts/data/`), the basic Slurm scripts for training and evaluation (`scripts/slurm_nyu/`) and the scripts of the AntMaze video behind Figure 4 (`scripts/demo_video/`) |
 | `docs/` | A reading order through the code (`WALKTHROUGH.md`), the literature review, the shared bibliography, the settings and the filed predictions of the baseline comparison (`baselines_spec_dec22.md`, `baselines_prediction_dec22.md`), the README of the H-JEPA authors (`HJEPA_upstream.md`) and older notes (`docs/archive/`) |
-| `results/` | `fws_corr_dec9.json`, the output of the correlation script of Figure 6 (a copy is in `report/data/`) |
+| `results/` | `fws_corr_dec9.json`, the output of the correlation script of Figure 8 (a copy is in `report/data/`) |
 | `logs/archive/` | Logs of early sanity and smoke runs from November. No reported result cites them. |
 | `ENV.md`, `requirements.txt`, `pyproject.toml` | The environment |
 
@@ -27,10 +27,10 @@ All numbers in this file come from the report (`report/main.pdf`).
 |---|---|
 | `jobs/00_setup/` | Data and environment checks, and the rendering bug of the Agent Log (Appendix A.2); no reported number |
 | `jobs/04_problem/` | Section 4: the keep share, the share kept on real pairs, and the planning logs |
-| `jobs/05_method/` | Section 5: the extra move of a scaled latent action, the keep share at push 0.25, and the open-loop error (Appendix F) |
+| `jobs/05_method/` | Section 5: the extra move of a scaled latent action, the keep share at push 0.25, and the open-loop error (Appendix E) |
 | `jobs/06_results/` | Section 6: training and evaluation of every model, single-level models, far goals, the residual lower level, compute, other planners, and the four published remedies (`remedies/`) |
-| `jobs/07_mechanism/` | Section 7: the causal tests, CEM, the transplant test, properties against success, and earlier tests of Appendices A and B |
-| `jobs/08_learned_distance/` | Section 8 and Appendix H: the learned goal distances |
+| `jobs/07_mechanism/` | Section 7: the causal tests, CEM, the transplant test, properties against success, and earlier tests of Appendix A |
+| `jobs/08_learned_distance/` | Section 8 and Appendix G: the learned goal distances |
 | `jobs/archive/` | Scripts that serve no reported result |
 
 Sections 1 to 3 (introduction, related work and background) need no runs of their own.
@@ -44,7 +44,7 @@ It holds everything that this file lists, namely the code, the job scripts, the 
 ## What are the deliverables?
 
 - `report/main.pdf` is the report. The main text ends on page 9, and the references start on the same page.
-- Appendix A of the report is the Agent Log (source: `report/agent_log.tex`). Appendix B is the Graveyard of Ideas (`report/graveyard.tex`). Appendices C to I are in `report/main.tex`.
+- Appendix A of the report is the Agent Log (source: `report/agent_log.tex`). Appendices B to I are in `report/appendix.tex`. The file `report/graveyard.tex` is a table of abandoned ideas. It is kept in the repository, and it is not part of the report.
 - `report/CLAIM_AUDIT.md` traces the numbers of the report to their result files.
 - `docs/WALKTHROUGH.md` is a reading order through the code, with line numbers.
 - The repository holds no talk.
@@ -87,7 +87,7 @@ It does not improve plan realism, meaning whether the agent can reach the subgoa
 - The agent reaches 24% of the subgoals of the residual model and 31% of the subgoals of the plain model.
 - The chosen latent actions of the residual model are farther from the data than those of the plain model.
 
-It is also not more accurate in open-loop prediction (Appendix F).
+It is also not more accurate in open-loop prediction (Appendix E).
 
 ## What are the results?
 
@@ -148,26 +148,26 @@ Figure scripts without a folder are in `report/scripts/`.
 | Figure 1: the two predictor forms | - | - | `make_figures_extra.py` (drawn, no input) |
 | Keep share of an off-data change, levels 1 to 3 (4, 5.1) | `jobs/04_problem/collapse_dec10.py` | `04_problem/collapse_dec10.sbatch`, `04_problem/collapse_prediction_dec10.md`, `04_problem/collapse_dec10_<env>_{l1,up}.json` | `jobs/04_problem/collapse_dec10_table.py` |
 | Share kept on pairs of real segments (4, 5.1) | `jobs/04_problem/forward_share_truth_dec10.py` | `04_problem/fshare.sbatch`, `04_problem/forward_share_truth_prediction_dec10.md`, `04_problem/forward_share_truth_dec10_<env>.json` | The values are read from the JSON files |
-| Planning logs: reversed plans, subgoals reached, distance from the data (4, 5.1, 5.2, I) | `jobs/04_problem/hijack/hijack_run.py` | `04_problem/hijack/hijack_both.sbatch`, `04_problem/hijack/final.sbatch`, `04_problem/hijack/reach_q.sbatch`, `04_problem/hijack_prediction_dec9.md`; tables in `04_problem/hijack/tables/` | `hijack_analyze.py`, `paired.py`, `reach_q.py` and `forget_analyze.py`, all in `jobs/04_problem/hijack/` |
-| Figure 2: one AntMaze task (4) | `scripts/demo_video/run_demo.py`, `scripts/demo_video/render_v3.py`, `scripts/demo_video/check_render.py` | `scripts/demo_video/README.md`, `scripts/demo_video/RULE_failure_task.md` | `make_figures_extra.py`, from the video `demo_task30.mp4`, which is not in the repository |
-| Figures 3a and 8: extra move of a scaled latent action (5.1) | `h_jepa/diag_anchor_k.py` | `05_method/anchor_k.sbatch`; outputs in `report/data/anchor_k_<env>.json` | `make_figures.py` (Figure 3), `make_figures_extra.py` (Figure 8) |
-| Figure 3b: keep share at push 0.25 (5.1) | `h_jepa/diag_why.py` | `05_method/why.sbatch`, `05_method/why_prediction_dec6.md` | `jobs/05_method/why_table_dec6.py`; figure: `make_figures.py` |
-| Figure 9: open-loop error (F) | `h_jepa/diag_compose2.py` | `05_method/compose2.sbatch`; output in `report/data/compose2.json` | `make_figures_extra.py` |
-| Figure 4a: tasks solved at standard goals (6.1) | `h_jepa/train_l3.py`, `h_jepa/eval.py`; configs `h_jepa/config/eval/*_l2_seg.yaml` and `h_jepa/config/eval/scene_l2_seg_o80.yaml` | `06_results/launch_l2_arm.sh`, `06_results/launch_fixed_resid.sh`, `scripts/slurm_nyu/l3_train.sbatch`, `scripts/slurm_nyu/eval_with_twin.sbatch`, `06_results/bursting/reacher/` (Reacher) | `make_figures.py` (panel (a) holds values typed into the script with their source) |
-| Compute comparison with ID-WM (6.1, G.1) | `baselines/idwm/`, `jobs/06_results/compute/flops_pusht_resid.py` | `baselines/idwm/kit/jobs/`, `06_results/compute/flops.sbatch`, `06_results/compute/flops_pusht_resid.json` | `jobs/06_results/compute/plot_scatter.py` |
-| Figure 7 and Table 8: single-level models (6.2, I) | `h_jepa/main_hjepa.py`, `h_jepa/hjepa_utils.py` | `06_results/bursting/lower/`, `06_results/bursting/hard/`, `06_results/bursting/ant/`, `06_results/bursting/reacher/`, `06_results/bursting/hier/` (training seeds 43 and 44); values in `report/data/lower_level_dec9.json` | `make_figures.py`, or `make_figure_single_level.py` for Figure 7 alone |
-| Figure 4b: far goals (6.3, I) | config `h_jepa/config/eval/ant_l2_seg_d5.yaml` | `06_results/far_tasks_gen.sbatch`, `06_results/ant_far_tasks.sbatch`, `06_results/ood/`, `06_results/bursting/antood/`, `06_results/bursting/hier/jobs/hier_common.sh` (the far-goal settings) | `make_figures.py` (reads the result trees and writes `report/data/far_goals.json`) |
-| Table 10: residual lower level (6.4, I) | the `+level1.factored` overrides in `h_jepa/hjepa_utils.py` | `06_results/bursting/lower/`, `06_results/bursting/hier/`, `06_results/pack_eval_rlb_dec14.sbatch` | `report/CLAIM_AUDIT.md` gives the source of each value |
-| Table 3: other planners on Push-T (6.5, G) | `baselines/lewam_port/eval_lewam_on_hjepa_tasks.py`, `baselines/lewam_port/check_splits.py` | `06_results/bursting/lewam/jobs/cem_torch_cpu.sbatch`, `06_results/bursting/lewam/README_FIRST.txt` | `report/CLAIM_AUDIT.md` gives the source of each value |
+| Planning logs: reversed plans, subgoals reached, distance from the data (4, 5.1, 5.2, H) | `jobs/04_problem/hijack/hijack_run.py` | `04_problem/hijack/hijack_both.sbatch`, `04_problem/hijack/final.sbatch`, `04_problem/hijack/reach_q.sbatch`, `04_problem/hijack_prediction_dec9.md`; tables in `04_problem/hijack/tables/` | `hijack_analyze.py`, `paired.py`, `reach_q.py` and `forget_analyze.py`, all in `jobs/04_problem/hijack/` |
+| Figure 4: one AntMaze task (4) | `scripts/demo_video/run_demo.py`, `scripts/demo_video/render_v3.py`, `scripts/demo_video/check_render.py` | `scripts/demo_video/README.md`, `scripts/demo_video/RULE_failure_task.md` | `make_figures_extra.py`, from the video `demo_task30.mp4`, which is not in the repository |
+| Figures 5a and 10: extra move of a scaled latent action (5.1) | `h_jepa/diag_anchor_k.py` | `05_method/anchor_k.sbatch`; outputs in `report/data/anchor_k_<env>.json` | `make_figures.py` (Figure 5), `make_figures_extra.py` (Figure 10) |
+| Figure 5b: keep share at push 0.25 (5.1) | `h_jepa/diag_why.py` | `05_method/why.sbatch`, `05_method/why_prediction_dec6.md` | `jobs/05_method/why_table_dec6.py`; figure: `make_figures.py` |
+| Figure 11: open-loop error (E) | `h_jepa/diag_compose2.py` | `05_method/compose2.sbatch`; output in `report/data/compose2.json` | `make_figures_extra.py` |
+| Figure 6a: tasks solved at standard goals (6.1) | `h_jepa/train_l3.py`, `h_jepa/eval.py`; configs `h_jepa/config/eval/*_l2_seg.yaml` and `h_jepa/config/eval/scene_l2_seg_o80.yaml` | `06_results/launch_l2_arm.sh`, `06_results/launch_fixed_resid.sh`, `scripts/slurm_nyu/l3_train.sbatch`, `scripts/slurm_nyu/eval_with_twin.sbatch`, `06_results/bursting/reacher/` (Reacher) | `make_figures.py` (panel (a) holds values typed into the script with their source) |
+| Compute comparison with ID-WM (6.1, F.2) | `baselines/idwm/`, `jobs/06_results/compute/flops_pusht_resid.py` | `baselines/idwm/kit/jobs/`, `06_results/compute/flops.sbatch`, `06_results/compute/flops_pusht_resid.json` | `jobs/06_results/compute/plot_scatter.py` |
+| Figure 9 and Table 10: single-level models (6.2, H) | `h_jepa/main_hjepa.py`, `h_jepa/hjepa_utils.py` | `06_results/bursting/lower/`, `06_results/bursting/hard/`, `06_results/bursting/ant/`, `06_results/bursting/reacher/`, `06_results/bursting/hier/` (training seeds 43 and 44); values in `report/data/lower_level_dec9.json` | `make_figures.py`, or `make_figure_single_level.py` for Figure 9 alone |
+| Figure 6b: far goals (6.3, H) | config `h_jepa/config/eval/ant_l2_seg_d5.yaml` | `06_results/far_tasks_gen.sbatch`, `06_results/ant_far_tasks.sbatch`, `06_results/ood/`, `06_results/bursting/antood/`, `06_results/bursting/hier/jobs/hier_common.sh` (the far-goal settings) | `make_figures.py` (reads the result trees and writes `report/data/far_goals.json`) |
+| Table 12: residual lower level (6.4, H) | the `+level1.factored` overrides in `h_jepa/hjepa_utils.py` | `06_results/bursting/lower/`, `06_results/bursting/hier/`, `06_results/pack_eval_rlb_dec14.sbatch` | `report/CLAIM_AUDIT.md` gives the source of each value |
+| Table 2: other planners on Push-T (6.5, F) | `baselines/lewam_port/eval_lewam_on_hjepa_tasks.py`, `baselines/lewam_port/check_splits.py` | `06_results/bursting/lewam/jobs/cem_torch_cpu.sbatch`, `06_results/bursting/lewam/README_FIRST.txt` | `report/CLAIM_AUDIT.md` gives the source of each value |
 | Tables 3 and 5: published remedies applied to the plain top level (6.6, F.1) | `h_jepa/awm.py`, `h_jepa/acid.py`, `h_jepa/fit_acid_idm.py`, `h_jepa/grasp.py`, `h_jepa/skillvae.py`; the hooks in `h_jepa/train_l3.py`, `h_jepa/models/jepa.py` and `h_jepa/hierarchical_solver.py` are off by default | `06_results/remedies/`; settings in `docs/baselines_spec_dec22.md`, predictions in `docs/baselines_prediction_dec22.md` | `report/scripts/baselines_table.py --tex` |
-| Figure 5: causal tests (7.1) | `ZSNAP_MODE` in `h_jepa/models/jepa.py`, `h_jepa/dump_manpool.py` | `07_mechanism/launch_erase_envs.sh`, `06_results/cpu_eval_wp.sbatch`, `07_mechanism/manpool.sbatch`, `07_mechanism/zsnap_prediction_dec6.md` | `jobs/07_mechanism/zsnap_table_dec6.py`; figure: `make_figures.py` (writes `report/data/causal.json`) |
-| Table 9: CEM at the top level (7.2, I) | configs `h_jepa/config/eval/*_l2_seg_cem2.yaml`, `jobs/07_mechanism/cem_eval_wrap.py` | `07_mechanism/cpu_eval_cem.sbatch`, `07_mechanism/cem2_feeder.sh`, `07_mechanism/cem_resid_prediction_dec8.md` | `jobs/07_mechanism/cem2_table.py`; its output of 18 Dec is `report/data/cem2_table_dec18.txt` |
-| Table 2: transplant test (7.2, D) | `jobs/07_mechanism/transplant_dec9.py` | `07_mechanism/transplant_dec9.sbatch`, `07_mechanism/transplant_prediction_dec9.md` | `jobs/07_mechanism/transplant_table_dec9.py`; its output is `jobs/07_mechanism/transplant_table_dec9_out.txt` |
-| Figure 6: properties against success (7, E) | `jobs/07_mechanism/fws_corr_dec9.py` | `07_mechanism/fwdshare_corr.sbatch`, `07_mechanism/fws_arms/`, `07_mechanism/fwdshare_corr_expect_dec9.md`; output in `report/data/fws_corr_dec9.json` | `make_figures.py` |
-| Bound on the latent actions of plain (A, B) | `action_clip_sigma` in `stable_worldmodel/solver/gd.py` | `07_mechanism/launch_clip.sh`, `07_mechanism/causal1_notes.txt` | `jobs/07_mechanism/clip_table.py` |
-| Exploitation gap (8, H.1) | `HJEPA_WPLOG_ALL` in `h_jepa/hierarchical_solver.py` | `08_learned_distance/exploit_gap/gpu_eval.sbatch`, `08_learned_distance/exploit_gap/head_cpu.sbatch`, `08_learned_distance/exploit_gap_prediction_dec15.md`; result in `08_learned_distance/exploit_gap/result.json` | `jobs/08_learned_distance/exploit_gap/exploit_gap.py` |
-| Table 4: QRL on plain, and QRL heads on reduced data (8, H.2) | `baselines/distance/`, `baselines/distance_t2g/` | `08_learned_distance/pack_eval_dc_dec13.sbatch`, `08_learned_distance/t2g/cov_train.sbatch`, `08_learned_distance/t2g/submit_cov.sh`, `08_learned_distance/distbase_prediction_dec11.md`, `08_learned_distance/t2g_both_prediction_dec13.md` | `coverage_cells.py`; its output is `report/data/coverage_cells.txt` |
-| Tables 5 to 7: residual-only model with a learned distance (8, H.3; one cell pending) | `baselines/distance_t2g/` | `08_learned_distance/bm16/rh_worker.sbatch`, `08_learned_distance/bm16/rh_cpu.sbatch`, `08_learned_distance/bm16/rh_qrl_cpu.sbatch`, `08_learned_distance/bm16/rh_units.txt`, `08_learned_distance/resid_heads_prediction_dec17.md` | `jobs/08_learned_distance/bm16/rh_table.py` writes `jobs/08_learned_distance/bm16/resid_heads.md`; `jobs/08_learned_distance/bm16/paired.py` gives the paired intervals |
+| Figure 7: causal tests (7.1) | `ZSNAP_MODE` in `h_jepa/models/jepa.py`, `h_jepa/dump_manpool.py` | `07_mechanism/launch_erase_envs.sh`, `06_results/cpu_eval_wp.sbatch`, `07_mechanism/manpool.sbatch`, `07_mechanism/zsnap_prediction_dec6.md` | `jobs/07_mechanism/zsnap_table_dec6.py`; figure: `make_figures.py` (writes `report/data/causal.json`) |
+| Table 11: CEM at the top level (7.2, H) | configs `h_jepa/config/eval/*_l2_seg_cem2.yaml`, `jobs/07_mechanism/cem_eval_wrap.py` | `07_mechanism/cpu_eval_cem.sbatch`, `07_mechanism/cem2_feeder.sh`, `07_mechanism/cem_resid_prediction_dec8.md` | `jobs/07_mechanism/cem2_table.py`; its output of 18 Dec is `report/data/cem2_table_dec18.txt` |
+| Table 4: transplant test (7.2, C) | `jobs/07_mechanism/transplant_dec9.py` | `07_mechanism/transplant_dec9.sbatch`, `07_mechanism/transplant_prediction_dec9.md` | `jobs/07_mechanism/transplant_table_dec9.py`; its output is `jobs/07_mechanism/transplant_table_dec9_out.txt` |
+| Figure 8: properties against success (7, D) | `jobs/07_mechanism/fws_corr_dec9.py` | `07_mechanism/fwdshare_corr.sbatch`, `07_mechanism/fws_arms/`, `07_mechanism/fwdshare_corr_expect_dec9.md`; output in `report/data/fws_corr_dec9.json` | `make_figures.py` |
+| Bound on the latent actions of plain (A) | `action_clip_sigma` in `stable_worldmodel/solver/gd.py` | `07_mechanism/launch_clip.sh`, `07_mechanism/causal1_notes.txt` | `jobs/07_mechanism/clip_table.py` |
+| Exploitation gap (8, G.1) | `HJEPA_WPLOG_ALL` in `h_jepa/hierarchical_solver.py` | `08_learned_distance/exploit_gap/gpu_eval.sbatch`, `08_learned_distance/exploit_gap/head_cpu.sbatch`, `08_learned_distance/exploit_gap_prediction_dec15.md`; result in `08_learned_distance/exploit_gap/result.json` | `jobs/08_learned_distance/exploit_gap/exploit_gap.py` |
+| Table 6: QRL on plain, and QRL heads on reduced data (8, G.2) | `baselines/distance/`, `baselines/distance_t2g/` | `08_learned_distance/pack_eval_dc_dec13.sbatch`, `08_learned_distance/t2g/cov_train.sbatch`, `08_learned_distance/t2g/submit_cov.sh`, `08_learned_distance/distbase_prediction_dec11.md`, `08_learned_distance/t2g_both_prediction_dec13.md` | `coverage_cells.py`; its output is `report/data/coverage_cells.txt` |
+| Tables 7 to 9: residual-only model with a learned distance (8, G.3; one cell pending) | `baselines/distance_t2g/` | `08_learned_distance/bm16/rh_worker.sbatch`, `08_learned_distance/bm16/rh_cpu.sbatch`, `08_learned_distance/bm16/rh_qrl_cpu.sbatch`, `08_learned_distance/bm16/rh_units.txt`, `08_learned_distance/resid_heads_prediction_dec17.md` | `jobs/08_learned_distance/bm16/rh_table.py` writes `jobs/08_learned_distance/bm16/resid_heads.md`; `jobs/08_learned_distance/bm16/paired.py` gives the paired intervals |
 | Rendering bug in CPU evaluations (A.2) | `jobs/00_setup/osm_agree.py` | `00_setup/osmesa_chunk_fix_proposal.md` | - |
 
 Each prediction was filed before its run, and most prediction files also record the verdict below the prediction.
@@ -191,7 +191,7 @@ I suggest that a grader read the following files in this order.
 5. `h_jepa/hierarchical_solver.py`. It plans the top level first and gives the first planned state to level 1 as a subgoal. It also holds the cost and the `DISTCOST` hook.
 6. `stable_worldmodel/solver/gd.py`. This is the gradient planner over latent actions, with its clip box and the bound `action_clip_sigma`.
 7. `jobs/04_problem/collapse_dec10.py` and `jobs/04_problem/hijack/hijack_analyze.py`. They compute the keep share and the measures of the planning logs (Sections 4 and 5).
-8. `report/scripts/make_figures.py`. It draws Figures 3 to 7 from the result trees and the files in `report/data/`.
+8. `report/scripts/make_figures.py`. It draws Figures 5 to 9 from the result trees and the files in `report/data/`.
 
 ## How do I set up the environment?
 
@@ -240,8 +240,8 @@ All hooks are off unless their variable is set.
 
 ## What is pending?
 
-One residual-only cell with a learned distance is pending: residual + T2G in FourRoom at standard goals, planner seeds 43 and 44 (Appendix H.3). The other 34 of the 36 evaluation runs are complete.
-The following are not run and not queued: (1) CEM in Push-T and Cube and the rest of FourRoom at training seed 44, (2) the keep share and the extra move in the single-level models, and (3) training seeds 43 and 44 for the Push-T and Cube cells of Table 10.
+One residual-only cell with a learned distance is pending: residual + T2G in FourRoom at standard goals, planner seeds 43 and 44 (Appendix G.3). The other 34 of the 36 evaluation runs are complete.
+The following are not run and not queued: (1) CEM in Push-T and Cube and the rest of FourRoom at training seed 44, (2) the keep share and the extra move in the single-level models, and (3) training seeds 43 and 44 for the Push-T and Cube cells of Table 12.
 
 ## What is the diff against the released H-JEPA code?
 
@@ -253,7 +253,7 @@ The command `git diff 840e76b -- h_jepa stable_worldmodel` shows every change th
 The two projects share (1) the code base, (2) the environments, and (3) the evaluation harness.
 The contribution of this project is (1) the residual predictor, (2) its causal tests, and (3) the account of why it helps.
 The length loss (variable-length training of the top level) is the contribution of my Deep Learning project.
-It appears here only in the far-goal recipe and as context in the tables of Appendices H and I.
+It appears here only in the far-goal recipe and as context in the tables of Appendices G and H.
 
 ## History and credit
 

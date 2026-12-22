@@ -61,7 +61,7 @@ The lower level uses the joint trainer `h_jepa/main_hjepa.py`.
 - The override `+level1.factored.mode=resid +level1.factored.lam=0` sets it (read in `h_jepa/hjepa_utils.py`, lines 389 to 392).
 - The level-1 call is `_fac` (`h_jepa/hjepa_utils.py:82`).
 - The Cloud Bursting jobs are in `jobs/06_results/bursting/lower/`. This model alone is the residual single-level model of Section 6.2.
-- `jobs/06_results/bursting/hier/` trains the four top levels on this frozen lower level (Section 6.4, Table 10).
+- `jobs/06_results/bursting/hier/` trains the four top levels on this frozen lower level (Section 6.4, Table 12).
 
 ## How does the planner use the model?
 
@@ -93,15 +93,15 @@ Paths without a folder are relative to `jobs/`.
    - `04_problem/collapse_dec10.py` pushes a real state a tenth of the way toward a far real state and measures the share of the push that one step keeps, at levels 1, 2 and 3.
    - Table and verdict: `04_problem/collapse_dec10_table.py`, which reads `04_problem/collapse_dec10_<env>_{l1,up}.json`.
    - The prediction filed before the runs: `04_problem/collapse_prediction_dec10.md`.
-   - Figure 3b uses the same measure at push 0.25: `h_jepa/diag_why.py`, part B (`keep1` at t = 0.25). Table: `05_method/why_table_dec6.py`.
+   - Figure 5b uses the same measure at push 0.25: `h_jepa/diag_why.py`, part B (`keep1` at t = 0.25). Table: `05_method/why_table_dec6.py`.
 3. **Share kept on pairs of real segments (4, 5.1).** `04_problem/forward_share_truth_dec10.py`, job `04_problem/fshare.sbatch`.
 4. **Planning logs (4, 5.1, 5.2).**
    - `04_problem/hijack/hijack_run.py` adds a read-only hook on the top-level search and logs the chosen latent actions, the stored set and the imagined cost of alternatives.
    - `04_problem/hijack/hijack_analyze.py` and `04_problem/hijack/paired.py` compute the reversed plans and the distance of the chosen latent actions from the data.
    - `04_problem/hijack/reach_q.py` computes the subgoals reached. A subgoal is reached if the squared-distance ratio is below 0.25, meaning the real state is within half the planned distance.
    - Tables: `04_problem/hijack/tables/`.
-5. **Imagined move of a scaled latent action (5.1, Figures 3a and 8).** `h_jepa/diag_anchor_k.py` scales the latent action about its mean. The figure uses the move at 4x over the move at 1x. Job: `05_method/anchor_k.sbatch`.
-6. **Correlation with success across models (7, E).**
+5. **Imagined move of a scaled latent action (5.1, Figures 5a and 10).** `h_jepa/diag_anchor_k.py` scales the latent action about its mean. The figure uses the move at 4x over the move at 1x. Job: `05_method/anchor_k.sbatch`.
+6. **Correlation with success across models (7, D).**
    - Script `07_mechanism/fws_corr_dec9.py`, run by `07_mechanism/fwdshare_corr.sbatch` over the model lists in `07_mechanism/fws_arms/`.
    - Output: `results/fws_corr_dec9.json`, also at `report/data/fws_corr_dec9.json`.
    - The expectation that I filed before the run, and its outcome (not met): `07_mechanism/fwdshare_corr_expect_dec9.md`.
@@ -112,16 +112,16 @@ Paths without a folder are relative to `jobs/`.
    - `carry` (plain only) carries the departure from the nearest real state by value (lines 678 to 680).
    - The pool of real states comes from `h_jepa/dump_manpool.py` (job `07_mechanism/manpool.sbatch`).
    - Launch of the erase runs: `07_mechanism/launch_erase_envs.sh` through `06_results/cpu_eval_wp.sbatch`. Table: `07_mechanism/zsnap_table_dec6.py`. Prediction: `07_mechanism/zsnap_prediction_dec6.md`.
-8. **Bound on latent actions (A, B).** `action_clip_sigma` in `GradientSolver` (`stable_worldmodel/solver/gd.py:45`). Jobs: `07_mechanism/launch_clip.sh`, table `07_mechanism/clip_table.py`.
-9. **Prediction error over a rollout (F, Figure 9).** `h_jepa/diag_compose2.py` (job `05_method/compose2.sbatch`) and `h_jepa/diag_error_growth.py`. The report uses `diag_compose2.py`.
-10. **CEM test (7.2, Table 9).**
+8. **Bound on latent actions (A).** `action_clip_sigma` in `GradientSolver` (`stable_worldmodel/solver/gd.py:45`). Jobs: `07_mechanism/launch_clip.sh`, table `07_mechanism/clip_table.py`.
+9. **Prediction error over a rollout (E, Figure 11).** `h_jepa/diag_compose2.py` (job `05_method/compose2.sbatch`) and `h_jepa/diag_error_growth.py`. The report uses `diag_compose2.py`.
+10. **CEM test (7.2, Table 11).**
     - Configs: `h_jepa/config/eval/{fourroom,pusht,cube}_l2_seg_cem2.yaml`. CEM runs at level 2 only, and level 1 keeps gradient descent.
     - `07_mechanism/cem_eval_wrap.py` prints the solver class that was built, so a config that is silently dropped appears in the log.
     - Jobs: `07_mechanism/cpu_eval_cem.sbatch` through `07_mechanism/cem2_feeder.sh`. Table: `07_mechanism/cem2_table.py`.
     - The prediction that I filed on 8 Dec, before any run: `07_mechanism/cem_resid_prediction_dec8.md`.
     - Note that only FourRoom has CEM results. Push-T and Cube were not run.
-11. **Transplant test (7.2, D).** `07_mechanism/transplant_dec9.py` applies the latent action of one real segment to the start state of another. Table: `07_mechanism/transplant_table_dec9.py`, output `07_mechanism/transplant_table_dec9_out.txt`. Rule: `07_mechanism/transplant_prediction_dec9.md`.
-12. **Learned goal distance (8, H).**
+11. **Transplant test (7.2, C).** `07_mechanism/transplant_dec9.py` applies the latent action of one real segment to the start state of another. Table: `07_mechanism/transplant_table_dec9.py`, output `07_mechanism/transplant_table_dec9_out.txt`. Rule: `07_mechanism/transplant_prediction_dec9.md`.
+12. **Learned goal distance (8, G).**
     - The cost hook is in `LevelCostModel.get_cost` (`h_jepa/hierarchical_solver.py`, lines 820 to 837). `DISTCOST` names the head file, and `DISTCOST_ONLY=1` replaces the model cost.
     - The heads are in `baselines/distance/` (CRL, QRL, HILP) and `baselines/distance_t2g/` (T2G, QRL on a share of the episodes).
     - Exploitation gap: `HJEPA_WPLOG_ALL=1` logs every imagined top-level state of the chosen plan (`h_jepa/hierarchical_solver.py:520`), and `08_learned_distance/exploit_gap/exploit_gap.py` scores the log.

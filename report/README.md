@@ -6,7 +6,7 @@ Paths in this file are relative to this folder, unless stated otherwise.
 ## What are the files of the report?
 
 - `main.tex` is the report, and `main.pdf` is its build. The main text ends on page 9, and the references start on page 10.
-- `agent_log.tex` (Appendix A, the Agent Log) and `graveyard.tex` (Appendix B, the Graveyard of Ideas) are its first two appendices. Appendices C to I are in `main.tex`.
+- `agent_log.tex` is Appendix A, the Agent Log. Appendices B to I are in `appendix.tex`. The file `graveyard.tex` is a table of abandoned ideas. It is kept in the repository, and it is not part of the report.
 - `refs.bib` is `docs/references.bib` of the repository plus the entries added for this report.
 - `CLAIM_AUDIT.md` traces each number of the report to its file (audit of 13 Dec). Its addendum of 18 Dec lists (1) the new numbers with their sources, (2) every move from the main text to an appendix, and (3) every cut.
 - `scripts/style_diff_check.py` checks that a rewrite dropped no number, citation or label. Its last output is `style_diff_check.txt`.
@@ -27,14 +27,14 @@ They read the result trees under `$HJEPA_HOME/results` and the small JSON files 
 | Figure | File | Script | Inputs |
 |---|---|---|---|
 | 1 | `figures/schematic.pdf` | `scripts/make_figures_extra.py` | none (drawn) |
-| 2 | `figures/demo_strip.pdf` | `scripts/make_figures_extra.py` | the video `demo_task30.mp4`, which `scripts/demo_video/render_video.py` of the repository renders and which is not in the repository |
-| 3 | `figures/properties.pdf` | `scripts/make_figures.py` | `data/anchor_k_<env>.json`, `data/fws_corr_dec9.json` |
-| 4 | `figures/success.pdf` | `scripts/make_figures.py` | panel (a): values typed into the script with their source; panel (b): the result trees |
-| 5 | `figures/causal.pdf` | `scripts/make_figures.py` | the result trees |
-| 6 | `figures/correlations.pdf` | `scripts/make_figures.py` | `data/fws_corr_dec9.json` |
-| 7 | `figures/single_level.pdf` | `scripts/make_figures.py`, or `scripts/make_figure_single_level.py` for this figure alone | `data/lower_level_dec9.json` |
-| 8 | `figures/overshoot_curves.pdf` | `scripts/make_figures_extra.py` | `data/anchor_k_<env>.json` |
-| 9 | `figures/error_growth.pdf` | `scripts/make_figures_extra.py` | `data/compose2.json` |
+| 4 | `figures/demo_strip.pdf` | `scripts/make_figures_extra.py` | the video `demo_task30.mp4`, which `scripts/demo_video/render_video.py` of the repository renders and which is not in the repository |
+| 5 | `figures/properties.pdf` | `scripts/make_figures.py` | `data/anchor_k_<env>.json`, `data/fws_corr_dec9.json` |
+| 6 | `figures/success.pdf` | `scripts/make_figures.py` | panel (a): values typed into the script with their source; panel (b): the result trees |
+| 7 | `figures/causal.pdf` | `scripts/make_figures.py` | the result trees |
+| 8 | `figures/correlations.pdf` | `scripts/make_figures.py` | `data/fws_corr_dec9.json` |
+| 9 | `figures/single_level.pdf` | `scripts/make_figures.py`, or `scripts/make_figure_single_level.py` for this figure alone | `data/lower_level_dec9.json` |
+| 10 | `figures/overshoot_curves.pdf` | `scripts/make_figures_extra.py` | `data/anchor_k_<env>.json` |
+| 11 | `figures/error_growth.pdf` | `scripts/make_figures_extra.py` | `data/compose2.json` |
 
 `scripts/make_figures.py` also writes the values that it used: `data/far_goals.json`, `data/causal.json` and `data/properties.json`.
 
