@@ -39,3 +39,16 @@ Prediction 6. In Reacher every baseline is within 5 points of plain. Both of our
 Predictions 1, 3 and 4 keep the five environments above as their mean. Reacher is reported next to them and does not enter that mean.
 
 Correction at 13:36 EST on 22 Dec, before any result of any baseline exists. Table 4 of the AWM paper lists 2 epochs for Reacher (and 1 epoch for Push-T and PointMaze). AWM in Reacher is therefore fine-tuned for 2 epochs. The other five environments keep 1 epoch.
+
+## Addendum, 13:56 EST on 22 Dec: where each environment runs, and one correction to AWM
+
+No result of any baseline exists at this time (0 result files of the four baselines on Torch, and nothing has run on Cloud Bursting).
+
+Where each environment runs. GPUs on Torch are scarce today, and the DL course account on Cloud Bursting has 26.4 GPU-hours left. Reacher therefore runs on Cloud Bursting, where its models and its plain and residual values were produced. The copy of the Reacher files to Torch is not needed. The AntMaze evaluations of the four baselines run on Cloud Bursting as well as on Torch. FourRoom, Push-T, Cube and Scene run on Torch only. Cloud Bursting runs the same final code as Torch, from a copy of the Torch code.
+
+Rules, fixed now.
+1. If both clusters finish an AntMaze cell, the table reports the Torch value, and the appendix lists the Bursting value.
+2. On Cloud Bursting the plain model is evaluated again with the final code, in Reacher and in AntMaze. A baseline value from Cloud Bursting is compared with the plain value from Cloud Bursting, and the appendix lists both plain values.
+3. The Reacher check of the first addendum stands (a plain mean below 94 means that Reacher is reported as not run for the baselines). It now applies to the plain re-evaluation on Cloud Bursting.
+
+Correction to AWM. The official AWM code keeps the learning rate constant, and my first fine-tunes used the cosine schedule of my training script, which falls to zero. I cancelled those runs at 13:52 EST, before any of them was evaluated. Every AWM fine-tune now uses a constant learning rate of 1e-5.
