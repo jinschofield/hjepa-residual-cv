@@ -88,3 +88,17 @@ Which baselines. AWM, ACID and Skill-JEPA run on CPU nodes like the reference ro
 Prediction 7. At three doors in FourRoom, every baseline solves at most 10% of the tasks in the mean over the planner seeds, meaning that no baseline reaches the 24.0 of the residual predictor.
 
 AntMaze at five cells needs about 3 GPU-hours per evaluation. I run it only if GPUs are free after the standard cells, and I report it as not run otherwise.
+
+## Addendum, 14:43 EST on 22 Dec: run time of GRASP at 750 steps, and two changes of the compute plan
+
+No GRASP evaluation in AntMaze has started at this time (result files: 750-step 0, 150-step 0), and I have read no baseline result in FourRoom, Push-T or AntMaze.
+
+Measured run times at the authors' 750 steps (from the task files that the running jobs write, without any success value).
+- Cube and Scene finished in about 15 minutes each.
+- Push-T needs about 3.6 minutes per task with three planner seeds on one GPU, which is about 3 hours.
+- FourRoom needs about 5.4 minutes per task, which is about 4.5 hours per planner seed. The limit of a job is 3 h 59 min, thus each FourRoom job needs one further submission, which continues from the finished tasks.
+- AntMaze needs about 25 seconds per planning call (the projection of the agent that built GRASP), which is about 10 hours per planner seed. These runs cannot finish tonight.
+
+Consequence for AntMaze, under the rule of the addendum of 14:11. The GRASP cell of AntMaze will hold the 150-step value with its mark, or "not finished". The 150-step run of AntMaze moves to Cloud Bursting as one job with three planner seeds, and the three 750-step AntMaze jobs on Torch stay in the queue without an expected result. I note that the cost of the 750-step loss inside a plan is much higher at step 150 than at step 750 (FourRoom 279 against 3.0, Push-T 251 against 44.5, read by an auditor from the planner logs), meaning that a 150-step cell is a weaker form of GRASP than the authors' setting. The report will say so next to the mark.
+
+Compute. The administrators are draining the A100 nodes of Torch for security patching today. For this reason I moved the two AWM training jobs to my second Torch account at 14:37 (the same job file, the L40S partition). No setting changed.
