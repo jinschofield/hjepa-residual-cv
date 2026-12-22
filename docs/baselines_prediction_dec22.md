@@ -37,3 +37,5 @@ Check before any baseline is evaluated in Reacher. I first evaluate the plain mo
 Prediction 6. In Reacher every baseline is within 5 points of plain. Both of our rows are at the ceiling there, so Reacher can only show whether a remedy harms the model.
 
 Predictions 1, 3 and 4 keep the five environments above as their mean. Reacher is reported next to them and does not enter that mean.
+
+Correction at 13:36 EST on 22 Dec, before any result of any baseline exists. Table 4 of the AWM paper lists 2 epochs for Reacher (and 1 epoch for Push-T and PointMaze). AWM in Reacher is therefore fine-tuned for 2 epochs. The other five environments keep 1 epoch.
