@@ -23,3 +23,17 @@ Predictions:
 5. In FourRoom, residual stays at least 15 points above each of the four baselines.
 
 Reporting rule: every environment whose evaluation finishes before the deadline is reported, whatever its value. An environment that does not finish is marked as not finished. No environment and no baseline is dropped after its result is seen.
+
+## Addendum, 13:33 EST on 22 Dec: Reacher added as a sixth environment
+
+I add Reacher at 13:33 EST, on the instruction to cover all six environments of the report. No result of any baseline exists at this time (0 result files of the four baselines on Torch). The Reacher models were trained on Cloud Bursting. Their files are copied to Torch, and Torch runs Reacher with the same code as the other five environments.
+
+Settings for Reacher. The evaluation is the setting of the main table of the report, namely the standard tolerance with goals 100 steps ahead and a budget of 200 steps, on 50 tasks and planner seeds 42/43/44. AWM uses the scales 0.05 (state) and 0.02 (action), as its paper lists Reacher in that task family. ACID, GRASP and Skill-JEPA use the same settings as in the other environments.
+
+Reference values at training seed 42 from Cloud Bursting (planner seeds 42/43/44): plain 96/100/96, residual 100/100/100.
+
+Check before any baseline is evaluated in Reacher. I first evaluate the plain model on Torch. If its mean over the three planner seeds is below 94, I treat the Reacher evaluation on Torch as unverified, and I report Reacher as not run for the baselines.
+
+Prediction 6. In Reacher every baseline is within 5 points of plain. Both of our rows are at the ceiling there, so Reacher can only show whether a remedy harms the model.
+
+Predictions 1, 3 and 4 keep the five environments above as their mean. Reacher is reported next to them and does not enter that mean.
