@@ -426,6 +426,54 @@ Table~\ref{tab:baselines} compares the H-JEPA planners with other methods on the
 Among the methods that I ran that plan with a world model alone, the H-JEPA planners solve the most Push-T tasks.
 Note that this comparison covers Push-T only, and that LeWAM with its learned goal-conditioned policy solves more tasks than either H-JEPA planner, as the table shows.
 
+\subsection{Comparison with Published Remedies for Off-Data Plans}
+\label{sec:remedies}
+
+\begin{table*}[t]
+  \centering\small
+  \caption{\textbf{Published remedies for off-data plans, applied to \plain.} The values denote tasks solved (\%) on the 50 standard tasks, as the mean over planner seeds 42/43/44 (training seed 42). Each remedy is my re-implementation at the top level of H-JEPA with the settings of its paper (Appendix~\ref{app:remedies}). The last row changes the predictor and uses no remedy. The values of \plain\ and \resid\ differ from Table~\ref{tab:envs}, which averages three training seeds. n.f.\ denotes a run that has not finished, $\dagger$ denotes a value that was measured on the second cluster, and $\ddagger$ denotes GRASP with 150 of the authors' 750 steps per planning call.}
+  \label{tab:remedies}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Top level & AntMaze & FourRoom & Push-T & Cube & Scene & Reacher \\
+    \midrule
+    % BEGIN-remedies_rows
+    \plain & 42.0 & 67.3 & 37.3 & 44.7 & \textbf{49.3} & 97.3 \\
+    \plain\ + AWM & n.f. & n.f. & n.f. & n.f. & n.f. & n.f. \\
+    \plain\ + ACID & n.f. & n.f. & n.f. & n.f. & n.f. & n.f. \\
+    \plain\ + GRASP & n.f. & n.f. & n.f. & n.f. & \textbf{49.3}$^{\ddagger}$ & n.f. \\
+    \plain\ + Skill-JEPA & n.f. & n.f. & n.f. & n.f. & n.f. & n.f. \\
+    \midrule
+    \resid\ (ours) & \textbf{51.3} & \textbf{98.7} & \textbf{45.3} & \textbf{53.3} & 42.0 & \textbf{100.0} \\
+    % END-remedies_rows
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+I next ask whether published remedies for off-data plans give the gain of the residual predictor.
+The following four works each name a failure of planning through a learned world model, and each proposes a remedy.
+I apply each remedy to \plain\ at level 2 (training seed 42) with the settings of its paper, which I filed before the runs, and level 1 is unchanged.
+
+\paragraph{Remedies That Change the Model.}
+AWM \cite{agrawal2025traintest} attributes the failure to a gap between training and planning, as the planner reaches states and actions that the model never saw in training.
+It fine-tunes the trained model for one epoch on adversarial inputs, meaning that each state and each latent action is moved inside a small box in the direction that raises the prediction error most.
+Skill-JEPA \cite{coddou2026skilljepa} attributes the failure to the action space, as a planner samples actions that differ from the actions of the data.
+It trains the action encoder as a conditional VAE with a standard normal prior, such that the planner can start its search from this prior.
+
+\paragraph{Remedies That Change the Planner.}
+The other two remedies keep the weights of \plain.
+ACID \cite{seo2026acid} adds a cost for imagined moves that the planned action does not explain.
+An inverse dynamics model, which I fit on real transitions, infers the latent action between two consecutive imagined states, and the planner pays for the squared distance between this inferred action and the planned one.
+GRASP \cite{psenka2026grasp} replaces the planner.
+It treats the intermediate states as free variables that the dynamics constrain softly, it adds noise to these states during the search, and it stops the gradients through the state inputs of the model.
+
+\paragraph{Results.}
+Table~\ref{tab:remedies} shows the tasks solved.
+% RESULT-SENTENCES-REMEDIES
+\todo{The evaluations are running on 22 Dec, and this paragraph is reserved for their results. It will state (1) the mean over the environments of each remedy against \plain\ and against \resid, (2) the environments in which a remedy solves more tasks than \resid, (3) the environments in which a remedy solves fewer tasks than \plain, (4) the outcome of the six predictions that I filed before the runs, and (5) the far goals of FourRoom, if those runs finish.}
+Note that each remedy is my re-implementation at the top level of a hierarchy, whereas the papers use single-level models, and that this comparison has one training seed.
+Appendix~\ref{app:remedies} gives the equations, the settings and every difference from the papers.
+
 % ---------------------------------------------------------------------------------------------------
 \section{Mechanism: Why the Residual Predictor Helps}
 \label{sec:why}
@@ -698,6 +746,139 @@ Table~\ref{tab:baselines} compares the H-JEPA planners with other methods on Pus
   \item LeWAM with its learned policy proposals solves 70.7. As this method uses a learned goal-conditioned policy, I list it in a separate group.
 \end{itemize}
 Among the methods that I ran that plan with a world model alone, the H-JEPA planners solve the most Push-T tasks.
+
+\subsection{Published Remedies: Settings and Differences from the Papers}
+\label{app:remedies}
+
+This subsection supports Section~\ref{sec:remedies}.
+I filed the settings and the predictions before the runs (\texttt{docs/baselines\_spec\_dec22.md} and \texttt{docs/baselines\_prediction\_dec22.md}).
+Every remedy acts on \plain\ at level 2 (training seed 42), and level 1 is unchanged.
+The evaluation is that of \plain, namely the same 50 standard tasks, the same budgets and the planner seeds 42/43/44.
+I denote the level-2 state by $z_t$, the latent action by $u_t$, the plain predictor by $P_\theta$, the imagined states of a plan by $\hat z_t$, the goal state by $g$ and the number of steps of a level-2 plan by $T$ (2 to 12).
+% REMEDY-ITEMS
+
+\paragraph{AWM \cite{agrawal2025traintest}.}
+AWM fine-tunes a trained world model on the following objective.
+\begin{equation*}
+  \min_\theta\; \mathbb{E}\Big[\max_{\|\delta_z\|_\infty\le\epsilon_z,\;\|\delta_u\|_\infty\le\epsilon_u}\big\|P_\theta(z_t+\delta_z,\,u_t+\delta_u)-z_{t+1}\big\|^2\Big]
+\end{equation*}
+As in the paper, one signed-gradient step of size $1.25\,\epsilon$ from a uniform start in the box approximates the inner maximum, and the result is clipped to the box.
+The radii are $\epsilon=\lambda\cdot\mathrm{std}$, where std denotes the mean over the windows of the first batch of the standard deviation over the entries of one window.
+I use the following settings of the paper.
+\begin{itemize}\setlength\itemsep{0pt}
+  \item Scales (the paper's Table 4, by task family): $\lambda_z=0.20$ and $\lambda_u=0.08$ in AntMaze and FourRoom, and $\lambda_z=0.05$ and $\lambda_u=0.02$ in Push-T, Cube, Scene and Reacher.
+  \item Learning rate $10^{-5}$ with no schedule, and one epoch (two in Reacher, as in the paper's Table 4).
+  \item The fine-tune starts from the trained \plain\ model, and the adversarial prediction term replaces the prediction term of the loss.
+\end{itemize}
+My implementation differs from the paper as follows.
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item The paper perturbs frozen DINOv2 features and the action embedding of a single-level model. I perturb the output of the trainable level-2 state encoder and the 4-dimensional latent action, which is the variable that the planner searches.
+  \item One epoch of my trainer is 71,875 steps of 128 windows. This equals 9.9, 99.7, 51.3, 55.2 and 94.8 passes over the distinct training windows of AntMaze, FourRoom, Push-T, Cube and Scene. An epoch of the paper is one pass over its data.
+  \item The learning rate of $10^{-5}$ equals the rate of the base run of \plain, whereas in the paper it is 1/50 of the base rate.
+  \item The other terms of my loss stay as in the base run, namely SIGReg on the unperturbed states and a target without a stop-gradient. The official code detaches the target.
+  \item The radii stay fixed after the first batch. The paper allows this form, and the official code recomputes the radii for every batch by default.
+  \item The optimizer settings are those of my trainer (AdamW with weight decay 0.001, gradient clipping at 1.0 and a batch of 128 windows).
+  \item The head of my predictor has batch normalization, which is in training mode during the perturbation step. The predictor of the paper has layer normalization only.
+\end{enumerate}
+Note that my first fine-tunes used the cosine schedule of my trainer, whereas the official code has no schedule. I cancelled those runs before any evaluation, and every reported AWM model is trained at a constant rate.
+
+\paragraph{ACID \cite{seo2026acid}.}
+ACID adds a consistency cost to the cost of the planner. The level-2 planner minimizes $c=c_g+w_u\,c_u$, where $c_g$ is the goal cost of \plain\ and
+\begin{equation*}
+  c_u=\frac{1}{T}\sum_{t=0}^{T-1}\big\|u_t-G(\hat z_t,\hat z_{t+1})\big\|^2,\qquad w_u=\lambda\,\frac{\sigma_g}{\sigma_u}.
+\end{equation*}
+$G$ denotes an inverse dynamics model, and $\sigma_g$ and $\sigma_u$ denote the standard deviations of $c_g$ and $c_u$ over the candidates of the current iteration.
+I use $\lambda=0.07$, which is the paper's value for LeWM (its values for PLDM and DINO-WM are 0.1 and 0.5).
+I fit $G$ on real consecutive level-2 states of the training data, with the latent actions standardized per dimension (60,000 windows, 10\% of the transitions held out, 20,000 steps at a learning rate of $10^{-3}$).
+The held-out error of $G$, as a share of the error of predicting the mean action, is 0.259 in AntMaze, 0.023 in FourRoom, 0.005 in Push-T, 0.007 in Cube and 0.019 in Scene.
+My implementation differs from the paper as follows.
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item The paper plans with CEM. My planner is gradient descent over 100 to 800 candidates, such that the gradient of $c_u$ passes through $G$ and through the imagined states. The paper names gradient planning as compatible and does not test it.
+  \item The chosen plan is the candidate with the lowest cost $c$, in place of the mean of the elites of CEM.
+  \item $G$ is an MLP regressor. The paper trains a flow-matching transformer for 200,000 steps at $10^{-4}$ on the whole data set and samples it with one Euler step.
+  \item The cost acts on latent actions at the top level only, whereas the paper uses the actions of a single-level model.
+\end{enumerate}
+
+\paragraph{GRASP \cite{psenka2026grasp}.}
+GRASP optimizes the intermediate states $s_1,\dots,s_{T-1}$ together with the latent actions, with $s_0$ the current state and $s_T=g$. One step lowers the following loss, where sg denotes the stop-gradient.
+\begin{equation*}
+  L=\sum_{t=0}^{T-1}\big\|P_\theta(\mathrm{sg}(s_t),u_t)-s_{t+1}\big\|^2+\gamma\sum_{t=0}^{T-1}\big\|P_\theta(\mathrm{sg}(s_t),u_t)-g\big\|^2
+\end{equation*}
+After every step, Gaussian noise of scale $\sigma$ is added to the states. After every 50 steps, 10 steps of gradient descent on the goal cost of the full rollout update the latent actions alone.
+I use the settings that the authors released for a JEPA model (their adapter for LeWM), which are the following.
+\begin{itemize}\setlength\itemsep{0pt}
+  \item Adam with a rate of 0.1 for the states and 0.005 for the latent actions, and a rate of 0.05 in the steps on the full rollout.
+  \item $\sigma=0.005$, $\gamma=1$, and states that start on the line from $s_0$ to $g$.
+  \item 750 steps per planning call.
+\end{itemize}
+My implementation differs from the paper as follows.
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item The values of the paper's Table 2 belong to DINO-WM features (for example $\sigma=0.5$). I use the values of the authors' adapter for a JEPA model instead.
+  \item The authors run one plan per episode, open loop, at horizons of 10 to 80 steps. My evaluation plans again in closed loop at horizons of 2 to 12 steps, with a new start in every call.
+  \item The authors optimize one plan from zero actions. I optimize the 100 to 800 candidates of \plain\ from the start of \plain, and I return the candidate with the lowest goal cost under the full rollout.
+  \item The latent actions are clipped to the box of H-JEPA after every step. The authors use no box.
+  \item My first GRASP runs used 150 steps per planning call. I filed the rule for the two budgets before I read any GRASP result. Table~\ref{tab:remediesfull} lists both budgets, and $\ddagger$ marks a cell of Table~\ref{tab:remedies} that relies on 150 steps.
+\end{enumerate}
+
+\paragraph{Skill-JEPA \cite{coddou2026skilljepa}.}
+Skill-JEPA trains the action encoder as a conditional VAE. For a segment with the pooled code $e$ of the action encoder and the start state $z_t$, the posterior is $q(u\mid e,z_t)=\mathcal{N}(\mu,\mathrm{diag}\,\sigma^2)$, the prior is $p(u)=\mathcal{N}(0,I)$, and a decoder reconstructs the segment from $(u,z_t)$. The loss is
+\begin{equation*}
+  L=L_{\text{base}}+L_{\text{rec}}+\beta\,\mathrm{KL}\big(q\,\|\,p\big),\qquad \beta=0.01,
+\end{equation*}
+where $L_{\text{base}}$ is the loss of \plain. The predictor consumes a sample of $u$ in training and the mean $\mu$ in evaluation.
+I train the model from scratch with the schedule of \plain. At every planning call the planner starts from the prior, with one candidate at 0 and the others drawn from $\mathcal{N}(0,I)$, as in the paper.
+My implementation differs from the paper as follows.
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item A skill of the paper encodes four raw actions of a single-level model, and its decoder returns the actions that the agent executes. Here a skill encodes one level-2 segment (two level-1 steps), the decoder serves the training loss only, and level 1 receives the imagined state as its subgoal.
+  \item The encoder and the decoder of the VAE are MLPs on the pooled code of the H-JEPA action encoder. The paper uses transformers.
+  \item The skill has 4 dimensions, which is the latent-action dimension of H-JEPA. The paper uses twice the dimension of the raw action.
+  \item The paper plans with CEM and sets no bound on the skills. I keep the gradient planner and its box, which I compute from the stored posterior means. As a check, I also evaluate with the box of the prior itself ($\pm 2.054$ per dimension) in four environments (Table~\ref{tab:remediesfull}).
+  \item The training keeps the schedule of \plain\ (5 epochs at $10^{-5}$), whereas the paper trains for 10 epochs with a peak rate of $5\cdot 10^{-5}$.
+\end{enumerate}
+
+\paragraph{Reach of the Two Planner Remedies.}
+ACID and GRASP act only when the top level plans. In the runs of \plain, the top level plans 31 times per task in AntMaze, 19 times in FourRoom, 7 times in Push-T, and once per task in Cube and in Scene. Thus in Cube and Scene these two remedies change one plan per task.
+
+\paragraph{Verification.}
+Nine auditor agents compared the four implementations with the papers and, for AWM and GRASP, with the authors' code. They found two avoidable differences, namely the learning-rate schedule of AWM and the step budget of GRASP, and I corrected both before the reported runs.
+The last row of Table~\ref{tab:remediesfull} evaluates \plain\ again with the final code and with every remedy switched off, as a check that the added code paths do not change the plain planner.
+
+\paragraph{Filed Predictions.}
+I filed the following predictions before the runs. \todo{The outcome of each prediction follows when the evaluations finish.}
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item AWM is within 5 points of \plain\ in the mean over the environments that finish.
+  \item ACID is at least 5 points above \plain\ in Cube, and it is not above \plain\ in AntMaze.
+  \item GRASP is not more than 5 points above \plain\ in the mean over the environments that finish.
+  \item Skill-JEPA is within 5 points of \plain\ in the mean over the environments that finish.
+  \item In FourRoom, \resid\ stays at least 15 points above each of the four remedies.
+  \item In Reacher, every remedy is within 5 points of \plain\ (filed later on the same day, before any result).
+\end{enumerate}
+
+\begin{table}[h]
+  \centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+  \caption{\textbf{Tasks solved (\%) with each published remedy.} The three planner seeds 42/43/44 are in brackets. The rows below the second line are checks. $\dagger$ denotes a value that was measured on the second cluster, $\ddagger$ denotes GRASP with 150 steps per planning call, and n.f.\ denotes a run that has not finished.}
+  \label{tab:remediesfull}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Top level & AntMaze & FourRoom & Push-T & Cube & Scene & Reacher \\
+    \midrule
+    % BEGIN-remedies_rows_full
+    \plain & 42.0 (50/38/38) & 67.3 (64/68/70) & 37.3 (44/32/36) & 44.7 (40/48/46) & 49.3 (48/52/48) & 97.3 (96/100/96) \\
+    \plain\ + AWM & n.f. & n.f. & n.f. & n.f. & n.f. & n.f. \\
+    \plain\ + ACID & n.f. & n.f. & n.f. & n.f. & n.f. & n.f. \\
+    \plain\ + GRASP & n.f. & n.f. & n.f. & n.f. & 49.3 (56/44/48)$^{\ddagger}$ & n.f. \\
+    \plain\ + Skill-JEPA & n.f. & n.f. & n.f. & n.f. & n.f. & n.f. \\
+    \midrule
+    \resid\ (ours) & 51.3 (46/52/56) & 98.7 (98/98/100) & 45.3 (44/40/52) & 53.3 (52/48/60) & 42.0 (36/42/48) & 100.0 (100/100/100) \\
+    \midrule
+    GRASP, 750 steps per call & -- & -- & -- & -- & -- & -- \\
+    GRASP, 150 steps per call & -- & -- & -- & -- & 49.3 (56/44/48) & -- \\
+    Skill-JEPA, box of the prior & -- & -- & -- & -- & -- & -- \\
+    \plain, final code (check) & -- & -- & -- & 44.0 (42/44/46) & -- & -- \\
+    % END-remedies_rows_full
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{Compute Comparison with ID-WM on Push-T}
 \label{app:idwmcompute}
