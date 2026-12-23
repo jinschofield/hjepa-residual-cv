@@ -122,3 +122,22 @@ Which baselines can finish. ACID and GRASP change only the planner, so their run
 Prediction 8. On DROID, each baseline changes the mean end distance of plain by less than 0.10 in either direction. This is the threshold of the DROID predictions of the companion project (16 Dec), where no learned distance changed the end distance of plain by 0.10 or more.
 
 Note on the far goals of AntMaze. At about 18:15 EST the author approved far-goal runs of AWM, ACID and Skill-JEPA at five cells in AntMaze (config `ant_l2_seg_d5`). I submitted them without a filed prediction. Prediction 7 covers the far goals of FourRoom only.
+
+## Outcomes, state of 20:06 EST on 22 Dec
+
+This section is added after the results. No line above it has been changed. Every value is the share of tasks solved (%) at training seed 42, as the mean over the planner seeds 42, 43 and 44. The values are those of `report/data/baselines_dec22.json`. The GRASP value of AntMaze is from the run with 150 steps per planning call, as the rule of the addendum of 14:11 states. All other GRASP values are from the runs with 750 steps.
+
+The five environments of Predictions 1, 3 and 4 have finished for all four baselines. The mean of plain over these five environments is 48.1.
+
+- Prediction 1 (AWM within 5 points of plain in the mean) holds. The mean of AWM is 49.6, which is 1.5 points above plain.
+- Prediction 2 (ACID at least 5 points above plain in Cube, and not above plain in AntMaze) fails in both parts. In Cube, ACID is 4.7 points above plain (49.3 compared with 44.7). In AntMaze, ACID is 5.3 points above plain (47.3 compared with 42.0).
+- Prediction 3 (GRASP not more than 5 points above plain in the mean) holds. The mean of GRASP is 30.8, which is 17.3 points below plain.
+- Prediction 4 (Skill-JEPA within 5 points of plain in the mean) fails. The mean of Skill-JEPA is 58.3, which is 10.1 points above plain. Skill-JEPA is above plain in FourRoom (88.7 compared with 67.3), Push-T (54.0 compared with 37.3) and Cube (66.0 compared with 44.7), and it is below plain in AntMaze (35.3 compared with 42.0).
+- Prediction 5 (in FourRoom, residual at least 15 points above each baseline) fails for one baseline. The residual predictor solves 98.7. It is 35.3 points above AWM (63.3), 32.7 points above ACID (66.0) and 71.3 points above GRASP (27.3). However, it is only 10.0 points above Skill-JEPA (88.7).
+- Prediction 6 (in Reacher, every baseline within 5 points of plain) holds for ACID, which solves 98.7 compared with 97.3 for plain. The Reacher runs of AWM, GRASP and Skill-JEPA have not reached Torch, thus the prediction is not judged for them.
+- Prediction 7 (at three doors in FourRoom, every baseline at most 10%) holds for the three baselines that ran. ACID solves 0.7 and Skill-JEPA solves 2.0. AWM solves 0 at two planner seeds, and its third planner seed has solved 0 of 44 tasks with 6 tasks left. The mean of AWM is thus at most 4.0, whatever the last six tasks give. GRASP was not run at far goals, as no GPU was free for it.
+- Prediction 8 (DROID) is not judged yet, as the DROID runs have not all finished.
+
+Far goals in AntMaze (five cells). I filed no prediction for this setting. AWM solves 18.7 and ACID solves 14.7 there, compared with 8.7 for plain, 5.3 for the residual predictor and 28.7 for the residual predictor with the length loss. Skill-JEPA solves 7.3. The values of plain, of the residual predictor and of the combination are from 2 and 3 December, thus I evaluate plain again with the final code at five cells as a control. This control has not finished.
+
+Three of the eight predictions hold in full (1, 3 and 7 for the baselines that ran), three fail (2, 4 and 5), and two are open in part (6 and 8).
