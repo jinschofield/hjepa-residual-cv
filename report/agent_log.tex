@@ -79,16 +79,15 @@ Firstly, the training seeds shared one data order and the task set-up of the eva
 Reviewer agents found this in an audit of all implementations, which I had ordered.
 Secondly, two of the published remedies first differed from their papers.
 AWM ran with a cosine schedule that the official code does not have, and GRASP ran with 150 steps per planning call, whereas the authors use 750.
-Auditor agents that were told not to read any success value found both, after I had required that every implementation be faithful to its paper.
+Auditor agents that were told not to read any success value (be blind in that sense) found both problems.
 Thirdly, in CPU evaluations of AntMaze, every chunk of tasks after the first rendered from a freed framebuffer, such that 1 of 45 tasks of these chunks was solved, compared with 23 of 45 on GPU.
 A further agent found this when the positions that it read out did not match a recording, and no number of this report comes from an affected run.
 
 The agent also stated things with confidence that were false.
-On a slide, the agent wrote that the planner keeps the guesses of the predictor, ``so its mistakes get chosen on purpose''.
-I asked whether our data supported this, and the agent removed the sentence and wrote ``I had put a textbook explanation on the slide in place of evidence'', as two of its own results went against it.
+The agent wrote that the planner keeps the guesses of the predictor, ``so its mistakes get chosen on purpose''.
+I asked the agent which of our data actually supported this, and there was none.
 Its first draft of this report said that the residual predictor ``raises the share of tasks solved in all six environments'', although Scene falls from 49.3\% to 42.0\% at the default goals.
 The draft also said that the residual predictor alone gives most of the effect at far goals in FourRoom, although it gives 22.7 of the combined 66.7 points.
-I asked the agent to confirm that every statement of the report is true, and its audit of every claim against the result files found these two and further false statements, which were corrected.
 
 \paragraph{Consequence: Where the Agent Breaks.}
 The agent is fast and careful once a test is demanded.
