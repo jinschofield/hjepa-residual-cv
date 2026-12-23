@@ -62,7 +62,7 @@ I asked for a test of whether the models solve more of the tasks with far goals 
 Split by goal distance, the result was $-7$ points on the near half of the tasks and $+3$ points on the far half.
 I then asked for goals that are farther than any that we had evaluated, which led to the far-goal tests of Section~\ref{sec:far}. Thus, the agent can set premature limits for what it considers to be a positive signal and then be inflexible when a weak signal might actually be a hint of a stronger signal with a better posed experiment.
 
-\paragraph{Fourth Failure: Comparisons Judged by Matched Settings.}
+\paragraph{Fourth Failure: Comparisons Evaluated for Fairness by Superficially Matched Settings.}
 The agent ran LeWAM on the 50 Push-T tasks, where it solves 71\%.
 It checked the tasks, the step budget and the data split, and it concluded that the comparison was fair.
 I objected that LeWAM trains a goal-conditioned policy, meaning that it is a method of a different kind from a planner that uses a world model alone.
@@ -70,13 +70,8 @@ With its policy switched off, which the agent proposed as a test, LeWAM solves 6
 Table~\ref{tab:baselines} thus lists the policy in a group of its own (Appendix~\ref{app:baselines}).
 
 The second case concerns the baselines of Section~\ref{sec:remedies}.
-I read the draft and saw that it had no comparison with a published remedy.
-The agent answered that no time remained to run new baselines before the deadline.
-I decided that the remaining eleven hours were enough to try, and the comparison of Section~\ref{sec:remedies} exists because of this decision.
-I asked the agent to choose two baselines and to train them. It chose two training terms for \plain, which are the inverse-dynamics term of the H-JEPA authors and the regularizer SVReg, and it submitted 15 jobs before I had seen the choice.
-I ordered the agent to stop these jobs, as neither term is a published remedy for the problem that I study.
-A baseline must be a published work that tries to remedy the same problem. A comparison with another variant of the plain model does not move the field forward, and it does not show a reader whether the residual predictor improves upon what is published.
-The literature review of the agent had already listed four such works, which are AWM, ACID, GRASP and Skill-JEPA, and I approved them.
+I read the draft and saw that it had no comparison with a published baseline.
+The agent suggested training against the inverse-dynamics term of the H-JEPA authors and the regularizer SVReg. These suggestions, perhaps as a result of the agent not understanding the scientific method, do not test baselines that try to answer the same research question / fix the same problem that we observe. I instead asked for a literature review such that the chosen baselines would meet that criterion.
 
 \paragraph{Fifth Failure: Bugs and False Statements.}
 Three bugs raised no error message.
