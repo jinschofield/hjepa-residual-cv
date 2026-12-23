@@ -18,10 +18,10 @@
     Single-level, ordinary predictor & 22.7 & 14.7 & 37.3 & 21.3 & 45.3 & 97.3 \\
     Single-level, residual predictor & 30.0 & 64.7 & 50.0 & 50.0 & 48.0 & 98.0 \\
     H-JEPA, \plain\ top level \cite{zhang2026hjepa} & 35 & 70 & 39 & 43 & 49 & 97 \\
-    H-JEPA, \resid\ top level (ours) & 49 & 99 & 48 & 56 & 42 & 100 \\
+    \resid\ (ours) & 49 & 99 & 48 & 56 & 42 & 100 \\
     % length-loss rows: Table tab:lower (plain lower level), 3 training seeds x 3 planner seeds x 50 tasks, rounded (64.2 88.7 37.1 49.8; 69.8 100 45.5 64.0)
     H-JEPA, length loss top level (companion project) & 64 & 89 & 37 & 50 & 41 & -- \\
-    H-JEPA, \resid\ + length loss top level & 70 & 100 & 46 & 64 & 47 & -- \\
+    \rlh\ & 70 & 100 & 46 & 64 & 47 & -- \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -41,13 +41,20 @@ I use these logged CPU runs only to describe the planner, and I do not use them 
 Scene, Reacher and the far goals use one training seed.
 The single-level models use three training seeds in FourRoom and Cube, and one training seed elsewhere.
 The causal tests use one planner seed.
-Two of the nine residual runs in FourRoom stopped after 47 and 49 of their 50 tasks, and I score them on the tasks that they finished.
+Two of the nine \resid\ runs in FourRoom stopped after 47 and 49 of their 50 tasks, and I score them on the tasks that they finished.
+Under CEM (Section~\ref{sec:cem}), one \resid\ run in FourRoom stopped after 10 of its 50 tasks, and I score it on these tasks.
+% The next three sentences hold details that left Section 5.1 of the main text in the author's rewrite of 22 Dec.
+The shares of reversed plans of Section~\ref{sec:props} are from the AntMaze planning logs (training seed 42, 50 tasks per model).
+Paired by task, the difference between \resid\ and \plain\ in this share is $-7$ points (95\% confidence interval $-11$ to $-3$).
+In Figure~\ref{fig:properties}a, there is one line per training seed (Scene has one seed).
 
 \paragraph{Task of Figure~\ref{fig:failures}.}
 For each task, I compute the share of its plans that contain a move through a wall and the share of its plans that lose progress toward the goal.
 The score of a task is the smaller of these two shares (for Task 35, 55\% and 35\% of its 31 plans), and I took the task with the largest score among the tasks that \plain\ fails.
 My first rule took only the tasks that \plain\ fails and \resid\ solves, and it gave no task with a move through a wall. I thus extended the candidates after the scan.
 Neither model solves the chosen task.
+Over the 50 AntMaze tasks (training seed 42), 2.3\% of the plans of \plain\ (35 of 1,550) contain a move through a wall and 5.2\% lose progress. Both occur only in the 25 tasks that \plain\ fails.
+A linear read-out places the imagined states of the figure on the map.
 The median error of the read-out on this task is 1.28 m, which is the largest of all tasks (the median over tasks is 0.33 m). The deepest move is 1.99 m inside the wall.
 
 \subsection{Open-Loop Error of the Two Models}
@@ -56,7 +63,7 @@ The median error of the read-out on this task is 1.28 m, which is the largest of
 \begin{figure*}[t]
   \begin{minipage}[c]{0.66\textwidth}\includegraphics[width=\linewidth]{figures/error_growth.pdf}\end{minipage}\hfill
   \begin{minipage}[c]{0.32\textwidth}
-  \caption{\textbf{The residual model does not predict more accurately than the plain model.} The y-axis is the open-loop error of the top level, divided by the error of predicting no change (lower is better). Orange denotes \plain\ and blue denotes \resid, with one line per training seed.}
+  \caption{\textbf{\resid\ does not predict more accurately than \plain.} The y-axis is the open-loop error of the top level, divided by the error of predicting no change (lower is better). Orange denotes \plain\ and blue denotes \resid, with one line per training seed.}
   \label{fig:errgrowth}
   \end{minipage}
 \end{figure*}
@@ -81,18 +88,18 @@ This appendix gives the settings and the checks of the methods that I compare wi
     \midrule
     % BEGIN-remedies_rows_full
     \plain & 42.0 (50/38/38) & 67.3 (64/68/70) & 37.3 (44/32/36) & 44.7 (40/48/46) & 49.3 (48/52/48) & 97.3 (96/100/96) \\
-    \plain\ + AWM & 52.0 (50/50/56) & 63.3 (58/64/68) & 40.7 (40/38/44) & 48.0 (46/56/42) & 44.0 (42/48/42) & n.f. \\
+    \plain\ + AWM & 52.0 (50/50/56) & 63.3 (58/64/68) & 40.7 (40/38/44) & 48.0 (46/56/42) & 44.0 (42/48/42) & 100.0 (100/100/100) \\
     \plain\ + ACID & 47.3 (40/56/46) & 66.0 (70/60/68) & 44.0 (48/38/46) & 49.3 (54/46/48) & 47.3 (48/46/48) & 98.7 (98/100/98) \\
-    \plain\ + GRASP & 26.0 (30/28/20)$^{\ddagger}$ & 27.3 (28/26/28) & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & n.f. \\
+    \plain\ + GRASP & 26.0 (30/28/20)$^{\ddagger}$ & 27.3 (28/26/28) & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & 96.7 (96/98/96) \\
     \plain\ + Skill-JEPA & 35.3 (42/30/34) & 88.7 (88/84/94) & 54.0 (52/52/58) & 66.0 (72/64/62) & 47.3 (50/46/46) & n.f. \\
     \midrule
     \resid\ (ours) & 51.3 (46/52/56) & 98.7 (98/98/100) & 45.3 (44/40/52) & 53.3 (52/48/60) & 42.0 (36/42/48) & 100.0 (100/100/100) \\
-    \resid\ + length loss & 72.7 (80/66/72) & 100.0 (100/100/100) & 43.3 (44/42/44) & 64.0 (62/58/72) & 46.7 (38/46/56) & -- \\
+    \rlh & 72.7 (80/66/72) & 100.0 (100/100/100) & 43.3 (44/42/44) & 64.0 (62/58/72) & 46.7 (38/46/56) & -- \\
     \midrule
-    GRASP, 750 steps per call & -- & 27.3 (28/26/28) & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & -- \\
+    GRASP, 750 steps per call & -- & 27.3 (28/26/28) & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & 96.7 (96/98/96) \\
     GRASP, 150 steps per call & 26.0 (30/28/20) & -- & -- & 27.3 (34/30/18) & 49.3 (56/44/48) & -- \\
     Skill-JEPA, box of the prior & -- & -- & 57.3 (60/58/54) & 72.0 (72/70/74) & 52.0 (48/54/54) & -- \\
-    \plain, final code (check) & 41.0 (44/38)$^{(2)}$$^{\dagger}$ & -- & 38.0 (44/34/36) & 46.0 (44/46/48) & 49.3 (54/48/46) & 98.0 (96/100/98) \\
+    \plain, final code (check) & 43.3 (48/44/38)$^{\dagger}$ & -- & 38.0 (44/34/36) & 46.0 (44/46/48) & 49.3 (54/48/46) & 98.0 (96/100/98) \\
     % END-remedies_rows_full
     \bottomrule
   \end{tabular}}
@@ -100,7 +107,7 @@ This appendix gives the settings and the checks of the methods that I compare wi
 
 \begin{table}[t]
   \centering\footnotesize\setlength{\tabcolsep}{4pt}
-  \caption{\textbf{Tasks solved (\%) at far goals with each published remedy.} The goals are three doors from the start in FourRoom and five maze cells from the start in AntMaze (50 tasks, training seed 42). The values of the three planner seeds 42/43/44 are in brackets. n.f.\ denotes a run that has not finished. GRASP was not run at far goals, as one planning call of GRASP takes 10 to 12 times as long as one call of the gradient planner. The rows of \plain, \resid\ and \resid\ + length loss were measured between 2 and 5 December, and the rows of the remedies were measured on 22 December with the final code. As a check, the last row evaluates \plain\ again with the final code at five cells in AntMaze.}
+  \caption{\textbf{Tasks solved (\%) at far goals with each published remedy.} The goals are three doors from the start in FourRoom and five maze cells from the start in AntMaze (50 tasks, training seed 42). The values of the three planner seeds 42/43/44 are in brackets. GRASP was not run at far goals, as one planning call of GRASP takes 10 to 12 times as long as one call of the gradient planner. The rows of \plain, \resid\ and \rlh\ were measured between 2 and 5 December, and the rows of the remedies were measured on 22 December with the final code. As a check, the last row evaluates \plain\ again with the final code at five cells in AntMaze.}
   \label{tab:remediesfar}
   \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
   \begin{tabular}{lcc}
@@ -109,15 +116,15 @@ This appendix gives the settings and the checks of the methods that I compare wi
     \midrule
     % BEGIN-remedies_far_rows
     \plain & 1.3 (2/2/0) & 8.7 (8/10/8) \\
-    \plain\ + AWM & n.f. & 18.7 (18/20/18) \\
+    \plain\ + AWM & 0.0 (0/0/0) & 18.7 (18/20/18) \\
     \plain\ + ACID & 0.7 (0/0/2) & 14.7 (14/16/14) \\
     \plain\ + GRASP & not run & not run \\
     \plain\ + Skill-JEPA & 2.0 (0/2/4) & 7.3 (10/4/8) \\
     \midrule
     \resid\ (ours) & 24.0 (22/28/22) & 5.3 (6/4/6) \\
-    \resid\ + length loss & 68.0 (74/60/70) & 28.7 (32/30/24) \\
+    \rlh & 68.0 (74/60/70) & 28.7 (32/30/24) \\
     \midrule
-    \plain, final code (check) & not run & n.f. \\
+    \plain, final code (check) & not run & 12.7 (8/16/14) \\
     % END-remedies_far_rows
     \bottomrule
   \end{tabular}}
@@ -170,6 +177,56 @@ In the runs of \plain, the top level plans 31 times per task in AntMaze, 19 time
 Eight auditor agents compared the four implementations with the papers and, for AWM and GRASP, with the authors' code.
 They found two avoidable differences, which are the learning-rate schedule of AWM and the step budget of GRASP, and I corrected both before the reported runs.
 As a further check, I evaluate \plain\ again with the final code and with every remedy switched off (the last row of Table~\ref{tab:remediesfull}).
+% FIVE-CELL-CONTROL (finished at 20:32 on 22 Dec)
+I run the same check at five cells in AntMaze, as the rows of \plain, \resid\ and \rlh\ at far goals were measured in early December.
+This run of \plain\ solves 12.7\% of the tasks, compared with 8.7\% in the run of 2 December, and 140 of the 150 tasks have the same outcome in both runs (the last row of Table~\ref{tab:remediesfar}).
+I did not repeat this check for \resid\ and for \rlh.
+
+\subsection{Published Remedies on DROID}
+\label{app:droid}
+
+I also evaluate the four remedies on DROID \cite{khazatsky2024droid}, which holds recordings of a real robot arm.
+DROID has no simulator, meaning that a plan cannot be executed and no task can be solved.
+The planner thus plans once from the first frame of a recorded clip toward its last frame, and I compare this plan with the recorded actions (16 clips, training seed 42, planner seeds 1/2/3).
+The end distance is the absolute difference between the summed planned actions and the summed recorded actions, added over the seven action dimensions.
+The Fr\'echet fidelity of the H-JEPA paper \cite{zhang2026hjepa} compares the planned path of the hand with the recorded path. It is 0\% for an arm that does not move and 100\% for the recorded path.
+The settings of each remedy are those of the simulated environments, and the file \texttt{docs/baselines\_differences\_dec22.md} lists the differences that DROID forces.
+
+AWM, ACID and GRASP each give a higher end distance than \plain\ (3.039, 3.103 and 3.055, compared with 3.005 in Table~\ref{tab:remediesdroid}).
+Skill-JEPA (2.890), \resid\ (2.858) and \rlh\ (2.829) each give a lower end distance than \plain.
+On the Fr\'echet fidelity, AWM (40.8\%) and \resid\ (40.3\%) are the highest, and ACID (36.7\%) and GRASP (37.0\%) are below \plain\ (38.8\%).
+Note that the inverse dynamics model of ACID is weak on DROID. Its held-out error is 0.64 of the error of predicting the mean, compared with 0.005 to 0.26 in the simulated environments.
+However, I do not claim an order of the methods on DROID, for three reasons.
+Firstly, the plan of a clip depends on the type of device that computes it. With the final code, \plain\ gives the stored plans again on an A100 GPU, whereas its end distance is 2.999 on an H200 GPU and 2.952 on CPU nodes (the check rows of the table).
+Secondly, the end distance of \plain\ alone ranges from 2.81 to 3.31 over the three planner seeds.
+Thirdly, over six training seeds, the end distance of \resid\ minus that of \plain\ is $-0.188$, and its 95\% paired $t$ interval ($-0.417$ to $+0.040$) includes 0.
+
+\begin{table*}[!htb]
+  \centering\footnotesize\setlength{\tabcolsep}{5pt}
+  \caption{\textbf{End distance and Fr\'echet fidelity on DROID with each published remedy.} 16 clips, training seed 42. The values of the planner seeds 1/2/3 are in brackets. The end distance is the mean over the planner seeds, and a lower value is better. The Fr\'echet fidelity is the median over the planner seeds, and a higher value is better. The column ``Device'' gives the type of device that computed the plans. The rows below the second line are checks, which evaluate a model again on another type of device.}
+  \label{tab:remediesdroid}
+  \begin{tabular}{llcc}
+    \toprule
+    Top level & Device & End distance & Fr\'echet fidelity (\%) \\
+    \midrule
+    % BEGIN-droid_rows
+    \plain & A100 & 3.005 (3.31/2.90/2.81) & 38.8 (39.5/38.8/38.7) \\
+    \plain\ + AWM & H200 & 3.039 (3.09/2.96/3.07) & 40.8 (38.9/40.8/40.8) \\
+    \plain\ + ACID & A100 & 3.103 (3.36/2.92/3.02) & 36.7 (40.5/34.9/36.7) \\
+    \plain\ + GRASP & A100 & 3.055 (3.34/3.02/2.81) & 37.0 (38.9/37.0/34.7) \\
+    \plain\ + Skill-JEPA & L40S & 2.890 (2.79/2.93/2.94) & 39.5 (42.2/39.5/38.6) \\
+    \midrule
+    \resid\ (ours) & L40S & 2.858 (2.98/2.88/2.72) & 40.3 (42.1/40.3/39.4) \\
+    \rlh & L40S & 2.829 (2.86/2.81/2.82) & 38.8 (38.8/42.0/36.6) \\
+    \midrule
+    \plain\ (check) & H200 & 2.999 (3.27/2.99/2.74) & 36.9 (38.6/36.8/36.9) \\
+    \plain\ (check) & CPU & 2.952 (2.90/3.00/2.95) & 37.3 (37.3/37.1/37.9) \\
+    \resid\ (check) & CPU & 2.650 (2.56/2.72/2.67) & 40.4 (39.1/41.8/40.4) \\
+    \rlh\ (check) & A100 & 2.833 (2.86/2.81/2.83) & 38.6 (38.6/41.2/37.1) \\
+    % END-droid_rows
+    \bottomrule
+  \end{tabular}
+\end{table*}
 
 \subsection{Push-T Baselines}
 
