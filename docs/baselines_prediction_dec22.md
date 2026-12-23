@@ -141,3 +141,5 @@ The five environments of Predictions 1, 3 and 4 have finished for all four basel
 Far goals in AntMaze (five cells). I filed no prediction for this setting. AWM solves 18.7 and ACID solves 14.7 there, compared with 8.7 for plain, 5.3 for the residual predictor and 28.7 for the residual predictor with the length loss. Skill-JEPA solves 7.3. The values of plain, of the residual predictor and of the combination are from 2 and 3 December, thus I evaluate plain again with the final code at five cells as a control. This control has not finished.
 
 Three of the eight predictions hold in full (1, 3 and 7 for the baselines that ran), three fail (2, 4 and 5), and two are open in part (6 and 8).
+
+Correction to the outcome of Prediction 6 (20:16 EST on 22 Dec). Rule 2 of the addendum of 13:56 says that a value from Cloud Bursting is compared with the value of plain that was measured on Cloud Bursting with the final code. This value is 98.0 in Reacher, and the 97.3 that I wrote above is the value of plain from December. ACID (98.7) is thus 0.7 points above plain. The outcome does not change.
