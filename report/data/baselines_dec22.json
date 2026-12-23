@@ -304,10 +304,11 @@
    "fourroom3": {
     "name": "FourRoom, three doors",
     "per_planner_seed": {
+     "43": 0.0,
      "44": 0.0
     },
     "mean": 0.0,
-    "n": 1,
+    "n": 2,
     "path": "fourroom_l2o_fixed2_awm_fd2/cpu_c3",
     "cluster": "torch",
     "mark": "",
@@ -1574,6 +1575,28 @@
       }
      }
     ]
+   }
+  },
+  "far": {
+   "fourroom3": {
+    "name": "FourRoom, three doors",
+    "per_planner_seed": {},
+    "mean": null,
+    "n": 0,
+    "path": null,
+    "cluster": null,
+    "mark": "",
+    "not_run": true
+   },
+   "ant5": {
+    "name": "AntMaze, five cells",
+    "per_planner_seed": {},
+    "mean": null,
+    "n": 0,
+    "path": "l2o_fixed2_fd2/ant_l2_seg_d5_b22plain",
+    "cluster": null,
+    "mark": "",
+    "not_run": false
    }
   }
  }

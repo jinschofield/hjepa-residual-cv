@@ -66,14 +66,18 @@ for key, label, cands, in_main in ROWS:
 FAR = [("fourroom3", "fourroom_", "FourRoom, three doors", "cpu_c3"), ("ant5", "", "AntMaze, five cells", "ant_l2_seg_d5")]
 FAR_ROWS = [("plain", lambda p, t: f"{p}l2o_fixed2_fd2/{t}"), ("awm", lambda p, t: f"{p}l2o_fixed2_awm_fd2/{t}"), ("acid", lambda p, t: f"{p}l2o_fixed2_fd2/{t}_acid"),
             ("grasp", None), ("skill", lambda p, t: f"{p}l2o_fixed2_skill_fd2/{t}"), ("resid", lambda p, t: f"{p}l2o_fact_fixed2_resid_fd2/{t}"),
-            ("both", lambda p, t: f"{p}l2o_fact_uni_resid_fd2/{t}")]
+            ("both", lambda p, t: f"{p}l2o_fact_uni_resid_fd2/{t}"),
+            # control (22 Dec, 19:31): the plain model with the final code at five cells in AntMaze, under its own tag.  The plain, residual and
+            # combined rows at five cells are from 2 and 3 Dec, and the control tests whether the final code reproduces the plain row.  No such
+            # control was run at three doors in FourRoom.
+            ("plainchk", lambda p, t: (f"{p}l2o_fixed2_fd2/{t}_b22plain" if p == "" else None))]
 for key, path in FAR_ROWS:
     out[key]["far"] = {}
     for e, p, name, tag in FAR:
         rel = path(p, tag) if path else None
         vals = read(H, rel) if rel else {}
         out[key]["far"][e] = {"name": name, "per_planner_seed": vals, "mean": (round(sum(vals.values()) / len(vals), 1) if vals else None), "n": len(vals),
-                              "path": rel, "cluster": ("torch" if vals else None), "mark": "", "not_run": path is None}
+                              "path": rel, "cluster": ("torch" if vals else None), "mark": "", "not_run": rel is None}
 here = os.path.dirname(os.path.abspath(__file__))
 json.dump(out, open(os.path.join(here, "..", "data", "baselines_dec22.json"), "w"), indent=1)
 print("far goals:   " + "".join("%-30s" % n for _, _, n, _ in FAR))
@@ -122,11 +126,11 @@ if "--tex" in sys.argv:
         for e, _, _, _ in FAR:
             c = out[key]["far"][e]
             cs.append("not run" if c["not_run"] else ("%.1f (%s)" % (c["mean"], "/".join(str(int(x)) for x in c["per_planner_seed"].values())) if c["n"] == 3 else "n.f."))
-        if key == "resid": far.append(r"    \midrule")
+        if key in ("resid", "plainchk"): far.append(r"    \midrule")
         far.append("    %s & %s \\\\" % (out[key]["label"], " & ".join(cs)))
     open(os.path.join(tdir, "remedies_far_rows.tex"), "w").write("\n".join(far) + "\n")
     print("wrote tables/remedies_rows.tex and tables/remedies_rows_full.tex")
-    which = [("main.tex", "remedies_rows", short)] + ([] if "--main-only" in sys.argv else [("appendix.tex", "remedies_rows_full", full)])
+    which = [("main.tex", "remedies_rows", short)] + ([] if "--main-only" in sys.argv else [("appendix.tex", "remedies_rows_full", full), ("appendix.tex", "remedies_far_rows", far)])
     for fname, name, rows in which:
         mt = os.path.join(here, "..", fname); m = open(mt).read()
         b, e_ = "%% BEGIN-%s\n" % name, "%% END-%s\n" % name
