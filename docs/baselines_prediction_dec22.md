@@ -108,3 +108,17 @@ Compute. The administrators are draining the A100 nodes of Torch for security pa
 Some AntMaze evaluations wait in the queue of Torch and will also run on Cloud Bursting, as I do not know which queue is faster tonight. No AntMaze evaluation of a remedy has saved a task at this time (task files on Torch: 0 for ACID, GRASP and the plain check, 0 for AWM and Skill-JEPA; nothing has run on Cloud Bursting).
 
 Rule. If a cell finishes on both clusters, the table reports the value from Torch, as Torch holds the reference rows. The value from Cloud Bursting is then given in the notes of `jobs/06_results/remedies/` and is not used in any mean. If a cell finishes on Cloud Bursting only, the table reports that value with the mark for Cloud Bursting.
+
+## Addendum, 18:57 EST on 22 Dec: the baselines on DROID, filed before any DROID run of a baseline
+
+The author asked at about 18:52 EST for the four baselines on DROID, such that the end distance and the Fréchet fidelity can be compared. No DROID run of a baseline exists at this time, and no code path of a baseline has been run on DROID.
+
+Setting. The offline DROID evaluation of the companion project: 16 evaluation clips, config `droid_l2`, planner seeds 1/2/3, training seed 42. Each baseline is applied to the plain DROID model `droid_l2o_fixed3_idm` (twin `_fd3`), with the settings that this file gives for the simulated environments. The perturbation scales of AWM are those of the manipulation family (0.05 for the state and 0.02 for the action). The reference rows are the existing DROID evaluations of the plain model, of the residual model (`droid_l2o_fact_fixed3_resid_idm`) and of the residual model with the length loss (`droid_l2o_fact_uni_resid_idm`).
+
+Measures. The end distance over all seven action dimensions (lower is better), which the companion project fixed as its DROID measure, and the Fréchet fidelity of the H-JEPA paper (higher is better).
+
+Which baselines can finish. ACID and GRASP change only the planner, so their runs need one fitted inverse model (ACID) and the evaluations. AWM and Skill-JEPA need a training run on DROID. A baseline whose runs do not finish before the report is frozen (22:30 EST) is reported as not run on DROID.
+
+Prediction 8. On DROID, each baseline changes the mean end distance of plain by less than 0.10 in either direction. This is the threshold of the DROID predictions of the companion project (16 Dec), where no learned distance changed the end distance of plain by 0.10 or more.
+
+Note on the far goals of AntMaze. At about 18:15 EST the author approved far-goal runs of AWM, ACID and Skill-JEPA at five cells in AntMaze (config `ant_l2_seg_d5`). I submitted them without a filed prediction. Prediction 7 covers the far goals of FourRoom only.
