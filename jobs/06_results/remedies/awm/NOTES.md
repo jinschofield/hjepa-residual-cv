@@ -56,4 +56,4 @@ Measured radii on the training cache (first minibatch, fixed; files `eps_<name>.
 First 2,000 steps on the GPU (adversarial prediction loss against the unperturbed one): AntMaze 0.255 against 0.116, FourRoom 0.088 against 0.018, Push-T 0.038 against 0.022. Step time 35 to 49 ms with three processes on one GPU, so one epoch takes about 45 to 60 minutes. The trainings should end at about 14:15, and the evaluations start after them.
 
 Results will be at `/scratch/js16012/hjepa_home/results/<plain>_awm_fd2/<env>_l2_seg/p4{2,3,4}/metrics.yaml`, with <plain> = l2o_fixed2 (ant), fourroom_l2o_fixed2, pusht_l2o_fixed2, cube_l2o_fixed2, scene_l2o_fixed2.
-Not done: the evaluations (queued), a keep share measurement of the fine-tuned models (prediction 1 of the filed predictions mentions it), and a fine-tune control without the perturbation.
+Not done: the evaluations (queued), a kept share measurement of the fine-tuned models (prediction 1 of the filed predictions mentions it), and a fine-tune control without the perturbation.

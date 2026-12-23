@@ -126,7 +126,7 @@ The further results are the following.
 - A single-level world model with no hierarchy also solves more tasks with the residual predictor in four of the six environments. The share of tasks solved rises from 15 to 65 in FourRoom, from 21 to 50 in Cube, from 37 to 50 in Push-T and from 23 to 30 in AntMaze (Section 6.3, training seed 42, and the first two rows of Table 1). Scene is about the same (45 to 48), and the residual predictor does not help in Reacher at the hard tolerance.
 - At far goals, the residual predictor is one of two components of a combined method, and the other component is the length loss of my Deep Learning project (Section 6.2, Figure 6b, training seed 42). At three doors in FourRoom, plain solves 1.3, the length loss alone 0.7, residual alone 24 and both together 68. At five cells in AntMaze, these values are 8.7, 4.7, 5.3 and 28.7.
 - A residual lower level does not add to a residual top level (extended appendix).
-- Section 8 compares the residual predictor with four published remedies that I apply to the plain top level, which are AWM, ACID, GRASP and Skill-JEPA. Figure 8 shows the tasks solved at standard goals (six panels) and at far goals (two panels). Table 2 and Table 3 in Appendix C.1 give the values of every planner seed. Table 4 in Appendix C gives the four remedies on DROID.
+- Section 8 compares the residual predictor with four published remedies that I apply to the plain top level, which are AWM, ACID, GRASP and Skill-JEPA. Figure 8 shows the tasks solved at standard goals (six panels) and at far goals (two panels). Table 2 and Table 3 in Appendix C give the values of every planner seed. Table 4 in Appendix C gives the four remedies on DROID.
 
 ## Why does it help?
 

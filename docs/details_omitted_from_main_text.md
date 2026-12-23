@@ -46,7 +46,7 @@ The following statements of the abstract are now made only in the sections that 
 
 The following details belong to Section 3 (Problem: Model Exploitation at the Top Level).
 
-- Keep share test. In this test no model is trained and no plan is made, and the data are validation windows (`collapse_dec10.py`).
+- Kept share test. In this test no model is trained and no plan is made, and the data are validation windows (`collapse_dec10.py`).
 - Three-level plain model (training seed 42). In AntMaze, level 3 keeps 7% of the off-data change against 42% for level 2.
 - Fidelity on real pairs. The script is `forward_share_truth_dec10.py`. Pooled over pairs, in all four environments and all three training seeds, the real share is 0.40 to 0.80 in latent space. plain and residual both match it within 0.03 in every run (aside from Cube, plain, seed 42: 0.04).
 - Unreachable subgoals in the planning logs of plain (AntMaze, training seed 42). Of the chosen latent actions, 99% lie beyond the 95th percentile of the nearest-neighbor distances between the latent actions of the training data. In 98% of planning steps, the chosen plan has a lower imagined cost under the model than two alternatives: (1) the same plan snapped to real latent actions, and (2) 64 plans of real latent actions.
@@ -59,9 +59,9 @@ The following details belong to Section 3 (Problem: Model Exploitation at the To
 The following details belong to Section 5 (Method: The Residual Predictor).
 
 - Caption of Figure 5. The script of panel (a) is `diag_anchor_k.py` (its curves are stored in `report/data/anchor_k_<env>.json`), and the script of panel (b) is `diag_why.py`. Panel (a) shows the full curve over the scale $k$, namely the median imagined move for a latent action scaled to $k$ times its distance from the mean, divided by the median move for the unscaled latent action. The extra move is the value at $k = 4$, where the latent action is scaled to four times its distance from the mean. The dotted line denotes no extra move.
-- Keep share at push 0.1 by training seed. In AntMaze, the keep share of residual (81% in the main text) is 83.5%, 83.6% and 77.1% at the three training seeds.
+- Kept share at push 0.1 by training seed. In AntMaze, the kept share of residual (81% in the main text) is 83.5%, 83.6% and 77.1% at the three training seeds.
 - Residual predictor on real pairs. residual matches the real dynamics as plain does (AntMaze: 60% for the model and 60% for the real dynamics). Off the data, the residual predictor keeps more than the real dynamics keep on the data.
-- Keep share at push 0.25 (Figure 5b). The keep share of plain is 0.23 (AntMaze), 0.31 (FourRoom), 0.28 (Push-T), 0.12 (Cube) and 0.65 (Scene). For residual it is 0.79, 0.87, 0.91, 0.75 and 0.99.
+- Kept share at push 0.25 (Figure 5b). The kept share of plain is 0.23 (AntMaze), 0.31 (FourRoom), 0.28 (Push-T), 0.12 (Cube) and 0.65 (Scene). For residual it is 0.79, 0.87, 0.91, 0.75 and 0.99.
 - Extra move by environment (the values at $k = 4$ in Figure 5a, as the mean over the training seeds). For plain, the extra move is 1.56 (AntMaze), 1.44 (FourRoom), 1.53 (Push-T), 1.38 (Cube) and 2.59 (Scene). For residual, it is 0.80, 0.57, 0.76, 0.58 and 0.37.
 - Reversed plans paired by task (AntMaze, training seed 42). Fewer plans reverse with residual in 35 of 50 tasks. My reading is that a plan that keeps the change that the agent has already made stays consistent with the position of the agent.
 - Logged CPU runs of the reversed-plan measure (AntMaze, training seed 42). Note that in these logged CPU runs, plain solves 21 of 50 tasks and residual 25, whereas the GPU evaluations of the same models and seeds give 50% and 46%. Thus I use these runs to describe the planner, and not to compare success.

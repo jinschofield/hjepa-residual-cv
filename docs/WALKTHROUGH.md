@@ -90,7 +90,7 @@ All results compare the plain and the residual model at the same held length.
 Paths without a folder are relative to `jobs/`.
 
 1. **Tasks solved (6.1, Figure 6a, and Table 1 in Appendix B).** `eval.py` with the `*_l2_seg` configs. Jobs: `scripts/slurm_nyu/eval_with_twin.sbatch`, `06_results/cpu_eval*.sbatch`. Result: `metrics.yaml`, key `success_rate`.
-2. **Keep share of an off-data change (3, 5.1, Figure 2).**
+2. **Kept share of an off-data change (3, 5.1, Figure 2).**
    - `04_problem/collapse_dec10.py` pushes a real state a tenth of the way toward a far real state and measures the share of the push that one step keeps, at levels 1, 2 and 3.
    - Table and verdict: `04_problem/collapse_dec10_table.py`, which reads `04_problem/collapse_dec10_<env>_{l1,up}.json`.
    - The prediction filed before the runs: `04_problem/collapse_prediction_dec10.md`.

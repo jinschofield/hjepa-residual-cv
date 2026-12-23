@@ -8,8 +8,8 @@ The extended appendix and the long Agent Log are parts of the extended report (`
 | Folder | What it produces |
 |---|---|
 | `00_setup/` | Data download and conversion, environment checks, the code bundle for Cloud Bursting, and the check of the rendering bug in the Agent Log (Appendix A.2) |
-| `04_problem/` | Section 3: the keep share of an off-data change (Figure 2), the share kept on real pairs, and the planning logs |
-| `05_method/` | Sections 3 and 5: the extra move of a scaled latent action (Figure 5a) and the keep share at push 0.25 (Figure 5b). Section 7.2 and Appendix B.1: the open-loop error (Figure 9) |
+| `04_problem/` | Section 3: the kept share of an off-data change (Figure 2), the share kept on real pairs, and the planning logs |
+| `05_method/` | Sections 3 and 5: the extra move of a scaled latent action (Figure 5a) and the kept share at push 0.25 (Figure 5b). Section 7.2 and Appendix B.1: the open-loop error (Figure 9) |
 | `06_results/` | Section 6: training and evaluation of plain and residual (Figure 6, and Table 1 in Appendix B), single-level models and far goals. Section 8: the four published remedies (`remedies/`, Figure 8, and Tables 2 and 3 in Appendix C.1) and other planners on Push-T (Appendix C.2). Extended appendix: the residual lower level and the comparison of compute |
 | `07_mechanism/` | Section 7: the causal tests (Figure 7), CEM and the transplant test. Extended appendix: the values of CEM by training seed, the table of the transplant test, and the properties against success. Long Agent Log: the earlier tests |
 | `08_learned_distance/` | Extended appendix: the exploitation gap, QRL and T2G heads, and the residual-only model with a learned distance |
