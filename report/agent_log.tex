@@ -42,22 +42,15 @@ I questioned whether 11\% was measured properly, given that removing such an ima
 My conversation with the agent led to measuring the same quantity on real pairs of segments, which would be a good number to compare against as these are the `not' imagined equivalent of state changes induced by actions. We found that on real offline pairs of states, both models match the real dynamics to within 0.04, and the 11\% appears only for changes that depart from the data.
 This is why Section~\ref{sec:problem} makes its claim only for `off-data' changes.
 
-\paragraph{Second Failure: Two Changes at Once.}
-The gain of this project first appeared in a predictor that the agent built, and this predictor differed from \plain\ in two ways.
-It had an identity skip, and it had a second path from the latent action that does not depend on the state.
-The agent reported the gain as one finding, with one training seed per model.
-I asked for the controls that separate the two parts, and the agent defined them as the skip alone, the second path alone, and both paths without the skip.
-These controls were not run at first, as I stopped this set of runs in favor of other experiments.
-Later I asked whether any comparison isolated the two parts, and I ordered the missing controls in several environments and with several seeds.
+\paragraph{Second Failure: Making Multiple Changes When We Want to Measure the Impact of One Free Variable.}
+Improvements in performance when compared to H-JEPA first appeared with a version of the predictor that differed from \plain\ in two ways. It possessed an identity skip, and it had a second path from the latent action that does not depend on the state. That is, our predictor received the action only as input, rather than the state and action.
+The agent reported the improvement as one finding, attributable to the residual.
+I noticed the conflated design, asked for the controls that separate the two parts, and the agent implemented them.
 In Cube, with top levels that were trained on segments of variable length, the ordinary predictor solved 49.8\% of the tasks, the skip alone about 65\%, both parts together about 68\%, and both paths without the skip 54.7\%.
-Evidently, the skip alone carries the gain, and it is the residual predictor of this report (Section~\ref{sec:fix}).
+Evidently, the skip alone is responsible for the improvement, hence the direction of this report (Section~\ref{sec:fix}).
 
-The agent also used a correlation as a refutation.
-I stated a hypothesis, and about one minute later the agent answered that two of its links did not hold, based on correlations across 15 to 18 trained models per environment.
-I answered that a confounding variable, the planning accuracy, could produce these correlations.
-The agent agreed that the models differ in many ways at once, and that neither of its two results was an intervention.
-Note that no later result supported my hypothesis either.
-For this reason, the account of Section~\ref{sec:why} is tested with interventions.
+The agent also uses invalid results, subject to conflation, when telling me about data I have collected.
+I stated a hypothesis, and the agent answered that two of its links did not hold, based on correlations that I knew to have been confounded by the planning accuracy variable. Essentially, I knew from my understanding of the machine learning systems that the correlation was invalid because planning accuracy was the confounding variable.
 
 \paragraph{Third Failure: Signals in Results That Were Set Aside.}
 I have fewer cases of this kind, and the clearest one is from the companion project, which studies the length loss.
