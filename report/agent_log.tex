@@ -28,24 +28,19 @@ I set the initial research question(s), created hypotheses, decided on controls 
 I rewrote or edited each section of the main text by hand. The agent repaired typos. As this work was also done as part of my standard PhD research, I also gave weekly reports and presentations about my work as it progressed within my lab. There were many ideas that I explored prior to that described in this report, all of which resulted in weak or no research `signal'.
 
 \subsection{Where the Agent Failed}
-The repository holds the full list of the failures and the checks (\texttt{report/\allowbreak agent\_log\_full.tex}).
-Here I explain the failures that shaped this report, and I group them by what went wrong.
-The first four groups are approaches that the agent got wrong, and the fifth group holds the bugs that it introduced and the false statements that it made with confidence.
 
 \paragraph{First Failure: Explanations Before Tests.}
-When the residual predictor first worked, the agent wrote on a slide that it helps because it only adds a small change to the state, such that an off-data latent action cannot produce false progress.
-I did not accept this account, as nothing in the residual model prevents a large change for a latent action that is off the data.
-I asked for the actual reason, and for a causal test that works in every environment and that matches the stated mechanism.
-The agent then designed the interventions of Section~\ref{sec:causal}.
-Its own account at that time was that the imagined values that the copy keeps cause the gain of \resid\ over \plain.
-I find that this account alone did not hold. Erasing these values removes 41\% of this gain in FourRoom, whereas blocking the gradient route removes 76\% (Figure~\ref{fig:causal}).
+When the residual predictor first worked, the agent wrote that it helps because it only adds a small change to the state, such that an off-data latent action cannot produce false progress.
+I find that agents in general are prone to this sort of post hoc explanation of something without conducting some causal test that observes the counterfactual. I had `alarm bells' when descriptions like this would appear, especially as my understanding of the architecture made me think that nothing in the residual model particularly prevents a large change for a latent action that is off the data.
+Brainstorming with the agent, I iterated through several versions of causal interventions that might reveal whether or not this conclusion was true and then eventually the interventions of Section~\ref{sec:causal} were implemented and settled upon.
+The incorrect initial claim of the model at that time was that the imagined states that the copy module preserves cause the gain of \resid\ over \plain.
+The causal test found that this did not hold alone, or at least was not the strongest. Erasing the copy of the imagined states removes 41\% of this gain in FourRoom, whereas blocking the gradient route removes 76\% (Figure~\ref{fig:causal}).
 
-A second case is a number without a reference value.
-The agent reported that the plain model forgets its state, as only 11\% of a small change survives one step.
-I questioned whether 11\% is wrong at all, given that removing such a change could be the correct behavior for some actions.
-The agent then proposed to measure the same quantity on real pairs of segments.
-On real pairs, both models match the real dynamics to within 0.04, and the 11\% appears only for changes that leave the data.
-This is why Section~\ref{sec:problem} makes its claim only for off-data changes.
+A second case is hallucinations where the agent provides a statistic without a properly defined reference value.
+The agent reported that the plain model forgets its state, as only 11\% of a small change is preserved after one action step.
+I questioned whether 11\% was measured properly, given that removing such an imagined change could be the correct behavior for some actions (i.e.\ for a very unrealistic state).
+My conversation with the agent led to measuring the same quantity on real pairs of segments, which would be a good number to compare against as these are the `not' imagined equivalent of state changes induced by actions. We found that on real offline pairs of states, both models match the real dynamics to within 0.04, and the 11\% appears only for changes that depart from the data.
+This is why Section~\ref{sec:problem} makes its claim only for `off-data' changes.
 
 \paragraph{Second Failure: Two Changes at Once.}
 The gain of this project first appeared in a predictor that the agent built, and this predictor differed from \plain\ in two ways.
