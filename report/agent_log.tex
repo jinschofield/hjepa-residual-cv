@@ -52,17 +52,15 @@ Evidently, the skip alone is responsible for the improvement, hence the directio
 The agent also uses invalid results, subject to conflation, when telling me about data I have collected.
 I stated a hypothesis, and the agent answered that two of its links did not hold, based on correlations that I knew to have been confounded by the planning accuracy variable. Essentially, I knew from my understanding of the machine learning systems that the correlation was invalid because planning accuracy was the confounding variable.
 
-\paragraph{Third Failure: Signals in Results That Were Set Aside.}
-I have fewer cases of this kind, and the clearest one is from the companion project, which studies the length loss.
-The agent reported that an earlier finding, which is that the plans stop short of the goal, was absent.
-I remembered this finding from the real tasks, and I did not accept the report.
-The agent had measured on held-out windows that were cut to the length of the plan, where the goal is reachable by construction, and it wrote ``I tested an easier case and reported it as the answer''.
-On the real tasks, the first plan of \plain\ leaves 0.83 of the way in AntMaze and 0.77 in FourRoom, which is the second problem of Section~\ref{sec:far}.
+\paragraph{Third Failure: Poor Memory, Persistence, and Falsely Setting Aside Positive Results Because They Are Hidden Signals.}
+This was actually for research for the variable-length portion of this project, which is primarily for the final project for my other class but nonetheless was part of the research for this project as well tangentially. The agent reported that an earlier finding, which is that the plans stop short of the goal, was absent.
+I remembered this finding from earlier experiments being true rather than absent, which the agent seemed to have forgotten (essentially contradicting itself). The agent had reached its conclusion by measuring
+on held-out windows that were cut to the length of the plan, where by construction, the plan does not stop short, so the premise of its claim was invalid.
 
-In a second case, a Push-T result of the length loss looked like noise, with $-2.2$ points overall.
-I asked for a test of whether the models with our three changes solve more of the tasks with far goals in Push-T.
+In a second case, a Push-T result of a change looked like noise, with $-2.2$ points overall.
+I asked for a test of whether the models solve more of the tasks with far goals in Push-T.
 Split by goal distance, the result was $-7$ points on the near half of the tasks and $+3$ points on the far half.
-I then asked for goals that are farther than any that we had evaluated, which led to the far-goal tests of Section~\ref{sec:far}.
+I then asked for goals that are farther than any that we had evaluated, which led to the far-goal tests of Section~\ref{sec:far}. Thus, the agent can set premature limits for what it considers to be a positive signal and then be inflexible when a weak signal might actually be a hint of a stronger signal with a better posed experiment.
 
 \paragraph{Fourth Failure: Comparisons Judged by Matched Settings.}
 The agent ran LeWAM on the 50 Push-T tasks, where it solves 71\%.
