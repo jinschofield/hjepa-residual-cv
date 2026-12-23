@@ -77,7 +77,7 @@ The agent suggested training against the inverse-dynamics term of the H-JEPA aut
 Three bugs raised no error message.
 Firstly, the training seeds shared one data order and the task set-up of the evaluation was unseeded, such that the same model could differ by 12 points between two evaluations.
 Reviewer agents found this in an audit of all implementations, which I had ordered.
-Secondly, two of the published remedies first differed from their papers.
+Secondly, two of the published baselines first differed from their papers.
 AWM ran with a cosine schedule that the official code does not have, and GRASP ran with 150 steps per planning call, whereas the authors use 750.
 Auditor agents that were told not to read any success value (be blind in that sense) found both problems.
 Thirdly, in CPU evaluations of AntMaze, every chunk of tasks after the first rendered from a freed framebuffer, such that 1 of 45 tasks of these chunks was solved, compared with 23 of 45 on GPU.
@@ -108,11 +108,11 @@ I ensured we used three training seeds and three planner seeds where the compute
 I repeatedly dispersed armies of auditor agents that double-checked the validity of implementations, code, and presentations/reports, especially in case my own reviewing missed errors. I also ablated every change I possibly could that led to a meaningful decision, many of which did not end up in the final report. I paid special attention when doing unconventional things like needing to combine a baseline published metric with H-JEPA when it previously would not have been in a hierarchical model (I figured out of distribution changes like that might be places where agents were most likely to do strange things). Examples of other things like this are code measuring things like the `kept share', where we want a specific direction in which we are changing the initial state. Other examples are how we measure reaching subgoals, how we are measuring whether a plan has in fact reversed itself, how we implement the `erase' test where we snap latent states to real states, etc.
 
 \paragraph{Outputs That I Read Myself.}
-The agent wrote the script \texttt{scripts/hand\_checks.sh}, which prints six read-only checks, of which five concern the main comparison and one concerns the remedies.
+The agent wrote the script \texttt{scripts/hand\_checks.sh}, which prints six read-only checks, of which five concern the main comparison and one concerns the baselines.
 The agent ran it on the cluster, and I read its output and confirmed each check.
 In FourRoom at training seed 42, the training configs of \plain\ and \resid\ differ only in the name of the output model, and the launch line of \resid\ holds the two flags of the residual predictor.
 The residual predictor is one line of code, which returns the state plus the output of the network.
 The two interventions on the gradient route are two lines of code, one of which blocks the route and one of which adds it.
 The raw success values in FourRoom at training seed 42 are 64, 68 and 70 for \plain\ and 98, 98 and 100 for \resid.
 The evaluation configs of these two models at planner seed 42 differ only in the model that they load and in the output directory.
-The file that describes the four remedies and summarizes their settings was first committed before the oldest result file of a remedy on Torch, and its later commits delete no line.
+The file that describes the four baselines and summarizes their settings was first committed before the oldest result file of a baseline on Torch, and its later commits delete no line.

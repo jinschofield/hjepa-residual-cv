@@ -81,7 +81,7 @@ This appendix gives the settings and the checks of the methods that I compare wi
 
 \begin{table*}[t]
   \centering\footnotesize\setlength{\tabcolsep}{3.2pt}
-  \caption{\textbf{Tasks solved (\%) with each published remedy.} The values of the three planner seeds 42/43/44 are in brackets. The values of \plain\ and \resid\ differ from those of Table~\ref{tab:envs}, which are means over three training seeds. The rows below the second line are checks. Every value of the Reacher column was measured on the NYU Cloud Bursting cluster, and the other values were measured on the NYU Torch cluster, aside from the value with $\dagger$, which was measured on Cloud Bursting. $\ddagger$ denotes GRASP with 150 steps per planning call, and n.f.\ denotes a run that has not finished.}
+  \caption{\textbf{Tasks solved (\%) with each published baseline.} The values of the three planner seeds 42/43/44 are in brackets. The values of \plain\ and \resid\ differ from those of Table~\ref{tab:envs}, which are means over three training seeds. The rows below the second line are checks. Every value of the Reacher column was measured on the NYU Cloud Bursting cluster, and the other values were measured on the NYU Torch cluster, aside from the value with $\dagger$, which was measured on Cloud Bursting. $\ddagger$ denotes GRASP with 150 steps per planning call, and n.f.\ denotes a run that has not finished.}
   \label{tab:remediesfull}
   \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
   \begin{tabular}{lcccccc}
@@ -109,7 +109,7 @@ This appendix gives the settings and the checks of the methods that I compare wi
 
 \begin{table}[t]
   \centering\footnotesize\setlength{\tabcolsep}{4pt}
-  \caption{\textbf{Tasks solved (\%) at far goals with each published remedy.} The goals are three doors from the start in FourRoom and five maze cells from the start in AntMaze (50 tasks, training seed 42). The values of the three planner seeds 42/43/44 are in brackets. GRASP was not run at far goals, as one planning call of GRASP takes 10 to 12 times as long as one call of the gradient planner. The rows of \plain, \resid\ and \rlh\ were measured between 2 and 5 December, and the rows of the remedies were measured on 22 December with the final code. As a check, the last row evaluates \plain\ again with the final code at five cells in AntMaze.}
+  \caption{\textbf{Tasks solved (\%) at far goals with each published baseline.} The goals are three doors from the start in FourRoom and five maze cells from the start in AntMaze (50 tasks, training seed 42). The values of the three planner seeds 42/43/44 are in brackets. GRASP was not run at far goals, as one planning call of GRASP takes 10 to 12 times as long as one call of the gradient planner. The rows of \plain, \resid\ and \rlh\ were measured between 2 and 5 December, and the rows of the baselines were measured on 22 December with the final code. As a check, the last row evaluates \plain\ again with the final code at five cells in AntMaze.}
   \label{tab:remediesfar}
   \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
   \begin{tabular}{lcc}
@@ -132,12 +132,12 @@ This appendix gives the settings and the checks of the methods that I compare wi
   \end{tabular}}
 \end{table}
 
-\subsection{Published Remedies: Settings and Differences from the Papers}
+\subsection{Published Baselines: Settings and Differences from the Papers}
 \label{app:remedies}
 
-Section~\ref{sec:motivation} names the failure that each remedy addresses and its cost. This subsection describes how each remedy works, its settings and its main differences from its paper.
+Section~\ref{sec:motivation} names the failure that each baseline addresses and its cost. This subsection describes how each baseline works, its settings and its main differences from its paper.
 The file \texttt{docs/baselines\_differences\_dec22.md} of the repository holds the equations, the full settings and every difference from the papers.
-I wrote down the settings of each remedy before its first run, and the paragraph on the checks of faithfulness names the two settings that I corrected afterwards.
+I wrote down the settings of each baseline before its first run, and the paragraph on the checks of faithfulness names the two settings that I corrected afterwards.
 The evaluation is that of \plain, with the same 50 standard tasks, the same budgets and the planner seeds 42/43/44.
 I also evaluate AWM, ACID and Skill-JEPA at the two far-goal settings of Section~\ref{sec:far}, with the tasks, the budgets and the planner seeds that \plain\ has there (Table~\ref{tab:remediesfar}).
 % REMEDY-ITEMS
@@ -171,28 +171,28 @@ A skill of the paper encodes four raw actions of a single-level model, whereas h
 The paper plans with CEM and sets no bound on the skills, whereas I keep the gradient planner and its box. I compute this box from the stored posterior means.
 As a check, I also evaluate with the box of the prior itself ($\pm 2.054$ per dimension), and the row ``Skill-JEPA, box of the prior'' of Table~\ref{tab:remediesfull} gives these values.
 
-\paragraph{Reach of the Two Planner Remedies.}
+\paragraph{Reach of the Two Planner Baselines.}
 ACID and GRASP act only when the top level plans.
-In the runs of \plain, the top level plans 31 times per task in AntMaze, 19 times in FourRoom, 7 times in Push-T, and once per task in Cube and in Scene. In Cube and Scene, these two remedies thus change one plan per task.
+In the runs of \plain, the top level plans 31 times per task in AntMaze, 19 times in FourRoom, 7 times in Push-T, and once per task in Cube and in Scene. In Cube and Scene, these two baselines thus change one plan per task.
 
 \paragraph{Checks of Faithfulness.}
 Eight auditor agents compared the four implementations with the papers and, for AWM and GRASP, with the authors' code.
 They found two avoidable differences, which are the learning-rate schedule of AWM and the step budget of GRASP, and I corrected both before the reported runs.
-As a further check, I evaluate \plain\ again with the final code and with every remedy switched off (the last row of Table~\ref{tab:remediesfull}).
+As a further check, I evaluate \plain\ again with the final code and with every baseline switched off (the last row of Table~\ref{tab:remediesfull}).
 % FIVE-CELL-CONTROL (finished at 20:32 on 22 Dec)
 I run the same check at five cells in AntMaze, as the rows of \plain, \resid\ and \rlh\ at far goals were measured in early December.
 This run of \plain\ solves 12.7\% of the tasks, compared with 8.7\% in the run of 2 December, and 140 of the 150 tasks have the same outcome in both runs (the last row of Table~\ref{tab:remediesfar}).
 I did not repeat this check for \resid\ and for \rlh.
 
-\subsection{Published Remedies on DROID}
+\subsection{Published Baselines on DROID}
 \label{app:droid}
 
-I also evaluate the four remedies on DROID \cite{khazatsky2024droid}, which holds recordings of a real robot arm.
+I also evaluate the four baselines on DROID \cite{khazatsky2024droid}, which holds recordings of a real robot arm.
 DROID has no simulator, meaning that a plan cannot be executed and no task can be solved.
 The planner thus plans once from the first frame of a recorded clip toward its last frame, and I compare this plan with the recorded actions (16 clips, training seed 42, planner seeds 1/2/3).
 The end distance is the absolute difference between the summed planned actions and the summed recorded actions, added over the seven action dimensions.
 The Fr\'echet fidelity of the H-JEPA paper \cite{zhang2026hjepa} compares the planned path of the hand with the recorded path. It is 0\% for an arm that does not move and 100\% for the recorded path.
-The settings of each remedy are those of the simulated environments, and the file \texttt{docs/baselines\_differences\_dec22.md} lists the differences that DROID forces.
+The settings of each baseline are those of the simulated environments, and the file \texttt{docs/baselines\_differences\_dec22.md} lists the differences that DROID forces.
 
 AWM, ACID and GRASP each give a higher end distance than \plain\ (3.039, 3.103 and 3.055, compared with 3.005 in Table~\ref{tab:remediesdroid}).
 Skill-JEPA (2.890), \resid\ (2.858) and \rlh\ (2.829) each give a lower end distance than \plain.
@@ -205,7 +205,7 @@ Thirdly, over six training seeds, the end distance of \resid\ minus that of \pla
 
 \begin{table*}[!htb]
   \centering\footnotesize\setlength{\tabcolsep}{5pt}
-  \caption{\textbf{End distance and Fr\'echet fidelity on DROID with each published remedy.} 16 clips, training seed 42. The values of the planner seeds 1/2/3 are in brackets. The end distance is the mean over the planner seeds, and a lower value is better. The Fr\'echet fidelity is the median over the planner seeds, and a higher value is better. The column ``Device'' gives the type of device that computed the plans. The rows below the second line are checks, which evaluate a model again on another type of device.}
+  \caption{\textbf{End distance and Fr\'echet fidelity on DROID with each published baseline.} 16 clips, training seed 42. The values of the planner seeds 1/2/3 are in brackets. The end distance is the mean over the planner seeds, and a lower value is better. The Fr\'echet fidelity is the median over the planner seeds, and a higher value is better. The column ``Device'' gives the type of device that computed the plans. The rows below the second line are checks, which evaluate a model again on another type of device.}
   \label{tab:remediesdroid}
   \begin{tabular}{llcc}
     \toprule

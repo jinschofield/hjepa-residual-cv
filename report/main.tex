@@ -397,7 +397,7 @@ The exception is Scene (one training seed), where success falls from 49.3 to 42.
 
 Model exploitation is one of two problems that I find at the top level of H-JEPA, and \resid\ addresses it.
 The second problem is that the latent distance to the goal barely changes when the goal is far, meaning that the plans of the top level end early.
-I remedy this second problem with the length loss, where the top level is trained on segments of three lengths.
+I baseline this second problem with the length loss, where the top level is trained on segments of three lengths.
 (This is the bulk of the content for the final project for another class, hence why I go into less detail here about this.) An added loss term requires the length of a segment to be recoverable from its latent action and the state.
 I include the results of the length loss because they test whether model exploitation harms planning separately from the second problem.
 If it does, then the gain of the residual predictor should remain when the length loss is also used.
@@ -521,7 +521,7 @@ Its error after six steps is equal in AntMaze and Scene, and slightly higher in 
 \end{figure*}
 
 Finally, I compare \resid\ with the four published baselines of Section~\ref{sec:motivation}.
-Each remedy induces a disadvantage or complexity in training or in planning, whereas \resid\ induces none.
+Each baseline induces a disadvantage or complexity in training or in planning, whereas \resid\ induces none.
 I thus evaluate whether \resid\ solves a similar share of tasks without these costs.
 I apply each baseline's architectural fix to \plain\ at level 2 with the settings of its paper, and level 1 is unchanged.
 I report the tasks solved in Figure~\ref{fig:remedies}, and Table~\ref{tab:remediesfull} gives the values of every planner seed.
@@ -538,7 +538,7 @@ Skill-JEPA changes the action encoder and our residual predictor changes the pre
 % BOTH-SENTENCES (updated with the newest cells)
 \rlh\ (last row of Figure~\ref{fig:remedies}) solves 72.7\% in AntMaze, and it solves 64.0\% in Cube, which is close to Skill-JEPA (66.0\%).
 However, it solves 43.3\% in Push-T, which is fewer tasks than Skill-JEPA solves (54.0\%).
-Note that each remedy is my re-implementation at the top level of a hierarchy, whereas the papers use single-level models.
+Note that each baseline is my re-implementation at the top level of a hierarchy, whereas the papers use single-level models.
 In addition, this comparison has only one training seed.
 
 \label{sec:baselines}
