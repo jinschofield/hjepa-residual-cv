@@ -101,14 +101,11 @@ I also always sought out explanations for mysterious improvements, to separate n
 
 In terms of questions that I asked, I was responsible for knowing how to find environments that would be able to demonstrate the differences in capabilities between models. Perhaps this is because I believe I ``understand'' the machine learning system enough to be able to predict its weaknesses when they might not yet be described in the literature. I asked questions about the difference in failure modes between different levels of the hierarchy, how the architecture changes behave at different levels of the hierarchy (Section~\ref{sec:single}), how they behave at different levels of difficulty (far goals; Section~\ref{sec:far}) and degrees of the quality of being in an environment that is `out of distribution'.
 
-\paragraph{How I Verified the Results.}
-The following checks guard against the failures above.
-The causal tests change one thing each, as blocking the gradient route and adding it keep every imagined value, while the erase changes the values and keeps the gradient, and each run logs which intervention was active.
-I use three training seeds and three planner seeds where the compute allowed, and I mark the results that rest on one seed.
-Eight auditor agents that were told not to read any success value compared the four remedies with their papers and, for AWM and GRASP, with the code of the authors.
-A ninth auditor confirmed that every added code path is off by default, meaning that the \plain\ and \resid\ rows cannot change.
-For each run of a remedy, a script prints the planner, the difference from the config of \plain\ and the log line of the active remedy, which guards against a setting that never reaches the planner.
-Finally, the claim audit traces each number in the text to its result file and lists what could not be traced.
+\paragraph{How I Verified the Results: Statistical Significance (compute-allowing), Auditing, Causal Tests, Ablations.}
+Many of the following checks I conducted guard against the failures above.
+The causal tests I ensured change one variable each (for example, blocking the gradient route alone, adding it while copying the latent state, and erasing changes between states while keeping the gradient route).
+I ensured we used three training seeds and three planner seeds where the compute allowed.
+I repeatedly dispersed armies of auditor agents that double-checked the validity of implementations, code, and presentations/reports. I also ablated every change I possibly could that led to a meaningful decision, many of which did not end up in the final report.
 
 \paragraph{Outputs That I Read Myself.}
 The agent wrote the script \texttt{scripts/hand\_checks.sh}, which prints six read-only checks, of which five concern the main comparison and one concerns the remedies.
@@ -120,13 +117,6 @@ The raw success values in FourRoom at training seed 42 are 64, 68 and 70 for \pl
 The evaluation configs of these two models at planner seed 42 differ only in the model that they load and in the output directory.
 The file that describes the four remedies and summarizes their settings was first committed before the oldest result file of a remedy on Torch, and its later commits delete no line.
 
-\paragraph{Code That I Read Myself.}
-I also read six parts of the code in the repository myself, and I compared each part with the statement of the report that depends on it.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-  \item \emph{The kept share.} The script predicts one step from a real state $s$ and one step from $s + d$ with the same action, where $d = 0.1\,(g - s)$, and it takes the median of the share of $d$ that remains. This is the definition of Section~\ref{sec:problem}.
-  \item \emph{A reached subgoal.} The script divides the squared distance from the next real state to the subgoal by the squared distance from the current real state to the subgoal. A subgoal is reached below 0.25, which is half the planned distance, as Section~\ref{sec:problem} states.
-  \item \emph{A reversed plan.} A plan is reversed when the cosine between its first move and the first move of the previous plan is below 0, meaning that the angle is more than 90 degrees.
-  \item \emph{The erase test.} The code replaces the value of an imagined state with its nearest real state and keeps the gradient of the imagined state. This test thus changes the imagined values and keeps the gradient route, which is the opposite of the two tests on the gradient route (Section~\ref{sec:causal}).
-  \item \emph{The clip of the planner.} The gradient planner clips each latent action to the 2nd and 98th percentile per dimension of the stored latent actions, and it does so after every step of the search, as Section~\ref{sec:setup} states.
-  \item \emph{The share of tasks solved.} The evaluation divides the number of solved tasks by the number of tasks, and the script of the remedies table reads this value for the planner seeds 42, 43 and 44.
-\end{itemize}
+\paragraph{Special Manual Attention.}
+I paid special attention, double/triple checking code rather than just reviewing it when doing unconventional things like needing to combine a baseline published metric with H-JEPA when it previously would not have been in a hierarchical model (I figured out of distribution changes like that might be places where agents were most likely to do strange things). Examples of this are code measuring things like the `kept share', where we want a specific direction in which we are changing the initial state. Other examples are how we measure reaching subgoals, how we are measuring whether a plan has in fact reversed itself, how we implement the `erase' test where we snap latent states to real states, etc.
+
