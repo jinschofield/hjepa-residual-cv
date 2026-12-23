@@ -9,7 +9,7 @@
 
 \begin{table*}[t]
   \centering\small
-  \caption{\textbf{Tasks solved (\%) in all six environments.} The single-level rows denote LeWM-style world models with the flat gradient planner (training seed 42, 3 planner seeds). The H-JEPA rows are means over 3 training seeds $\times$ 3 planner seeds, aside from Scene and Reacher (1 training seed). Every cell uses 50 tasks (two FourRoom \resid\ runs are partial, Appendix~\ref{app:setup}). H-JEPA with the \plain\ top level is the published method. The two rows with the length loss are discussed in Section~\ref{sec:far}, and these models were not run in Reacher.}
+  \caption{\textbf{Tasks solved (\%) in all six environments.} The single-level rows denote LeWM-style world models with the flat gradient planner (training seed 42, 3 planner seeds). The H-JEPA rows are means over 3 training seeds $\times$ 3 planner seeds, aside from Scene and Reacher (1 training seed). Every cell uses 50 tasks (two FourRoom \resid\ runs are partial, Appendix~\ref{app:setup}). H-JEPA with the \plain\ top level is the published method. The two rows with the length loss are discussed in Section~\ref{sec:far}.}
   \label{tab:envs}
   \begin{tabular}{lcccccc}
     \toprule
@@ -20,13 +20,13 @@
     H-JEPA, \plain\ top level \cite{zhang2026hjepa} & 35 & 70 & 39 & 43 & 49 & 97 \\
     \resid\ (ours) & 49 & 99 & 48 & 56 & 42 & 100 \\
     % length-loss rows: Table tab:lower (plain lower level), 3 training seeds x 3 planner seeds x 50 tasks, rounded (64.2 88.7 37.1 49.8; 69.8 100 45.5 64.0)
-    H-JEPA, length loss top level (companion project) & 64 & 89 & 37 & 50 & 41 & -- \\
-    \rlh\ & 70 & 100 & 46 & 64 & 47 & -- \\
+    H-JEPA, length loss top level (companion project) & 64 & 89 & 37 & 50 & 41 & 100 \\
+    \rlh\ & 70 & 100 & 46 & 64 & 47 & 100 \\
     \bottomrule
   \end{tabular}
 \end{table*}
 
-This appendix holds the level-2 settings and the code flag of Section~\ref{sec:setup}, and the seeds behind each result (Section~\ref{sec:limits}).
+This appendix holds the level-2 settings and the code flags of Section~\ref{sec:setup}, and the seeds behind each result (Section~\ref{sec:limits}).
 It also holds Table~\ref{tab:envs}, which gives the tasks solved in all six environments (Section~\ref{sec:results}), and the open-loop error of the two models (Section~\ref{sec:why}).
 \begin{itemize}
   \item Encoder. The encoder is a multilayer perceptron (MLP) that maps the level-1 state to the level-2 state. Its hidden width is 384, and its output width is 384 in AntMaze and 192 elsewhere.
@@ -41,6 +41,7 @@ I use these logged CPU runs only to describe the planner, and I do not use them 
 Scene, Reacher and the far goals use one training seed.
 The single-level models use three training seeds in FourRoom and Cube, and one training seed elsewhere.
 The causal tests use one planner seed.
+The percentages of Section~\ref{sec:causal} are computed from the unrounded shares of tasks solved, such that the rounded shares in the text can give a value that differs by one or two points.
 Two of the nine \resid\ runs in FourRoom stopped after 47 and 49 of their 50 tasks, and I score them on the tasks that they finished.
 Under CEM (Section~\ref{sec:cem}), one \resid\ run in FourRoom stopped after 10 of its 50 tasks, and I score it on these tasks.
 % The next three sentences hold details that left Section 5.1 of the main text in the author's rewrite of 22 Dec.
@@ -53,9 +54,10 @@ For each task, I compute the share of its plans that contain a move through a wa
 The score of a task is the smaller of these two shares (for Task 35, 55\% and 35\% of its 31 plans), and I took the task with the largest score among the tasks that \plain\ fails.
 My first rule took only the tasks that \plain\ fails and \resid\ solves, and it gave no task with a move through a wall. I thus extended the candidates after the scan.
 Neither model solves the chosen task.
-Over the 50 AntMaze tasks (training seed 42), 2.3\% of the plans of \plain\ (35 of 1,550) contain a move through a wall and 5.2\% lose progress. Both occur only in the 25 tasks that \plain\ fails.
+Over the 50 AntMaze tasks (training seed 42), 2.3\% of the plans of \plain\ (35 of 1,550) contain a move through a wall and 5.2\% lose progress. Both occur only in the 25 tasks that \plain\ fails in the runs of this scan. The 31 failed tasks of Section~\ref{sec:problem} are from a different run of the same model.
 A linear read-out places the imagined states of the figure on the map.
 The median error of the read-out on this task is 1.28 m, which is the largest of all tasks (the median over tasks is 0.33 m). The deepest move is 1.99 m inside the wall.
+\plain\ solved the task of Figure~\ref{fig:demo} in a later run.
 
 \subsection{Open-Loop Error of the Two Models}
 \label{app:errgrowth}
@@ -79,7 +81,7 @@ This appendix gives the settings and the checks of the methods that I compare wi
 
 \begin{table*}[t]
   \centering\footnotesize\setlength{\tabcolsep}{3.2pt}
-  \caption{\textbf{Tasks solved (\%) with each published remedy.} The values of the three planner seeds 42/43/44 are in brackets. The values of \plain\ and \resid\ differ from those of Table~\ref{tab:envs}, which are means over three training seeds. The rows below the second line are checks. Every value of the Reacher column was measured on the NYU Cloud Bursting cluster, and the other values were measured on the NYU Torch cluster, aside from the value with $\dagger$, which was measured on Cloud Bursting. $^{(2)}$ denotes a mean over two of the three planner seeds, $\ddagger$ denotes GRASP with 150 steps per planning call, and n.f.\ denotes a run that has not finished.}
+  \caption{\textbf{Tasks solved (\%) with each published remedy.} The values of the three planner seeds 42/43/44 are in brackets. The values of \plain\ and \resid\ differ from those of Table~\ref{tab:envs}, which are means over three training seeds. The rows below the second line are checks. Every value of the Reacher column was measured on the NYU Cloud Bursting cluster, and the other values were measured on the NYU Torch cluster, aside from the value with $\dagger$, which was measured on Cloud Bursting. $\ddagger$ denotes GRASP with 150 steps per planning call, and n.f.\ denotes a run that has not finished.}
   \label{tab:remediesfull}
   \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
   \begin{tabular}{lcccccc}
@@ -94,7 +96,7 @@ This appendix gives the settings and the checks of the methods that I compare wi
     \plain\ + Skill-JEPA & 35.3 (42/30/34) & 88.7 (88/84/94) & 54.0 (52/52/58) & 66.0 (72/64/62) & 47.3 (50/46/46) & n.f. \\
     \midrule
     \resid\ (ours) & 51.3 (46/52/56) & 98.7 (98/98/100) & 45.3 (44/40/52) & 53.3 (52/48/60) & 42.0 (36/42/48) & 100.0 (100/100/100) \\
-    \rlh & 72.7 (80/66/72) & 100.0 (100/100/100) & 43.3 (44/42/44) & 64.0 (62/58/72) & 46.7 (38/46/56) & -- \\
+    \rlh & 72.7 (80/66/72) & 100.0 (100/100/100) & 43.3 (44/42/44) & 64.0 (62/58/72) & 46.7 (38/46/56) & 100.0 (100/100/100) \\
     \midrule
     GRASP, 750 steps per call & -- & 27.3 (28/26/28) & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & 96.7 (96/98/96) \\
     GRASP, 150 steps per call & 26.0 (30/28/20) & -- & -- & 27.3 (34/30/18) & 49.3 (56/44/48) & -- \\
@@ -249,7 +251,7 @@ The extended appendix also reports my re-implementation of ID-WM \cite{zhou2026i
     \midrule
     \multicolumn{2}{l}{\emph{World model and planner}} \\
     H-JEPA, \plain\ top level & 39 \\
-    H-JEPA, \resid\ top level & 48 \\
+    \resid\ (ours) & 48 \\
     LeWM + CEM, ordinary \cite{maes2026lewm} & 5.3 (6/6/4) \\
     LeWM + CEM, residual & 7.3 (2/12/8) \\
     LeWAM, policy off & 6.0 (10/6/2) \\

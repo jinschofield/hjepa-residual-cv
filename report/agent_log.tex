@@ -1,36 +1,31 @@
 \section{Agent Log}\label{app:agentlog}
 
-% Agent Log in the author's own style (rewritten late on 22 Dec from the conversational form of the same day; every fact of that form is kept).
+% Agent Log in the author's own style (rewritten late on 22 Dec from the conversational form of the same day).
+% The author rewrote the opening and the subsection on tooling by hand at about 22:40, and this part holds the author's own selection of facts.
 % The long form with every item and its date is report/agent_log_full.tex.
 % Sources of every case and claim: the notes of the record that report/CLAIM_AUDIT.md names (22 Dec, evening).
-% No message of the author is quoted. The quotation marks in this file enclose statements of the agent.
+% No message of the author is quoted. The quotation marks in this file enclose statements of the agent or single terms.
 
 This is an individual project on the Agent track.
-I worked with one agent, Claude Code, which wrote the code, ran the experiments and drafted the text.
-My part was the science, meaning that I set the research question, demanded the tests and controls that were missing, and decided which claims the report makes.
-The most important thing that I learned is that the agent is not good at the scientific method.
-It runs a test well once it is told which test to run.
-However, I find that it tends to explain a result before it has tested the explanation, to change two things in one experiment and report one cause, and to call a comparison fair as soon as the settings match.
+I worked with one agent, Claude Code, which wrote code, ran experiments, and drafted the text. In terms of the report, I exercised extensive prompting to shape the outline and content of the draft, as well as did substantial manual editing to the final report.
+More broadly, I set the research question, designed experiments and carefully reviewed them to ensure they controlled for variables that needed controlling and did not otherwise conflate findings from different changes that could be made. After seeing the results of experiments, I reached my own conclusions regarding what the data told me, and also disagreed often with the agent: for example, I often saw threads of hope when the model thought an experiment had supported the null hypothesis, and also rejected premature conclusions that the agent often presented, calling for more or different experiments, or abandoning directions altogether.
+The most important takeaway that I have from working with the agent is that it is not good at the scientific method.
+It runs experiments well when it is very well-specified, and poorly if the experiment is underspecified. Even in the case where experiments are well-specified, it can very often inadvertently change a part of the experiment that might cause the effects of two changes to become conflated and for an experiment to not be useful. This manifests itself as changing two things in one experiment and reporting one cause for the result, and calling a comparison `fair' when superficial settings match but there are very clear deep differences in the design (that might more obviously explain a result, instead of the superficial conclusion the agent reaches).
+Additionally, I find that it tends to explain a result before it has tested the explanation.
 I first describe the tooling and how I divided the work, then where the agent failed, and finally what I diagnosed by hand and how I verified the results.
 
 \subsection{Tooling and Division of Work}
 The agent is Claude Code. It ran the model Claude Fable 5.1 at first and Claude Fable 5.2 afterwards, and it ran Claude Opus 5.5 during several periods, for example after a usage limit had stopped the Fable agents.
-Its main session started further agents for separate jobs, such as the audits of the code and the four published remedies of Section~\ref{sec:remedies}.
+Its main session started further agents for separate jobs, such as requested audits of code and implementations of the four baselines (Section~\ref{sec:remedies}).
 All runs use Slurm on the NYU Torch cluster and on NYU Cloud Bursting.
 
-\paragraph{The Part of the Agent.}
-The agent wrote the code, the job launchers, the result tables and the figures, as well as the first draft of this report and its later rewrites.
-It also designed most of the individual tests. Some of these tests followed after I had said what a test must show, and the agent proposed the others on its own.
+\paragraph{What the Agent Did.}
+The agent wrote code, job launchers, result tables and figures, as well as the first draft of this report and later re-writes. After I would request an experiment, it would implement the experiment. For experiments, decisions in the code, figures, and the report, I would often provide continual feedback and tweak things.
 
 \paragraph{My Part.}
-I wrote no code by hand.
-I set the research question, stated hypotheses of my own, asked for the controls, and decided which baselines count.
-I also approved the large job submissions, after the agent had once queued about 300 jobs at a time.
-% AUTHOR-CHECK: the next sentence is new on 22 Dec (late evening). Remove it if it is not accurate.
-On the last evening, I rewrote or edited each section of the main text by hand, aside from Section~\ref{sec:motivation}, which the agent wrote after I had said how each baseline must be described. The agent placed my text into the source files and repaired typos.
-The one system that I operated by hand is Cloud Bursting, which the main session of the agent could not reach. I thus typed the transfers, the job submissions and the status checks there, and I pasted the output back to the agent.
-Later I also started a second session of the agent on that cluster, and this session submitted and checked jobs itself.
-I also kept my own weekly reports, and I rewrote by hand parts of the script of my talk, which the agent had drafted.
+I set the initial research question(s), created hypotheses, decided on controls for experiments, decided which baselines to use, created workflows to double check and verify work, made decisions about how valid results were and which experiment or change to run next in order to understand a part of the science better or achieve better results.
+
+I rewrote or edited each section of the main text by hand. The agent repaired typos. As this work was also done as part of my standard PhD research, I also gave weekly reports and presentations about my work as it progressed within my lab. There were many ideas that I explored prior to that described in this report, all of which resulted in weak or no research `signal'.
 
 \subsection{Where the Agent Failed}
 The repository holds the full list of the failures and the checks (\texttt{report/\allowbreak agent\_log\_full.tex}).
