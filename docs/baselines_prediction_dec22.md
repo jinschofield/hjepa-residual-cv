@@ -145,3 +145,18 @@ Three of the eight predictions hold in full (1, 3 and 7 for the baselines that r
 Correction to the outcome of Prediction 6 (20:16 EST on 22 Dec). Rule 2 of the addendum of 13:56 says that a value from Cloud Bursting is compared with the value of plain that was measured on Cloud Bursting with the final code. This value is 98.0 in Reacher, and the 97.3 that I wrote above is the value of plain from December. ACID (98.7) is thus 0.7 points above plain. The outcome does not change.
 
 Note (20:11 EST on 22 Dec). The correction above was written at 20:11 EST, as its commit shows. The time 20:16 in its first line is my error.
+
+## Outcomes, state of 21:02 EST on 22 Dec: Prediction 8 and the five-cell control
+
+This section is added after the results. No line above it has been changed.
+
+Prediction 8 (on DROID, each baseline changes the mean end distance of plain by less than 0.10 in either direction). The values are those of `report/data/droid_remedies_dec22.json`. Each value is the mean end distance over the planner seeds 1, 2 and 3 at training seed 42, on the 16 evaluation clips. Each difference is the end distance of the baseline minus the end distance of a plain row.
+
+- AWM. The prediction holds. AWM changes the end distance by +0.034 against the stored plain row (3.039 compared with 3.005). AWM ran on an H200. Against the plain control on the same device type (H200), the change is +0.040 (3.039 compared with 2.999).
+- ACID. The prediction holds. ACID changes the end distance by +0.098 against the plain control of its own A100 job (3.103 compared with 3.005). This control equals the stored plain row.
+- GRASP. The prediction holds. GRASP with 750 steps per planning call changes the end distance by +0.050 against the same control (3.055 compared with 3.005).
+- Skill-JEPA. The prediction does not hold. Skill-JEPA changes the end distance by -0.115 against the stored plain row (2.890 compared with 3.005).
+
+The plan of a clip depends on the type of device. For this reason the report claims no order of the methods on DROID.
+
+The five-cell control in AntMaze. Plain was evaluated again with the final code at five maze cells in AntMaze (tag `ant_l2_seg_d5_b22plain`). It solves 12.7% of the tasks (planner seeds 8/16/14). The run of 2 December solves 8.7% (8/10/8). These values are in `report/data/baselines_dec22.json` (keys `plainchk` and `plain`, then `far` and `ant5`). 140 of the 150 tasks have the same outcome in both runs. 2 tasks are solved only in the run of December, and 8 tasks are solved only in the control. The rows of the residual predictor and of residual + length loss at five cells were not evaluated again, as the GPU queue gave a start estimate of 29 December (sbatch --test-only at 20:33 EST).
