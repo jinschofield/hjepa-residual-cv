@@ -315,11 +315,15 @@
    },
    "ant5": {
     "name": "AntMaze, five cells",
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 18.0,
+     "43": 20.0,
+     "44": 18.0
+    },
+    "mean": 18.7,
+    "n": 3,
     "path": "l2o_fixed2_awm_fd2/ant_l2_seg_d5",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
     "not_run": false
    }
@@ -776,10 +780,11 @@
    "fourroom3": {
     "name": "FourRoom, three doors",
     "per_planner_seed": {
+     "42": 0.0,
      "44": 4.0
     },
-    "mean": 4.0,
-    "n": 1,
+    "mean": 2.0,
+    "n": 2,
     "path": "fourroom_l2o_fixed2_skill_fd2/cpu_c3",
     "cluster": "torch",
     "mark": "",
@@ -787,11 +792,15 @@
    },
    "ant5": {
     "name": "AntMaze, five cells",
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 10.0,
+     "43": 4.0,
+     "44": 8.0
+    },
+    "mean": 7.3,
+    "n": 3,
     "path": "l2o_fixed2_skill_fd2/ant_l2_seg_d5",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
     "not_run": false
    }

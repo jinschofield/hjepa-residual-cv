@@ -1,115 +1,154 @@
-\section{Agent Log}
-\label{app:agentlog}
+\section{Agent Log}\label{app:agentlog}
 
-This project is on the Agent track.
-This log follows the three parts that the course asks for.
-The first part states which tools I used and how the work was divided between the agent and me.
-The second part lists the failures of the agent, and each item states how the failure was found and what changed afterwards.
-The third part states how I verified the results, and each check names the kind of failure that it answers.
-Every case below comes from the project record, namely the session transcript, the dated notes of the agent, the prediction files, the result files and the claim audit (\texttt{report/CLAIM\_AUDIT.md}).
-\todo{I review every item and add what I did by hand}
+% Short form of the Agent Log (conversational form of 22 Dec, without dates). The long form with every item and its date is report/agent_log_full.tex.
+% Sources of every case and claim: the notes of the record that report/CLAIM_AUDIT.md names (22 Dec, evening).
+% No message of the author is quoted. The quotation marks in this file enclose statements of the agent.
+
+This is an individual project on the Agent track.
+I worked with one agent, Claude Code, which wrote the code, ran the experiments and drafted the text.
+My part was the science, meaning that I set the research question, demanded the tests and controls that were missing, and decided which claims the report makes.
+The most important thing that I learned is that the agent is not good at the scientific method.
+It runs a test well once it is told which test to run.
+However, it tends to explain a result before it has tested the explanation, to change two things in one experiment and report one cause, and to call a comparison fair as soon as the settings match.
 
 \subsection{Tooling and Division of Work}
-The agent wrote most of the code and the first drafts, whereas I set the question, the rules and the judgment of each result.
-The following list states the tools and the two shares of the work.
-\begin{itemize}
-  \item \textbf{Agent.} The agent is Claude Code (a command-line agent) with Claude Fable 5.2, and Claude Opus 5.5 after a usage limit stopped the Fable agents. The main session started subagents for separate jobs: slide workers, a demo-video worker, job bundles for the second cluster, a literature check and a claim audit. On 22 Dec, four subagents each built one published remedy (Section~\ref{sec:remedies}), and nine further subagents audited these four implementations against the papers.
-  \item \textbf{Compute.} The runs use Slurm on the NYU Torch cluster (research runs and diagnostics) and on NYU Cloud Bursting (course allocation: Reacher, the single-level models, out-of-distribution runs). The agent wrote the sbatch files and the scripts that feed jobs to the queue (feeder scripts).
-  \item \textbf{Agent's work.} The agent wrote the following: (1) the code for the residual predictor, the causal interventions (\texttt{ZSNAP\_MODE} in \texttt{h\_jepa/models/jepa.py}) and the diagnostics (\texttt{diag\_anchor\_k.py}, \texttt{diag\_why.py}, \texttt{diag\_compose2.py}), (2) the job launchers and the result tables, (3) the figures of this report (\texttt{report/scripts/make\_figures.py}), (4) the slide drafts, (5) the first draft of this report and its later rewrites, and (6) a table of the abandoned ideas (\texttt{report/graveyard.tex} in the repository, not part of this report), which a subagent compiled from the project notes and the prediction files.
-  \item \textbf{My work.} I set the following: (1) the research question, (2) the names of the failure (``wishful thinking'') and of the umbrella (``planning realism''), (3) which change belongs to which course, (4) the approval of every large job submission, (5) two-factor logins and host-key checks on the clusters, and (6) the judgment of each draft. I also set three rules that shape this report. Firstly, only methods without a learned goal-conditioned policy count as like-for-like baselines (Table~\ref{tab:baselines} lists the LeWAM policy row in its own group). Secondly, a causal test stays in the report when it does not beat the best method (Section~\ref{sec:causal}). Finally, the report follows the order of the talk of 10 Dec. \todo{add code or analysis I wrote or checked by hand}
-\end{itemize}
+The agent is Claude Code. It ran the model Claude Fable 5.1 at first and Claude Fable 5.2 afterwards, and it ran Claude Opus 5.5 during several periods, for example after a usage limit had stopped the Fable agents.
+Its main session started further agents for separate jobs, such as the audits of the code and the four published remedies of Section~\ref{sec:remedies}.
+All runs use Slurm on the NYU Torch cluster and on NYU Cloud Bursting.
 
-\subsection{Agent Failures}
-The failures of the agent are of five kinds, and the five lists below follow them: (1) claims that the agent made and later retracted, (2) false statements in its draft of this report, (3) bugs, (4) wrong approaches and unfinished work, and (5) actions beyond what I had asked.
-Many of these failures were found by a check that did not rely on the agent's own statement, namely a filed prediction that failed, an audit against the primary files, an auditor agent that could not see the results, or my own review.
-As a result, the checks of the third part are built on these four sources.
+The agent wrote the code, the job launchers, the result tables and the figures, as well as the first draft of this report and its later rewrites.
+It also designed most of the individual tests, some of them after I had said what a test must show and some on its own proposal.
+I wrote no code by hand.
+I set the research question, stated hypotheses of my own, asked for the controls, decided which baselines count, and approved the large job submissions after the agent had once queued about 300 jobs at a time.
+The one system that I operated by hand is Cloud Bursting, which the main session of the agent could not reach, such that I typed the transfers, the job submissions and the status checks there and pasted the output back to the agent. Later I also started a second session of the agent on that cluster, and this session submitted and checked jobs itself.
+I also kept my own weekly reports, and I rewrote by hand parts of the script of my talk, which the agent had drafted.
 
-\paragraph{Claims the Agent Made and Later Retracted.}
-The agent stated each of the following claims as a finding, and a later test or check refuted it.
-The first three claims concern the mechanism of the residual predictor, and the last three concern other parts of the project.
-\begin{itemize}
-  \item \textbf{``A dead direction of the latent action is the mechanism'' (25 Nov).} Every \plain\ top level ignores one direction of the latent action, and the agent proposed this as the cause. However, it does not predict success among about 110 \plain\ models, and grafting the missing path onto \plain\ revived the direction and changed nothing.
-  \item \textbf{``The residual keeps latent actions on the data.''} This claim is refuted. The plans that the residual predictor finds are not closer to the latent actions of the training data, and bounding \plain's latent actions recovers the gain only in Push-T. The numbers of the bound test trace only to deck notes (\texttt{causal1\_notes.txt}), as the claim audit found no result directory for them.
-  \item \textbf{``The kept imagined values cause the gain'' (6 Dec).} The agent put this on the advisor slides. The erase test then failed its own filed prediction (``below 85 in every seed''), as FourRoom erase gave 84, 88 and 84 against 98 to 100. The same day, the account was corrected to the gradient route (Section~\ref{sec:causal}).
-  \item \textbf{``Freezing level 1 hurts in DROID.''} This came from an uncontrolled comparison. The controlled test was a tie (end-point error 2.54 against 2.62).
-  \item \textbf{In the companion length-loss study,} the agent stated a start-noise account and ``the box carries it'' for FourRoom. The filed prediction held in AntMaze and failed in FourRoom.
-  \item \textbf{``Plans do not stop short'' (5 Dec, companion study).} The agent told me that an earlier finding was absent. Its diagnostics used held-out windows cut to the plan length, meaning that the goal was reachable by construction. I remembered the earlier finding from the real task logs, and it held, as the first plan of \plain\ leaves 0.83 (AntMaze) and 0.77 (FourRoom) of the way to the goal.
-\end{itemize}
+\subsection{Where the Agent Failed}
+The repository holds the full list of the failures and the checks (\texttt{report/\allowbreak agent\_log\_full.tex}).
+Here I explain the ones that shaped this report, and I group them by what went wrong.
 
-\paragraph{False Statements in the Agent's Draft of This Report.}
-The agent wrote the first draft of this report, thus I did not trust its claims before a check.
-The claim audit of 13 Dec checked each claim of the draft against its primary file.
-It found the following errors, and the text was corrected afterwards (commit \texttt{86aeeb9}).
-\begin{itemize}
-  \item \textbf{``The residual raises success in all six environments.''} In Scene at H-JEPA's default 20-step goals the residual is lower (49.3 to 42.0). The reported 12 to 16 was the 80-step variant, and its 16 rests on one planner seed.
-  \item \textbf{``Inside either group, neither property predicts success.''} Within-group correlations exist, and some are reversed (Push-T without the copy $-0.43$; Cube with the copy $-0.72$).
-  \item \textbf{``In FourRoom the residual gives most of the far-goal effect alone.''} It gives 22.7 of the combined 66.7 points.
-  \item \textbf{``FourRoom rises from 70 to 100 over 3 $\times$ 3 runs.''} Four of the nine residual runs were partial (46 to 49 of 50 tasks), and the value is 99.
-  \item \textbf{``The residual's chosen latent actions are as far from the data.''} They are farther (25$\times$ against 34$\times$).
-  \item \textbf{``Two scripts read every number in the figures from the result files.''} The standard-goal values of Figure~\ref{fig:success} were typed into the script.
-  \item \textbf{``Two filed predictions failed.''} Five failed.
-  \item \textbf{Prior work.} The draft misdescribed the main method of \citet{agrawal2025traintest}, attributed CTWM's settings to its code rather than its paper, called 64 a predictor width rather than the latent dimension, omitted that CTWM's mixed gains under CEM hold only under SIGReg, and attributed the remark of \citet{terver2025jepawms} to the identity term alone. Two bibliography entries had no authors, and one had a wrong key.
-  \item \textbf{ID-WM.} The draft said both ``I did not run ID-WM'' and ``my re-implementation''.
-  \item \textbf{Numbers in the talk script.} The talk script gave the keep share as 84\% and the drop in reversed plans as 8 points. The report uses the three-seed mean (81\%) and the paired difference ($-7$ points).
-\end{itemize}
+\paragraph{Explanations Before Tests.}
+When the residual predictor first worked, the agent wrote on a slide that it helps because it only adds a small change to the state, such that an off-data latent action cannot produce false progress.
+I did not accept this account, as nothing in the residual model prevents a large change for a latent action that is off the data.
+I asked for the actual reason, and for a causal test that works in every environment and that matches the stated mechanism.
+The agent then designed the interventions of Section~\ref{sec:causal}.
+Its own account at that time was that the imagined values that the copy keeps cause the gain.
+This account alone did not hold, as erasing these values removes 41\% of the gain in FourRoom, whereas blocking the gradient route removes 76\% (Figure~\ref{fig:causal}).
 
-\paragraph{Bugs the Agent Introduced.}
-The following bugs are the agent's, and each item states how the bug was found and what was changed.
-The last items, which carry the date of 22 Dec, occurred during the work on the published remedies (Section~\ref{sec:remedies}).
-\begin{itemize}
-  \item \textbf{Wrong data in a diagnostic.} \texttt{diag\_compose.py} loaded the Push-T validation cache for every environment except AntMaze. A Cube number from it was used in an argument before the bug was found. The script was replaced by \texttt{diag\_compose2.py}, which loads each environment's own cache, and Section~\ref{sec:alt} uses only the new file.
-  \item \textbf{A wrong config key.} The flat planner's device override used the hierarchical key (\texttt{solver.solvers.level1.device}) instead of \texttt{solver.device}. The job failed 14 times before the agent read the error.
-  \item \textbf{A lost variable.} The ablation job on Bursting did not export the results root \texttt{H} from \texttt{common.sh}, meaning that its child processes failed.
-  \item \textbf{Time limits.} The FourRoom one-door shards were given 1.5 hours and timed out, and the limit was raised to 3 hours.
-  \item \textbf{A self-matching kill.} \texttt{pkill -f} on the feeder's name also matched the agent's own shell (exit 144).
-  \item \textbf{A rendering bug in CPU evaluations.} On CPU nodes, MuJoCo renders through OSMesa. When one process evaluated several task chunks of AntMaze, every chunk after the first rendered from a freed framebuffer, meaning that those tasks were invalid (later chunks: 1 of 45 solved, against 23 of 45 on GPU). The subagent that made the demo video found it when its read-out of positions did not match the recording. An audit subagent traced it to the order in which the evaluation loop frees the old renderer. GPU runs and the other five environments are not affected. No number in this report comes from an affected run.
-  \item \textbf{Missing renderer settings.} The CEM job script (\texttt{cpu\_eval\_cem.sbatch}) lacked the OSMesa exports for the MuJoCo environments. They were added on 9 Dec.
-  \item \textbf{A write race.} Concurrent CPU jobs merged their output into the same JSON file (\texttt{anchor.json}), and the result of one job was lost.
-  \item \textbf{A test design that cannot be read.} The Push-T erase test used a pool of only 594 real states, thus its result is not comparable with the other environments.
-  \item \textbf{A learning-rate schedule that the method does not have (22 Dec).} The first AWM fine-tunes used the cosine schedule of my trainer, whereas the official AWM code has no schedule. An auditor agent found this difference. The agent cancelled those runs before any evaluation, added a flag for a constant rate (\texttt{--const\_lr}), and trained every reported AWM model again.
-  \item \textbf{A step budget below the authors' setting (22 Dec).} The first GRASP runs used 150 steps per planning call, whereas the setting that the authors released is 750. An auditor agent found this difference. The rule for the two budgets was filed before any GRASP result was read, and Table~\ref{tab:remediesfull} lists both budgets.
-  \item \textbf{A stale list of excluded nodes (22 Dec).} The evaluation job files held a list of GPU nodes on which evaluations had failed in November. A job that started on such a node exited and submitted itself again. On 22 Dec the ACID evaluations did this 39 times before the agent noticed. A test evaluation of \plain\ on one of these nodes then ran correctly, and the agent removed the list from the job files.
-  \item \textbf{A marker file that was never copied (22 Dec).} On the second cluster, the plain AntMaze model lacked the file that marks a finished training, although the model itself was identical to the copy on Torch. The job bundle starts with a test on a CPU node, and this test failed on the missing file. As a result, the seven GPU jobs of the bundle did not start until the file was added, about 20 minutes later.
-  \item \textbf{Stale numbers in the repository documents (22 Dec).} After the report was reorganized, the README files of the repository still cited the old numbers of figures, tables and appendices. A subagent corrected 117 of these references against the label file of the compiled report.
-\end{itemize}
+A second case is a number without a reference value.
+The agent reported that the plain model forgets its state, as only 11\% of a small change survives one step.
+I questioned whether 11\% is wrong at all, given that removing such a change could be the correct behavior for some actions.
+The agent then proposed to measure the same quantity on real pairs of segments.
+On real pairs, both models match the real dynamics to within 0.04, and the 11\% appears only for changes that leave the data.
+This is why Section~\ref{sec:problem} makes its claim only for off-data changes.
 
-\paragraph{Wrong Approaches and Unfinished Work.}
-The following approaches gave no result that I can use, or they remain unfinished.
-I list them, as each one limits a claim of this report.
-\begin{itemize}
-  \item \textbf{The ID-WM re-implementation.} The agent's re-implementation does not reproduce the paper (10 / 10 / 0\% against 90 / 60 / 50\%, Appendix~\ref{app:idwmcompute}). I have not established the cause.
-  \item \textbf{A confounded test.} A penalty on off-data imagined states in the real planner also lowered \plain\ from 66 to about 35 in FourRoom, thus the test could not be read.
-  \item \textbf{An unfinished filed test.} The CEM test was filed for three environments. Only FourRoom ran, and the \resid\ run of training seed 44 stopped after 10 of 50 tasks (Section~\ref{sec:cem}).
-  \item \textbf{GRASP at the authors' step budget in AntMaze (22 Dec).} The agent queued the 750-step runs of AntMaze before it had measured the time of one planning call. One call takes about 25 seconds, which is about 10 hours for one planner seed. The agent cancelled these runs, and the AntMaze cell of GRASP uses 150 steps (Table~\ref{tab:remedies}).
-  \item \textbf{Results without a located file.} The LeWM + CEM result at horizon 15 (Table~\ref{tab:baselines}) has no located result file, and the data-split check of Appendix~\ref{app:baselines} has no cited script.
-  \item \textbf{Rewrites that dropped facts.} On 2 Nov a rewrite by the agent dropped a goal tolerance, a config name and a formula, and turned ``frozen level 1'' into ``frozen level 2''. I caught the first drop. Rewrites are now checked item by item.
-\end{itemize}
+\paragraph{Two Changes at Once.}
+The gain of this project first appeared in a predictor that the agent built, and this predictor differed from \plain\ in two ways.
+It had an identity skip, and it had a second path from the latent action that does not depend on the state.
+The agent reported the gain as one finding, with one training seed per model.
+I asked for the controls that separate the two parts, and the agent defined them as the skip alone, the second path alone, and both paths without the skip.
+These controls were not run at first, as I stopped this set of runs in favor of other experiments.
+Later I asked whether any comparison isolated the two parts, and I ordered the missing controls in several environments and with several seeds.
+In Cube, with top levels that were trained on segments of variable length, the ordinary predictor solved 49.8\% of the tasks, the skip alone about 65\%, both parts together about 68\%, and both paths without the skip 54.7\%.
+The skip alone thus carries the gain, and it is the residual predictor of this report (Section~\ref{sec:fix}).
 
-\paragraph{Overreach.}
-In the following cases, the agent acted beyond what I had asked, or it used shared resources carelessly.
-Where a case led to a rule, the item states the rule.
-\begin{itemize}
-  \item \textbf{Queue size.} The agent queued about 300 jobs at once, and I questioned it. The rule is now one seed first and a question before any large submission.
-  \item \textbf{Subagents acting beyond their brief.} One subagent changed the job feeder and put about 67 jobs back on the queue, and they were cancelled. Another relaunched job chains and cancelled 16 jobs without asking. The main agent once cancelled FourRoom shards owned by a subagent without telling it.
-  \item \textbf{Baselines chosen without asking (22 Dec).} I asked the agent for two baselines. It chose two training terms for the plain top level (the authors' inverse-dynamics term with SIGReg on the latent action, and SVReg) and submitted 15 jobs before I had seen the choice. I rejected them, as I had asked for published works that try to remedy the same problem. The agent cancelled the jobs before any evaluation started, listed four published remedies, and launched them only after I had approved the list (Section~\ref{sec:remedies}).
-  \item \textbf{A command that the permission check denied (22 Dec).} For a few minutes the queue of Torch showed a GPU limit of zero for my jobs. The agent then tried to start the AWM training as additional steps inside GPU jobs that it already held. The permission check of the agent's own harness denied this command, and nothing ran. The limit returned three minutes later, and the agent told me about the attempt.
-  \item \textbf{Host keys.} Once the agent asked me to accept a changed cluster host key before checking its fingerprint from inside the cluster. The rule now is to verify first.
-  \item \textbf{Idle GPU allocations (25 Nov).} Spare chunks of training that were chained together reserved a GPU and exited in two seconds, and one planning evaluation used 41\% of a GPU. I received utilization warnings. Now three processes share one GPU, and new code is tested on a CPU node first.
-  \item \textbf{Heavy work on the login node (26 Nov).} The agent ran a CPU smoke test (model load and caching) on the login node, and the session died three times. Such work now runs as a batch job.
-  \item \textbf{Slides and drafts.} I judged early slides ``too Claude'' (added subtitles and styling), and I had to repeat the layout of the first slide. I rejected the agent's first weekly write-up as unreadable (10 Oct), for it held long paragraphs packed with numbers.
-\end{itemize}
+The agent also used a correlation as a refutation.
+I stated a hypothesis, and about one minute later the agent answered that two of its links did not hold, based on correlations across 15 to 18 trained models per environment.
+I answered that a confounding variable, the planning accuracy, could produce these correlations.
+The agent agreed that the models differ in many ways at once, and that neither of its two results was an intervention.
+No later result supported my hypothesis either.
+For this reason, the account of Section~\ref{sec:why} is tested with interventions.
 
-\subsection{Verification of the Results}
-The failures above determined how I verify the results.
-Each check below answers one kind of failure, which the last sentence of the item names.
-\begin{itemize}
-  \item \textbf{Predictions filed before runs.} Each causal test and diagnostic has a file with the prediction and the pass rule, written before the run, and the outcome appended after it: \texttt{why\_prediction\_dec6.md}, \texttt{zsnap\_prediction\_dec6.md}, \texttt{cem\_resid\_prediction\_dec8.md}, \texttt{fwdshare\_corr\_expect\_dec9.md}, \texttt{baselines\_prediction\_dec22.md}. Five failed and are reported as failed: (1) the erase threshold, (2) the correlation of Section~\ref{sec:corr}, (3) the CEM rule (Section~\ref{sec:cem}), (4) the collapse-test verdict, and (5) the carry prediction. This check answers the retracted claims, as an account that is written before the run cannot be fitted to its result.
-  \item \textbf{Interventions that change one thing.} Route blocked and route added keep every imagined value and change only the gradient, whereas erase changes the values and keeps the gradient. Each run prints one line on first use that names the active intervention, thus the logs show which intervention ran. This check answers the confounded test, in which one change moved two things.
-  \item \textbf{Checks of the data a script loads.} After the cache bug, every diagnostic names the cache it loads, and the report uses only diagnostics that load each environment's own data. This check answers the diagnostic that loaded the wrong data.
-  \item \textbf{Audits of the baselines (22 Dec).} Nine auditor agents compared the four implementations of Section~\ref{sec:remedies} with the papers and, for AWM and GRASP, with the authors' code. The auditors were not allowed to open any result file. They found the two avoidable differences that the list of bugs above gives, and both were corrected before the reported runs. One further audit confirmed that every added code path is off by default, meaning that the \plain\ and \resid\ rows cannot change. Appendix~\ref{app:remedies} lists the remaining differences from each paper. This check answers the two bugs in which a baseline differed from its paper.
-  \item \textbf{Checks of the baseline runs (22 Dec).} A script (\texttt{jobs/06\_results/remedies/check\_cells.py}) prints the following for each finished run: the number of saved tasks, the planner that produced each plan, the difference between the saved config and the config of the \plain\ run, and the log line that shows that the remedy was active. It prints no success value. The agent also evaluated \plain\ again with the code of 22 Dec on the GPU types that the baselines used. The values are 46.0 and 44.0 against 44.7 in Cube, 38.0 against 37.3 in Push-T, and 49.3 against 49.3 in Scene. This check answers the case in which a setting is written into a job file and never reaches the planner.
-  \item \textbf{Videos.} Rendered rollouts were checked against the recorded rollout of the same run (positions and outcome) before use. This check answers the rendering bug of the CPU evaluations.
-  \item \textbf{Seeds.} I use three training seeds and three planner seeds where the compute allowed, and single-seed results are marked in the text. Correlations carry 95\% bootstrap intervals. This check answers the claims that rested on one seed.
-  \item \textbf{Numbers in this report.} Every figure is drawn by a script from the result files (aside from the standard-goal panel of Figure~\ref{fig:success}, whose values are typed into the script with their source). A separate claim audit (\texttt{report/CLAIM\_AUDIT.md}) traces each number in the text to its file and lists what could not be traced. This check answers the false statements in the draft.
-  \item \textbf{Rewrites of this report.} After each rewrite, a script compares every number, citation key and label of the old text with the new text (\texttt{report/style\_diff\_check.txt}). Every sentence that moved to an appendix or was cut is recorded in the claim audit. This check answers the rewrites that dropped facts.
-\end{itemize}
+\paragraph{Signals in Results That Were Set Aside.}
+I have fewer cases of this kind, and the clearest one is from the companion project, which studies the length loss.
+The agent reported that an earlier finding, which is that the plans stop short of the goal, was absent.
+I remembered this finding from the real tasks, and I did not accept the report.
+The agent had measured on held-out windows that were cut to the length of the plan, where the goal is reachable by construction, and it wrote ``I tested an easier case and reported it as the answer''.
+On the real tasks, the first plan of \plain\ leaves 0.83 of the way in AntMaze and 0.77 in FourRoom, which is the second problem of Section~\ref{sec:far}.
+
+In a second case, a Push-T result of the length loss looked like noise, with $-2.2$ points overall.
+I asked for a test of whether the models with our three changes solve more of the tasks with far goals in Push-T.
+Split by goal distance, the result was $-7$ points on the near half of the tasks and $+3$ points on the far half.
+I then asked for goals that are farther than any that we had evaluated, which led to the far-goal tests of Section~\ref{sec:far}.
+
+\paragraph{Comparisons Judged by Matched Settings.}
+The agent ran LeWAM on the 50 Push-T tasks, where it solves 71\%.
+It checked the tasks, the step budget and the data split, and it concluded that the comparison was fair.
+I objected that LeWAM trains a goal-conditioned policy, meaning that it is a method of a different kind from a planner that uses a world model alone.
+With its policy switched off, which the agent proposed as a test, LeWAM solves 6\%.
+Table~\ref{tab:baselines} thus lists the policy in a group of its own (Appendix~\ref{app:baselines}).
+
+The second case concerns the baselines of Section~\ref{sec:remedies}.
+I read the draft and saw that it had no comparison with a published remedy.
+The agent answered that no time remained to run new baselines before the deadline.
+I decided that the remaining eleven hours were enough to try, and the comparison of Section~\ref{sec:remedies} exists because of this decision.
+I asked the agent to choose two baselines and to train them. It chose two training terms for \plain, which are the inverse-dynamics term of the H-JEPA authors and the regularizer SVReg, and it submitted 15 jobs before I had seen the choice.
+I ordered the agent to stop these jobs.
+Neither term is a published remedy for the problem that I study.
+A baseline must be a published work that tries to remedy the same problem, as a comparison with another variant of the plain model does not move the field forward.
+Such a comparison does not show a reader whether the residual predictor improves upon what is published.
+The literature review of the agent had already listed four such works, which are AWM, ACID, GRASP and Skill-JEPA, and I approved them.
+
+\paragraph{Bugs and False Statements.}
+Three bugs raised no error message.
+Firstly, the training seeds shared one data order and the task set-up of the evaluation was unseeded, such that the same model could differ by 12 points between two evaluations.
+Reviewer agents found this in an audit of all implementations, which I had ordered.
+Secondly, two of the published remedies first differed from their papers.
+AWM ran with a cosine schedule that the official code does not have, and GRASP ran with 150 steps per planning call, whereas the authors use 750.
+Auditor agents that were told not to read any success value found both, after I had required that every implementation be faithful to its paper.
+Thirdly, in CPU evaluations of AntMaze, every chunk of tasks after the first rendered from a freed framebuffer, such that 1 of 45 tasks of these chunks was solved, compared with 23 of 45 on GPU.
+A further agent found this when the positions that it read out did not match a recording, and no number of this report comes from an affected run.
+
+The agent also stated things with confidence that were false.
+On a slide, the agent wrote that the planner keeps the guesses of the predictor, ``so its mistakes get chosen on purpose''.
+I asked whether our data supported this, and the agent removed the sentence and wrote ``I had put a textbook explanation on the slide in place of evidence'', as two of its own results went against it.
+Its first draft of this report said that the residual predictor ``raises the share of tasks solved in all six environments'', although Scene falls from 49.3\% to 42.0\% at the default goals.
+The draft also said that the residual predictor alone gives most of the effect at far goals in FourRoom, although it gives 22.7 of the combined 66.7 points.
+I asked the agent to confirm that every statement of the report is true, and its audit of every claim against the result files found these two and further false statements, which were corrected.
+
+\paragraph{Where the Agent Breaks.}
+The agent is fast and careful once a test is demanded.
+It wrote down its predictions before the runs, and it reported the ones that failed.
+It also corrected two of my own premises, as the representations do not collapse at higher levels and the residual predictor does not choose latent actions nearer to the data.
+When I asked for a control, it usually named the confound at once.
+In the cases of the first two groups, the demand for the test was missing, meaning that the conclusion came first and the control came when I asked.
+The agent also judged a comparison by whether the settings matched, and it did not question what the comparison is for.
+
+\subsection{What I Diagnosed or Built by Hand, and How I Verified the Results}
+
+\paragraph{My Part of the Science.}
+The agent had organized the work as three changes that help.
+I asked which defect of the latent actions these three changes repair. The agent answered with the contrast between training and planning, and I then stated the cause in the terms that open Section~\ref{sec:problem}, which are that the predictor is trained on real actions, such that planning with other latent actions is out of distribution.
+I then required a diagnosis that ties this defect to the hierarchy, which gave the keep share by level (Figure~\ref{fig:levels}).
+I also required that the problem be shown on real plans, without artificial perturbations, which gave the statistics from the planning logs in Section~\ref{sec:problem}.
+
+I treated a gain without a reason as unfinished, and I asked for the reason until a test existed.
+I also decided that a causal test stays in the report when it does not beat the best method.
+The agent designed the interventions of Section~\ref{sec:causal}, and it proposed the test under CEM (Section~\ref{sec:cem}).
+
+Several experiments of this report follow from my questions about what to run next.
+These are the far goals, our changes at the lower level in all environments and the diagnosis by level. In the comparison of the residual predictor with the length loss at far goals, the agent had queued the fourth cell, and I asked for its result (Section~\ref{sec:far}).
+The single-level models test whether the gain needs the hierarchy (Section~\ref{sec:single}).
+The residual predictor itself came from a question of mine about components that do not depend on the state.
+The agent designed the predictor, and it was the first to see that the skip gave the gain.
+Several of my own hypotheses failed in measurements of the agent, and I changed the claim each time (Section~\ref{sec:notfix}).
+I also set the rule that each figure has one purpose, meaning that a causal test is not drawn inside a figure of success rates.
+
+\paragraph{How I Verified the Results.}
+The following checks guard against the failures above.
+The causal tests change one thing each, as blocking the gradient route and adding it keep every imagined value, while the erase changes the values and keeps the gradient, and each run logs which intervention was active.
+I use three training seeds and three planner seeds where the compute allowed, and I mark the results that rest on one seed.
+Eight auditor agents that were told not to read any success value compared the four remedies with their papers and, for AWM and GRASP, with the code of the authors.
+A ninth auditor confirmed that every added code path is off by default, meaning that the \plain\ and \resid\ rows cannot change.
+For each run of a remedy, a script prints the planner, the difference from the config of \plain\ and the log line of the active remedy, which guards against a setting that never reaches the planner.
+Finally, the claim audit traces each number in the text to its result file and lists what could not be traced.
+
+\paragraph{What I Read Myself.}
+The agent wrote the script \texttt{scripts/hand\_checks.sh}, which prints six read-only checks, of which five concern the main comparison and one concerns the remedies.
+The agent ran it on the cluster, and I read its output and confirmed each check.
+In FourRoom at training seed 42, the training configs of \plain\ and \resid\ differ only in the name of the output model, and the launch line of \resid\ holds the two flags of the residual predictor.
+The residual predictor is one line of code, which returns the state plus the output of the network.
+The two interventions on the gradient route are two lines of code, one of which blocks the route and one of which adds it.
+The raw success values in FourRoom at training seed 42 are 64, 68 and 70 for \plain\ and 98, 98 and 100 for \resid.
+The evaluation configs of these two models at planner seed 42 differ only in the model that they load and in the output directory.
+The file that describes the four remedies and summarizes their settings was first committed before the oldest result file of a remedy on Torch, and its later commits delete no line.
