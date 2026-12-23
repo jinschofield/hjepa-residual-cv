@@ -13,7 +13,7 @@ import json, os, sys
 import yaml
 H = "/scratch/js16012/hjepa_home/results"                      # Torch
 B = "/scratch/js16012/burst_results/b22/hjepa_home/results"    # Cloud Bursting, kit b22 (Dec 22); push.sh unpacks the results below hjepa_home (the path without hjepa_home, used until 18:35 on Dec 22, does not exist, so no Bursting cell was read before)
-B0 = "/scratch/js16012/burst_results"                          # Cloud Bursting, the December values of plain and residual in Reacher
+B0 = "/scratch/js16012/burst_results"                          # Cloud Bursting, the December values of plain, residual and RLH-JEPA in Reacher (all from the runs of 6 Dec)
 ENVS = [("ant", "", "AntMaze"), ("fourroom", "fourroom_", "FourRoom"), ("pusht", "pusht_", "Push-T"), ("cube", "cube_", "Cube"), ("scene", "scene_", "Scene"), ("reacher", "reacher_", "Reacher")]
 def cfg(e): return "reacher_l2_seg_o100" if e == "reacher" else f"{e}_l2_seg"
 # key, label, list of (path function, mark) in the order of precedence, in the main table?
@@ -32,7 +32,7 @@ ROWS = [
 ]
 def roots(key, e):
     """Where a cell may be, in the order of precedence."""
-    if e == "reacher" and key in ("plain", "resid"): return [("bursting", B0)]
+    if e == "reacher" and key in ("plain", "resid", "both"): return [("bursting", B0)]
     return [("torch", H), ("bursting", B)]
 
 def rate(f):

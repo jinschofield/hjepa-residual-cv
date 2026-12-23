@@ -1161,13 +1161,27 @@
     ]
    },
    "reacher": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 100.0,
+     "43": 100.0,
+     "44": 100.0
+    },
+    "mean": 100.0,
+    "n": 3,
     "path": "reacher_l2o_fact_uni_resid_fd2/reacher_l2_seg_o100",
-    "cluster": null,
+    "cluster": "bursting",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "reacher_l2o_fact_uni_resid_fd2/reacher_l2_seg_o100",
+      "cluster": "bursting",
+      "per_planner_seed": {
+       "42": 100.0,
+       "43": 100.0,
+       "44": 100.0
+      }
+     }
+    ]
    }
   },
   "far": {
