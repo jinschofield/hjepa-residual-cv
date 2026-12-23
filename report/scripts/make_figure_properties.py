@@ -25,7 +25,7 @@ ENVS = ["ant", "fourroom", "pusht", "cube", "scene"]
 NAME = {"ant": "AntMaze", "fourroom": "FourRoom", "pusht": "Push-T", "cube": "Cube", "scene": "Scene"}
 PRE = {"ant": "", "fourroom": "fourroom_", "pusht": "pusht_", "cube": "cube_", "scene": "scene_"}
 SEEDS = ["", "_ts43", "_ts44"]
-ARMS = [("l2o_fixed2", "plain", PLAIN), ("l2o_fact_fixed2_resid", "residual", RESID)]
+ARMS = [("l2o_fixed2", "plain", PLAIN), ("l2o_fact_fixed2_resid", "RH-JEPA", RESID)]
 KS = [1, 1.1, 1.25, 1.5, 2, 3, 4]
 W, H = 7.06, 1.76  # inches. On 22 Dec, the heading of Section 6.3 fit under the figure on its page at 1.80 in, and it did not fit at 1.88 in.
 SMALL, NAMES, TITLE = 7.5, 8.0, 9.0  # font sizes in points
@@ -107,7 +107,7 @@ def draw(prop, curves):
     ax.spines["bottom"].set_bounds(0, 1)
     fig.text(bl / W, (H - 0.015) / H, "(b) Share of an off-data change kept", **title)
     xm = fig.transFigure.inverted().transform(ax.transData.transform((0.5, 0)))[0]
-    fig.text(xm, base / H, "keep share at push 0.25", ha="center", va="baseline", fontsize=SMALL, color=MUTED)
+    fig.text(xm, base / H, "kept share at push 0.25", ha="center", va="baseline", fontsize=SMALL, color=MUTED)
     return fig
 
 

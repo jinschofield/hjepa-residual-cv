@@ -87,7 +87,7 @@ ax.plot([x0, x1], [ON_DATA, ON_DATA], color=INK, lw=1.0, ls=(0, (3, 2)), zorder=
 # the label stands in the free space above the plain bar of level 2, between the residual bars of levels 1 and 2
 ax.text(0.69, ON_DATA + 0.03, "between real\nstates: %.2f" % ON_DATA, ha="center", va="bottom", fontsize=7.5, color=INK, linespacing=1.1)
 ax.set_xticks(range(3), [l for _, l in LEV], fontsize=7.5); ax.set_ylim(0, 1.12); ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
-ax.set_ylabel("keep share", fontsize=8); ax.legend(loc="upper right", ncol=1, fontsize=7.5)
+ax.set_ylabel("kept share", fontsize=8); ax.legend(loc="upper right", ncol=1, fontsize=7.5)
 fig.savefig(os.path.join(FIG, "keep_by_level.pdf")); plt.close(fig)
 print("wrote figures/keep_by_level.pdf; dashed line (plain, level 2, between real states, median over %d environments): %.3f" % (len(EN), ON_DATA))
 for e in EN:

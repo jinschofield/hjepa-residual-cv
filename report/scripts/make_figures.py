@@ -45,6 +45,7 @@ FAR = {"FourRoom\n(3 doors)": ("fourroom_{}_fd2/cpu_c3", "fourroom_hjepa_l2/cpu_
        "AntMaze\n(5 cells)": ("{}_fd2/ant_l2_seg_d5", None)}
 ARMS = [("l2o_fixed2", "plain", PLAIN), ("l2o_rand_uni", "length loss alone", TEAL),
         ("l2o_fact_fixed2_resid", "residual alone", RESID), ("l2o_fact_uni_resid", "residual + length loss", NAVY)]
+DRAWN = {"residual alone": "RH-JEPA", "residual + length loss": "RLH-JEPA"}  # the model names of the report text; far_goals.json keeps the keys above
 far = {}
 for env, (pat, _) in FAR.items():
     far[env] = []
@@ -62,7 +63,7 @@ fig, ax = plt.subplots(1, 2, figsize=(7.1, 2.55), gridspec_kw={"width_ratios": [
 bw = 0.36
 for i, (e, (a, b)) in enumerate(NEAR.items()):
     ax[0].bar(i - bw / 2, a, bw * 0.92, color=PLAIN, label="plain" if i == 0 else None)
-    ax[0].bar(i + bw / 2, b, bw * 0.92, color=RESID, label="residual" if i == 0 else None)
+    ax[0].bar(i + bw / 2, b, bw * 0.92, color=RESID, label="RH-JEPA" if i == 0 else None)
     value(ax[0], i - bw / 2, a, "%d" % a); value(ax[0], i + bw / 2, b, "%d" % b, weight="bold")
     d = b - a
     ax[0].text(i, -27, ("+%d" % d) if d > 0 else ("\u2212%d" % -d), ha="center", va="center", fontsize=7.5, weight="bold",
@@ -75,12 +76,16 @@ for j, (env, rows) in enumerate(far.items()):
     for k, (lab, col, vals) in enumerate(rows):
         m = np.mean(vals) if vals else np.nan
         xk = j + (k - 1.5) * w
-        ax[1].bar(xk, m, w * 0.9, color=col, label=lab if j == 0 else None)
+        ax[1].bar(xk, m, w * 0.9, color=col, label=DRAWN.get(lab, lab) if j == 0 else None)
         ax[1].scatter([xk] * len(vals), vals, color="white", edgecolor=INK, linewidth=0.6, s=9, zorder=3)
         value(ax[1], xk, max(vals) if vals else 0, ("%.1f" % m) if m < 10 else ("%.0f" % m), dy=4.5, weight="bold" if k == 3 else "normal")
 ax[1].set_xticks(range(len(far)), list(far)); ax[1].set_ylim(0, 130); ax[1].set_yticks([0, 25, 50, 75, 100]); ax[1].set_yticklabels([])
 ax[1].set_title("(b) Far goals"); ax[1].legend(loc="upper left", ncol=2, fontsize=7.5, labelspacing=0.3, columnspacing=1.0, bbox_to_anchor=(0.0, 1.03))
-fig.savefig(os.path.join(FIG, "success.pdf")); plt.close(fig)
+# The page keeps its width from before the model names RH-JEPA and RLH-JEPA (22 Dec, 474.64 pt = 6.592 in): the shorter legend
+# would shrink the tight box, and the report would then print the figure taller. The box is the tight box, widened on the right.
+from matplotlib.transforms import Bbox
+tb = fig.get_tightbbox(fig.canvas.get_renderer()).padded(plt.rcParams["savefig.pad_inches"])
+fig.savefig(os.path.join(FIG, "success.pdf"), bbox_inches=Bbox.from_extents(tb.x0, tb.y0, tb.x0 + 474.64 / 72, tb.y1)); plt.close(fig)
 
 # ---------- Figure 2: the two properties, plain vs residual, per environment ----------
 # The data block and the drawing of this figure are in make_figure_properties.py: (a) the imagined move against the latent-action
@@ -140,7 +145,7 @@ for i, env in enumerate(caus):
             continue  # Push-T erase: pool of 594 real states only, not comparable
         m = np.mean(vals); solid = ec is None
         ax.bar(xk, m, w * 0.86, color={"white": "white", "#BFD0F2": RESID_T}.get(fc, fc), edgecolor=ec or fc, linewidth=1.4,
-               hatch="////" if lab == "kept changes erased" else None, label=lab if i == 0 else None)
+               hatch="////" if lab == "kept changes erased" else None, label={"residual": "RH-JEPA"}.get(lab, lab) if i == 0 else None)
         ax.scatter([xk] * len(vals), vals, color="white", edgecolor=INK, linewidth=0.6, s=9, zorder=3)
         value(ax, xk, max(vals), "%.0f%s" % (m, "*" if part else ""), dy=4.0, weight="bold" if solid else "normal")
 ax.set_xticks(range(len(caus)), [NAME[e] for e in caus]); ax.set_ylim(0, 116); ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylabel("tasks solved (%)"); ax.tick_params(axis="x", labelsize=9)

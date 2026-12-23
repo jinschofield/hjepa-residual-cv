@@ -117,7 +117,7 @@ try:
     # each 1920x1080 frame holds two 920x920 panels: plain at x 20..940, residual at x 980..1900, y 110..1030
     fig, ax = plt.subplots(2, 4, figsize=(7.0, 3.6))
     for c, (i, f) in enumerate(zip(idx, frames)):
-        for r, (x0, lab, col) in enumerate([(20, "plain", PLAIN), (980, "residual", RESID)]):
+        for r, (x0, lab, col) in enumerate([(20, "plain", PLAIN), (980, "RH-JEPA", RESID)]):
             ax[r, c].imshow(f[110:1030, x0:x0 + 920]); ax[r, c].set_xticks([]); ax[r, c].set_yticks([])
             for s in ax[r, c].spines.values():
                 s.set_visible(True); s.set_edgecolor(col); s.set_linewidth(2.0)
@@ -148,7 +148,7 @@ for j, env in enumerate(ENVS):
     for sp in ("top", "right"):
         ax[j].spines[sp].set_visible(False)
 ax[0].set_ylabel("open-loop error\n(x no-change baseline)", fontsize=7.5)
-ax[0].plot([], [], color=PLAIN, label="plain"); ax[0].plot([], [], color=RESID, label="residual"); ax[0].legend(frameon=False, fontsize=7, loc="lower right")
+ax[0].plot([], [], color=PLAIN, label="plain"); ax[0].plot([], [], color=RESID, label="RH-JEPA"); ax[0].legend(frameon=False, fontsize=7, loc="lower right")
 fig.tight_layout(pad=0.3); fig.savefig(os.path.join(FIG, "error_growth.pdf")); plt.close(fig)
 print("done")
 
@@ -158,7 +158,7 @@ try:
     from PIL import Image
     VD = os.path.dirname(VIDEO)
     fig, ax = plt.subplots(1, 2, figsize=(3.45, 1.95))
-    for a, (fn, lab, col) in zip(ax, [("task30_plain_last.png", "plain", PLAIN), ("task30_residual_last.png", "residual", RESID)]):
+    for a, (fn, lab, col) in zip(ax, [("task30_plain_last.png", "plain", PLAIN), ("task30_residual_last.png", "RH-JEPA", RESID)]):
         im = Image.open(os.path.join(VD, fn)).convert("RGB"); w, h = im.size
         a.imshow(im.crop((20, 110, w - 20, h - 50))); a.set_xticks([]); a.set_yticks([]); a.grid(False)
         for s in a.spines.values():
