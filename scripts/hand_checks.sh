@@ -1,5 +1,5 @@
 #!/bin/bash
-# Six read-only checks that the author runs and reads by hand (22 Dec 2026).  Each part prints the command and then its output.
+# Six read-only checks whose output the author reads (22 Dec 2026).  On 22 Dec the agent ran the script on Torch and the author read the output.  Each part prints the command and then its output.
 # Nothing is written, no job is submitted, and no model is loaded.  Run from anywhere:  bash scripts/hand_checks.sh | less
 H=${HJEPA_HOME:-/scratch/js16012/hjepa_home}; R=$(cd "$(dirname "$0")/.." && pwd); cd "$R"
 P=fourroom_l2o_fixed2; Q=fourroom_l2o_fact_fixed2_resid
@@ -33,7 +33,7 @@ run "diff $H/results/${P}_fd2/fourroom_l2_seg/p42/eval_config.yaml $H/results/${
 echo
 echo "=================================================================="
 echo "CHECK 6. The predictions for the published remedies were committed before the first result existed."
-echo "Expect: the first commit (13:05 on 22 Dec) holds the six predictions; the later commits add dated addenda (insertions, no deletions);"
+echo "Expect: the first commit (13:05 on 22 Dec) holds the five predictions; the later commits add dated addenda (insertions, no deletions);"
 echo "        the oldest result file of any remedy is later than 13:05."
 run "git log --reverse --date=format:'%d %b %H:%M' --format='%ad  %h  %s' -- docs/baselines_prediction_dec22.md | cut -c1-110"
 run "git diff --shortstat 59eb1d1 HEAD -- docs/baselines_prediction_dec22.md"
