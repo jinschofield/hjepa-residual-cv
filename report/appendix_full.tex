@@ -404,13 +404,13 @@ In Cube, the three planner seeds of Skill-JEPA are all above those of \resid\ (6
     \plain\ + AWM & 52.0 (50/50/56) & 63.3 (58/64/68) & 40.7 (40/38/44) & 48.0 (46/56/42) & 44.0 (42/48/42) & 100.0 (100/100/100) \\
     \plain\ + ACID & 47.3 (40/56/46) & 66.0 (70/60/68) & 44.0 (48/38/46) & 49.3 (54/46/48) & 47.3 (48/46/48) & 98.7 (98/100/98) \\
     \plain\ + GRASP & 26.0 (30/28/20)$^{\ddagger}$ & 27.3 (28/26/28) & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & 96.7 (96/98/96) \\
-    \plain\ + Skill-JEPA & 35.3 (42/30/34) & 88.7 (88/84/94) & 54.0 (52/52/58) & 66.0 (72/64/62) & 47.3 (50/46/46) & n.f. \\
+    \plain\ + Skill-JEPA & 35.3 (42/30/34) & 88.7 (88/84/94) & 54.0 (52/52/58) & 66.0 (72/64/62) & 47.3 (50/46/46) & 97.3 (98/98/96) \\
     \midrule
     \resid\ (ours) & 51.3 (46/52/56) & 98.7 (98/98/100) & 45.3 (44/40/52) & 53.3 (52/48/60) & 42.0 (36/42/48) & 100.0 (100/100/100) \\
     \rlh & 72.7 (80/66/72) & 100.0 (100/100/100) & 43.3 (44/42/44) & 64.0 (62/58/72) & 46.7 (38/46/56) & 100.0 (100/100/100) \\
     \midrule
     GRASP, 750 steps per call & -- & 27.3 (28/26/28) & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & 96.7 (96/98/96) \\
-    GRASP, 150 steps per call & 26.0 (30/28/20) & -- & -- & 27.3 (34/30/18) & 49.3 (56/44/48) & -- \\
+    GRASP, 150 steps per call & 26.0 (30/28/20) & -- & -- & 27.3 (34/30/18) & 49.3 (56/44/48) & 96.7 (96/96/98) \\
     Skill-JEPA, box of the prior & -- & -- & 57.3 (60/58/54) & 72.0 (72/70/74) & 52.0 (48/54/54) & -- \\
     \plain, final code (check) & 43.3 (48/44/38)$^{\dagger}$ & -- & 38.0 (44/34/36) & 46.0 (44/46/48) & 49.3 (54/48/46) & 98.0 (96/100/98) \\
     % END-remedies_rows_full
@@ -485,19 +485,19 @@ Each prediction is judged on the values that Tables~\ref{tab:remediesfull}, \ref
 A value of a remedy that was measured on Cloud Bursting is compared with the value of \plain\ that was measured on Cloud Bursting, which the last row of Table~\ref{tab:remediesfull} gives.
 I filed no prediction for the far goals in AntMaze.
 
-% BEGIN-outcomes. Written from report/data/baselines_dec22.json of 21:50 EST on 22 Dec and, for Prediction 8, from report/data/droid_remedies_dec22.json.
+% BEGIN-outcomes. Written from report/data/baselines_dec22.json of 23:13 EST on 22 Dec and, for Prediction 8, from report/data/droid_remedies_dec22.json.
 % When a cell that this list names as not finished finishes, the item of its prediction must be revised by hand (tools/refresh_full_rows.sh changes the rows only).
 % build_full/sync_full.sh sets the time of the two lines with "EST on 22 Dec", and it warns when a value of the two data files has changed since the last revision by hand.
 \paragraph{Outcomes of the Filed Predictions.}
-The following outcomes use the runs that had finished at 21:50 EST on 22 Dec.
-Predictions 1, 3 and 7 hold, and Predictions 2, 4 and 5 fail. Prediction 8 fails for one remedy. Prediction 6 holds for three remedies, and it is not yet judged for the fourth remedy.
+The following outcomes use the runs that had finished at 23:13 EST on 22 Dec.
+Predictions 1, 3, 6 and 7 hold, and Predictions 2, 4 and 5 fail. Prediction 8 fails for one remedy.
 \begin{enumerate}
   \item Prediction 1 holds. AWM solves 49.6\% of the tasks in the mean over the five environments, compared with 48.1\% for \plain.
   \item Prediction 2 fails in both of its parts. In Cube, ACID solves 49.3\%, compared with 44.7\% for \plain, which is less than 5 points above \plain. In AntMaze, ACID solves 47.3\%, compared with 42.0\% for \plain, whereas I predicted that ACID is not above \plain\ there.
   \item Prediction 3 holds. GRASP solves 30.8\% of the tasks in the mean over the five environments (AntMaze with 150 steps), compared with 48.1\% for \plain.
   \item Prediction 4 fails. Skill-JEPA solves 58.3\% of the tasks in the mean over the five environments, which is 10.1 points above the 48.1\% of \plain. Skill-JEPA is above \plain\ in FourRoom, Push-T and Cube, and it is below \plain\ in AntMaze and Scene.
   \item Prediction 5 fails for one remedy. In FourRoom, \resid\ solves 98.7\%, compared with 63.3\% for AWM, 66.0\% for ACID and 27.3\% for GRASP. However, Skill-JEPA solves 88.7\% there, which is only 10.0 points below \resid.
-  \item Prediction 6 holds for the three remedies whose runs in Reacher have finished. AWM solves 100.0\%, ACID solves 98.7\% and GRASP solves 96.7\% in Reacher, compared with 98.0\% for \plain\ in the evaluation with the final code on the same cluster (last row of Table~\ref{tab:remediesfull}). It is not yet judged for Skill-JEPA, whose run in Reacher has not finished. I had also filed that the Reacher values of the remedies are reported only if this evaluation of \plain\ solves at least 94\%, and this condition is met.
+  \item Prediction 6 holds. AWM solves 100.0\%, ACID solves 98.7\%, GRASP solves 96.7\% and Skill-JEPA solves 97.3\% in Reacher, compared with 98.0\% for \plain\ in the evaluation with the final code on the same cluster (last row of Table~\ref{tab:remediesfull}). Each value is within 5 points of \plain. I had also filed that the Reacher values of the remedies are reported only if this evaluation of \plain\ solves at least 94\%, and this condition is met.
   \item Prediction 7 holds for the three remedies that ran at three doors in FourRoom. AWM solves 0.0\%, ACID solves 0.7\% and Skill-JEPA solves 2.0\%. GRASP was not run at far goals.
   \item Prediction 8 fails for one remedy. Compared with the stored row of \plain\ (3.005 in Table~\ref{tab:remediesdroid}), AWM changes the mean end distance by $+0.034$, ACID by $+0.098$ and GRASP by $+0.050$, and each of these changes is below 0.10. However, Skill-JEPA changes it by $-0.115$. AWM ran on an H200 GPU, and compared with the check of \plain\ on this type of device (2.999), its change is $+0.040$.
 \end{enumerate}
