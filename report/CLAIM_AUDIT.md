@@ -613,6 +613,6 @@ This entry describes the report sources that the repository holds after the comm
 
 ### About 23:20 to 23:45
 
-- **Agent Log.** The author rewrote by hand the paragraph "My Part." of the part on the author's own work (three paragraphs). The agent repaired typos in this paste (six spellings, one verb ending, one period in place of a comma, LaTeX quotation marks). At about 23:40 the author also rewrote the paragraph on how the results were verified, and the author replaced the list of six code parts with the paragraph "Special Manual Attention." The agent repaired the quotation marks and one "etc." there. The paragraph on the outputs that the author read is unchanged.
+- **Agent Log.** The author rewrote by hand the paragraph "My Part." of the part on the author's own work (three paragraphs). The agent repaired typos in this paste (six spellings, one verb ending, one period in place of a comma, LaTeX quotation marks). At about 23:40 the author also rewrote the paragraph on how the results were verified, and the author replaced the list of six code parts with sentences at the end of this paragraph. The agent repaired the quotation marks and one "etc." there. The paragraph on the outputs that the author read is unchanged.
 
 <!-- END-DEC22-EVENING -->

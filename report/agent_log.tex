@@ -101,11 +101,11 @@ I also always sought out explanations for mysterious improvements, to separate n
 
 In terms of questions that I asked, I was responsible for knowing how to find environments that would be able to demonstrate the differences in capabilities between models. Perhaps this is because I believe I ``understand'' the machine learning system enough to be able to predict its weaknesses when they might not yet be described in the literature. I asked questions about the difference in failure modes between different levels of the hierarchy, how the architecture changes behave at different levels of the hierarchy (Section~\ref{sec:single}), how they behave at different levels of difficulty (far goals; Section~\ref{sec:far}) and degrees of the quality of being in an environment that is `out of distribution'.
 
-\paragraph{How I Verified the Results: Statistical Significance (compute-allowing), Auditing, Causal Tests, Ablations.}
+\paragraph{How I Verified the Results: Statistical Significance (compute-allowing), Auditing, Causal Tests, Ablations, Triple-checking Code.}
 Many of the following checks I conducted guard against the failures above.
 The causal tests I ensured change one variable each (for example, blocking the gradient route alone, adding it while copying the latent state, and erasing changes between states while keeping the gradient route).
 I ensured we used three training seeds and three planner seeds where the compute allowed.
-I repeatedly dispersed armies of auditor agents that double-checked the validity of implementations, code, and presentations/reports. I also ablated every change I possibly could that led to a meaningful decision, many of which did not end up in the final report.
+I repeatedly dispersed armies of auditor agents that double-checked the validity of implementations, code, and presentations/reports. I also ablated every change I possibly could that led to a meaningful decision, many of which did not end up in the final report. I paid special attention when doing unconventional things like needing to combine a baseline published metric with H-JEPA when it previously would not have been in a hierarchical model (I figured out of distribution changes like that might be places where agents were most likely to do strange things). Examples of other things like this are code measuring things like the `kept share', where we want a specific direction in which we are changing the initial state. Other examples are how we measure reaching subgoals, how we are measuring whether a plan has in fact reversed itself, how we implement the `erase' test where we snap latent states to real states, etc.
 
 \paragraph{Outputs That I Read Myself.}
 The agent wrote the script \texttt{scripts/hand\_checks.sh}, which prints six read-only checks, of which five concern the main comparison and one concerns the remedies.
@@ -116,7 +116,3 @@ The two interventions on the gradient route are two lines of code, one of which 
 The raw success values in FourRoom at training seed 42 are 64, 68 and 70 for \plain\ and 98, 98 and 100 for \resid.
 The evaluation configs of these two models at planner seed 42 differ only in the model that they load and in the output directory.
 The file that describes the four remedies and summarizes their settings was first committed before the oldest result file of a remedy on Torch, and its later commits delete no line.
-
-\paragraph{Special Manual Attention.}
-I paid special attention, double/triple checking code rather than just reviewing it when doing unconventional things like needing to combine a baseline published metric with H-JEPA when it previously would not have been in a hierarchical model (I figured out of distribution changes like that might be places where agents were most likely to do strange things). Examples of this are code measuring things like the `kept share', where we want a specific direction in which we are changing the initial state. Other examples are how we measure reaching subgoals, how we are measuring whether a plan has in fact reversed itself, how we implement the `erase' test where we snap latent states to real states, etc.
-
