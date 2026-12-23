@@ -143,3 +143,5 @@ Far goals in AntMaze (five cells). I filed no prediction for this setting. AWM s
 Three of the eight predictions hold in full (1, 3 and 7 for the baselines that ran), three fail (2, 4 and 5), and two are open in part (6 and 8).
 
 Correction to the outcome of Prediction 6 (20:16 EST on 22 Dec). Rule 2 of the addendum of 13:56 says that a value from Cloud Bursting is compared with the value of plain that was measured on Cloud Bursting with the final code. This value is 98.0 in Reacher, and the 97.3 that I wrote above is the value of plain from December. ACID (98.7) is thus 0.7 points above plain. The outcome does not change.
+
+Note (20:11 EST on 22 Dec). The correction above was written at 20:11 EST, as its commit shows. The time 20:16 in its first line is my error.
