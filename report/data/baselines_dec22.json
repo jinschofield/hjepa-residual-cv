@@ -1637,11 +1637,15 @@
    },
    "ant5": {
     "name": "AntMaze, five cells",
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 8.0,
+     "43": 16.0,
+     "44": 14.0
+    },
+    "mean": 12.7,
+    "n": 3,
     "path": "l2o_fixed2_fd2/ant_l2_seg_d5_b22plain",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
     "not_run": false
    }

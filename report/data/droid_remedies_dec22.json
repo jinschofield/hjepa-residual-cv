@@ -1,0 +1,1520 @@
+{
+ "root": "/scratch/js16012/hjepa_home/results/droid",
+ "planner_seeds": [
+  1,
+  2,
+  3
+ ],
+ "clips": 16,
+ "aggregation": "end distance: mean over the cells; Frechet fidelity: median over the cells (cell = one training seed and one planner seed); fidelity of a cell = 100 * frechet/skill_mean of eval.csv; end distance of a cell = ate/end_distance of eval.csv",
+ "device_rule": "a remedy is compared with the control of its own set (same device type, code and day); the table reports the GPU set (one job on one A100) where it is complete, and the CPU set otherwise; the control of the GPU set is identical to the stored plain run",
+ "rows": {
+  "plain": {
+   "label": "plain (stored, Nov 11)",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2",
+   "device": "GPU",
+   "reference": null,
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 3.306704245507717,
+     "end_xyz": 0.17043761326931417,
+     "fid": 39.506847012560044,
+     "fid_weighted_median_of_clips": 40.081970817353906,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2/p1"
+    },
+    "2": {
+     "end7": 2.900389716029167,
+     "end_xyz": 0.17822694079950452,
+     "fid": 38.7637832168997,
+     "fid_weighted_median_of_clips": 42.73459087618523,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2/p2"
+    },
+    "3": {
+     "end7": 2.8076311759650707,
+     "end_xyz": 0.17749418294988573,
+     "fid": 38.71804769472638,
+     "fid_weighted_median_of_clips": 41.97802531096785,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 3.0049083791673183,
+   "end_xyz_mean": 0.17538624567290148,
+   "fid_median": 38.7637832168997,
+   "fid_mean": 38.99622597472871,
+   "n_cells": 3
+  },
+  "plain_final": {
+   "label": "plain, final code, 1st control",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2_final",
+   "device": "GPU",
+   "reference": "plain",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 3.2703282237052917,
+     "end_xyz": 0.1799001069739461,
+     "fid": 38.639727025494,
+     "fid_weighted_median_of_clips": 40.081970817353906,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_final/p1"
+    },
+    "2": {
+     "end7": 2.991159439086914,
+     "end_xyz": 0.19172597024589777,
+     "fid": 36.793189386935644,
+     "fid_weighted_median_of_clips": 42.281603782563195,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_final/p2"
+    },
+    "3": {
+     "end7": 2.7360769286751747,
+     "end_xyz": 0.20416725147515535,
+     "fid": 36.9492070564085,
+     "fid_weighted_median_of_clips": 41.92829016535662,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_final/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 2.9991881971557937,
+   "end_xyz_mean": 0.19193110956499973,
+   "fid_median": 36.9492070564085,
+   "fid_mean": 37.46070782294605,
+   "n_cells": 3,
+   "end7_change": -0.005720182011524688,
+   "fid_median_change": -1.8145761604911996,
+   "fid_mean_change": -1.5355181517826608,
+   "end7_change_per_planner_seed": {
+    "1": -0.036376021802425385,
+    "2": 0.09076972305774689,
+    "3": -0.07155424728989601
+   },
+   "fid_change_per_planner_seed": {
+    "1": -0.8671199870660473,
+    "2": -1.9705938299640522,
+    "3": -1.768840638317883
+   }
+  },
+  "plain_final_pk": {
+   "label": "plain, final code, set control",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2_final_pk",
+   "device": "GPU",
+   "reference": "plain",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 3.306704245507717,
+     "end_xyz": 0.17043761326931417,
+     "fid": 39.506847012560044,
+     "fid_weighted_median_of_clips": 40.081970817353906,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_final_pk/p1"
+    },
+    "2": {
+     "end7": 2.900389716029167,
+     "end_xyz": 0.17822694079950452,
+     "fid": 38.7637832168997,
+     "fid_weighted_median_of_clips": 42.73459087618523,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_final_pk/p2"
+    },
+    "3": {
+     "end7": 2.8076311759650707,
+     "end_xyz": 0.17749418294988573,
+     "fid": 38.71804769472638,
+     "fid_weighted_median_of_clips": 41.97802531096785,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_final_pk/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 3.0049083791673183,
+   "end_xyz_mean": 0.17538624567290148,
+   "fid_median": 38.7637832168997,
+   "fid_mean": 38.99622597472871,
+   "n_cells": 3,
+   "end7_change": 0.0,
+   "fid_median_change": 0.0,
+   "fid_mean_change": 0.0,
+   "end7_change_per_planner_seed": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "fid_change_per_planner_seed": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   }
+  },
+  "plain_final_cpu": {
+   "label": "plain, final code, CPU control",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2_final_cpu",
+   "device": "CPU",
+   "reference": "plain",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 2.9017944410443306,
+     "end_xyz": 0.18911559018306434,
+     "fid": 37.29646654021558,
+     "fid_weighted_median_of_clips": 40.081970817353906,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_final_cpu/p1"
+    },
+    "2": {
+     "end7": 3.000551551580429,
+     "end_xyz": 0.19292154419235885,
+     "fid": 37.09871346593188,
+     "fid_weighted_median_of_clips": 42.02113704009584,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_final_cpu/p2"
+    },
+    "3": {
+     "end7": 2.9542757906019688,
+     "end_xyz": 0.17822363902814686,
+     "fid": 37.93574966444291,
+     "fid_weighted_median_of_clips": 44.9936144881701,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_final_cpu/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 2.9522072610755763,
+   "end_xyz_mean": 0.18675359113452336,
+   "fid_median": 37.29646654021558,
+   "fid_mean": 37.443643223530124,
+   "n_cells": 3,
+   "end7_change": -0.05270111809174205,
+   "fid_median_change": -1.4673166766841135,
+   "fid_mean_change": -1.5525827511985852,
+   "end7_change_per_planner_seed": {
+    "1": -0.40490980446338654,
+    "2": 0.1001618355512619,
+    "3": 0.14664461463689804
+   },
+   "fid_change_per_planner_seed": {
+    "1": -2.210380472344461,
+    "2": -1.6650697509678167,
+    "3": -0.7822980302834708
+   }
+  },
+  "awm": {
+   "label": "+ AWM",
+   "model": "droid_l2o_fixed3_idm_awm_fd3",
+   "tag": "droid_l2",
+   "device": "GPU",
+   "reference": "plain",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 3.092289052903652,
+     "end_xyz": 0.1980727892369032,
+     "fid": 38.8735885419291,
+     "fid_weighted_median_of_clips": 42.07500541372386,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_awm_fd3/droid_l2/p1"
+    },
+    "2": {
+     "end7": 2.956408489495516,
+     "end_xyz": 0.1759792985394597,
+     "fid": 40.840021131409706,
+     "fid_weighted_median_of_clips": 48.20070329074985,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_awm_fd3/droid_l2/p2"
+    },
+    "3": {
+     "end7": 3.0693276822566986,
+     "end_xyz": 0.2124905667733401,
+     "fid": 40.77729381860315,
+     "fid_weighted_median_of_clips": 46.2748151520843,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_awm_fd3/droid_l2/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 3.0393417415519557,
+   "end_xyz_mean": 0.19551421818323433,
+   "fid_median": 40.77729381860315,
+   "fid_mean": 40.163634497313986,
+   "n_cells": 3,
+   "end7_change": 0.034433362384637345,
+   "fid_median_change": 2.0135106017034516,
+   "fid_mean_change": 1.1674085225852764,
+   "end7_change_per_planner_seed": {
+    "1": -0.21441519260406494,
+    "2": 0.05601877346634865,
+    "3": 0.2616965062916279
+   },
+   "fid_change_per_planner_seed": {
+    "1": -0.6332584706309419,
+    "2": 2.07623791451001,
+    "3": 2.0592461238767683
+   },
+   "change_by_device_of_the_plain_reference": {
+    "plain": {
+     "device": "A100, stored",
+     "end7_change": 0.034433362384637345,
+     "fid_median_change": 2.0135106017034516
+    },
+    "plain_final": {
+     "device": "H200 control",
+     "end7_change": 0.04015354439616203,
+     "fid_median_change": 3.8280867621946513
+    },
+    "plain_final_cpu": {
+     "device": "CPU control",
+     "end7_change": 0.0871344804763794,
+     "fid_median_change": 3.480827278387565
+    }
+   }
+  },
+  "acid": {
+   "label": "+ ACID",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2_pk_acid",
+   "device": "GPU",
+   "reference": "plain_final_pk",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 3.3643321841955185,
+     "end_xyz": 0.19013454858213663,
+     "fid": 40.53394269013738,
+     "fid_weighted_median_of_clips": 43.15838170935765,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_pk_acid/p1"
+    },
+    "2": {
+     "end7": 2.922262482345104,
+     "end_xyz": 0.23015211545862257,
+     "fid": 34.922782393534526,
+     "fid_weighted_median_of_clips": 36.0133597605316,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_pk_acid/p2"
+    },
+    "3": {
+     "end7": 3.022201593965292,
+     "end_xyz": 0.21312056761235,
+     "fid": 36.66097494678281,
+     "fid_weighted_median_of_clips": 40.59660566780413,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_pk_acid/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 3.1029320868353047,
+   "end_xyz_mean": 0.21113574388436973,
+   "fid_median": 36.66097494678281,
+   "fid_mean": 37.37256667681824,
+   "n_cells": 3,
+   "end7_change": 0.0980237076679864,
+   "fid_median_change": -2.1028082701168884,
+   "fid_mean_change": -1.6236592979104714,
+   "end7_change_per_planner_seed": {
+    "1": 0.05762793868780136,
+    "2": 0.021872766315937042,
+    "3": 0.21457041800022125
+   },
+   "fid_change_per_planner_seed": {
+    "1": 1.0270956775773357,
+    "2": -3.841000823365171,
+    "3": -2.0570727479435718
+   }
+  },
+  "acid_cpu": {
+   "label": "+ ACID, CPU",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2_cpu_acid",
+   "device": "CPU",
+   "reference": "plain_final_cpu",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 2.850254014134407,
+     "end_xyz": 0.20031892252154648,
+     "fid": 37.968166280679505,
+     "fid_weighted_median_of_clips": 42.795746942567284,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_cpu_acid/p1"
+    },
+    "2": {
+     "end7": 3.172950953245163,
+     "end_xyz": 0.19874869496561587,
+     "fid": 38.312617961620965,
+     "fid_weighted_median_of_clips": 38.41734838438317,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_cpu_acid/p2"
+    },
+    "3": {
+     "end7": 3.051760897040367,
+     "end_xyz": 0.1940655002836138,
+     "fid": 40.4876047639792,
+     "fid_weighted_median_of_clips": 43.48233730975431,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_cpu_acid/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 3.0249886214733124,
+   "end_xyz_mean": 0.19771103925692537,
+   "fid_median": 38.312617961620965,
+   "fid_mean": 38.922796335426554,
+   "n_cells": 3,
+   "end7_change": 0.07278136039773608,
+   "fid_median_change": 1.0161514214053824,
+   "fid_mean_change": 1.47915311189643,
+   "end7_change_per_planner_seed": {
+    "1": -0.05154042690992355,
+    "2": 0.1723994016647339,
+    "3": 0.09748510643839836
+   },
+   "fid_change_per_planner_seed": {
+    "1": 0.6716997404639216,
+    "2": 1.2139044956890856,
+    "3": 2.55185509953629
+   }
+  },
+  "acid_w300k_cpu": {
+   "label": "+ ACID, larger inv. model, CPU",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2_w300k_cpu_acid",
+   "device": "CPU",
+   "reference": "plain_final_cpu",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 2.7376216500997543,
+     "end_xyz": 0.1809161864221096,
+     "fid": 37.040424331160956,
+     "fid_weighted_median_of_clips": 42.38374890746991,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_w300k_cpu_acid/p1"
+    },
+    "2": {
+     "end7": 2.9814199432730675,
+     "end_xyz": 0.17881782143376768,
+     "fid": 41.56992447760606,
+     "fid_weighted_median_of_clips": 42.948531327952615,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_w300k_cpu_acid/p2"
+    },
+    "3": {
+     "end7": 3.091583989560604,
+     "end_xyz": 0.18075448973104358,
+     "fid": 38.01383110788933,
+     "fid_weighted_median_of_clips": 41.5167031965658,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_w300k_cpu_acid/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 2.936875194311142,
+   "end_xyz_mean": 0.1801628325289736,
+   "fid_median": 38.01383110788933,
+   "fid_mean": 38.87472663888545,
+   "n_cells": 3,
+   "end7_change": -0.015332066764434327,
+   "fid_median_change": 0.7173645676737479,
+   "fid_mean_change": 1.4310834153553245,
+   "end7_change_per_planner_seed": {
+    "1": -0.16417279094457626,
+    "2": -0.019131608307361603,
+    "3": 0.13730819895863533
+   },
+   "fid_change_per_planner_seed": {
+    "1": -0.2560422090546268,
+    "2": 4.471211011674178,
+    "3": 0.07808144344642187
+   }
+  },
+  "grasp": {
+   "label": "+ GRASP (750 steps)",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2_k750_pk_grasp",
+   "device": "GPU",
+   "reference": "plain_final_pk",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 3.3424546271562576,
+     "end_xyz": 0.17616666317917407,
+     "fid": 38.923611167078406,
+     "fid_weighted_median_of_clips": 51.146867882810064,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_k750_pk_grasp/p1"
+    },
+    "2": {
+     "end7": 3.0161840096116066,
+     "end_xyz": 0.1827468986157328,
+     "fid": 37.000639772723666,
+     "fid_weighted_median_of_clips": 46.470578752988665,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_k750_pk_grasp/p2"
+    },
+    "3": {
+     "end7": 2.8070715963840485,
+     "end_xyz": 0.2086742662359029,
+     "fid": 34.66754009573735,
+     "fid_weighted_median_of_clips": 47.437250730199764,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_k750_pk_grasp/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 3.0552367443839707,
+   "end_xyz_mean": 0.1891959426769366,
+   "fid_median": 37.000639772723666,
+   "fid_mean": 36.86393034517981,
+   "n_cells": 3,
+   "end7_change": 0.050328365216652404,
+   "fid_median_change": -1.7631434441760305,
+   "fid_mean_change": -2.1322956295488993,
+   "end7_change_per_planner_seed": {
+    "1": 0.0357503816485405,
+    "2": 0.11579429358243942,
+    "3": -0.0005595795810222626
+   },
+   "fid_change_per_planner_seed": {
+    "1": -0.5832358454816386,
+    "2": -1.7631434441760305,
+    "3": -4.050507598989029
+   }
+  },
+  "grasp_cpu": {
+   "label": "+ GRASP (750 steps), CPU",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2_k750_cpu_grasp",
+   "device": "CPU",
+   "reference": "plain_final_cpu",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 2.8501255810260773,
+     "end_xyz": 0.1847389831673354,
+     "fid": 37.06047892312432,
+     "fid_weighted_median_of_clips": 45.03009532974798,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_k750_cpu_grasp/p1"
+    },
+    "2": {
+     "end7": 3.246834419667721,
+     "end_xyz": 0.18864333140663803,
+     "fid": 36.98451037417445,
+     "fid_weighted_median_of_clips": 44.36195347465642,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_k750_cpu_grasp/p2"
+    },
+    "3": {
+     "end7": 2.817043364048004,
+     "end_xyz": 0.18705630954355001,
+     "fid": 36.23432234749624,
+     "fid_weighted_median_of_clips": 43.09760505957517,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_fd3/droid_l2_k750_cpu_grasp/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 2.971334454913934,
+   "end_xyz_mean": 0.18681287470584115,
+   "fid_median": 36.98451037417445,
+   "fid_mean": 36.759770548265,
+   "n_cells": 3,
+   "end7_change": 0.019127193838357925,
+   "fid_median_change": -0.31195616604113496,
+   "fid_mean_change": -0.6838726752651212,
+   "end7_change_per_planner_seed": {
+    "1": -0.051668860018253326,
+    "2": 0.24628286808729172,
+    "3": -0.13723242655396461
+   },
+   "fid_change_per_planner_seed": {
+    "1": -0.23598761709126137,
+    "2": -0.11420309175743171,
+    "3": -1.7014273169466705
+   }
+  },
+  "grasp150": {
+   "label": "+ GRASP (150 steps)",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "tag": "droid_l2_grasp",
+   "device": "GPU",
+   "reference": "plain_final_pk",
+   "complete": false,
+   "planner_seeds_done": [],
+   "per_planner_seed": {},
+   "clips_saved": {
+    "1": null,
+    "2": null,
+    "3": null
+   }
+  },
+  "skill": {
+   "label": "+ Skill-JEPA",
+   "model": "droid_l2o_fixed3_idm_skill_fd3",
+   "tag": "droid_l2",
+   "device": "GPU",
+   "reference": "plain",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 2.7918829768896103,
+     "end_xyz": 0.1833990477025509,
+     "fid": 42.193434625144945,
+     "fid_weighted_median_of_clips": 48.68089467534772,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_skill_fd3/droid_l2/p1"
+    },
+    "2": {
+     "end7": 2.9347404465079308,
+     "end_xyz": 0.18307904805988073,
+     "fid": 39.523604388293364,
+     "fid_weighted_median_of_clips": 43.794537067285326,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_skill_fd3/droid_l2/p2"
+    },
+    "3": {
+     "end7": 2.9428233355283737,
+     "end_xyz": 0.1892706505022943,
+     "fid": 38.60753122436962,
+     "fid_weighted_median_of_clips": 49.11291467299834,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fixed3_idm_skill_fd3/droid_l2/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 2.889815586308638,
+   "end_xyz_mean": 0.18524958208824197,
+   "fid_median": 39.523604388293364,
+   "fid_mean": 40.10819007926931,
+   "n_cells": 3,
+   "end7_change": -0.11509279285868024,
+   "fid_median_change": 0.7598211713936678,
+   "fid_mean_change": 1.1119641045406041,
+   "end7_change_per_planner_seed": {
+    "1": -0.5148212686181068,
+    "2": 0.03435073047876358,
+    "3": 0.135192159563303
+   },
+   "fid_change_per_planner_seed": {
+    "1": 2.6865876125849013,
+    "2": 0.7598211713936678,
+    "3": -0.11051647035675671
+   },
+   "change_by_device_of_the_plain_reference": {
+    "plain": {
+     "device": "A100, stored",
+     "end7_change": -0.11509279285868024,
+     "fid_median_change": 0.7598211713936678
+    },
+    "plain_final": {
+     "device": "H200 control",
+     "end7_change": -0.10937261084715555,
+     "fid_median_change": 2.5743973318848674
+    },
+    "plain_final_cpu": {
+     "device": "CPU control",
+     "end7_change": -0.06239167476693819,
+     "fid_median_change": 2.2271378480777813
+    }
+   }
+  },
+  "resid": {
+   "label": "residual",
+   "model": "droid_l2o_fact_fixed3_resid_idm_fd3",
+   "tag": "droid_l2",
+   "device": "GPU",
+   "reference": "plain",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 2.9751314148306847,
+     "end_xyz": 0.157278913538903,
+     "fid": 42.09178474340767,
+     "fid_weighted_median_of_clips": 48.96449694273447,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_fixed3_resid_idm_fd3/droid_l2/p1"
+    },
+    "2": {
+     "end7": 2.8848045840859413,
+     "end_xyz": 0.15028045186772943,
+     "fid": 40.29879765002031,
+     "fid_weighted_median_of_clips": 46.37492871844435,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_fixed3_resid_idm_fd3/droid_l2/p2"
+    },
+    "3": {
+     "end7": 2.715386088937521,
+     "end_xyz": 0.14587893313728273,
+     "fid": 39.41460303888115,
+     "fid_weighted_median_of_clips": 40.058316744724664,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_fixed3_resid_idm_fd3/droid_l2/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 2.858440695951382,
+   "end_xyz_mean": 0.1511460995146384,
+   "fid_median": 40.29879765002031,
+   "fid_mean": 40.601728477436374,
+   "n_cells": 3,
+   "end7_change": -0.14646768321593617,
+   "fid_median_change": 1.5350144331206153,
+   "fid_mean_change": 1.6055025027076653,
+   "end7_change_per_planner_seed": {
+    "1": -0.33157283067703247,
+    "2": -0.01558513194322586,
+    "3": -0.09224508702754974
+   },
+   "fid_change_per_planner_seed": {
+    "1": 2.584937730847628,
+    "2": 1.5350144331206153,
+    "3": 0.6965553441547669
+   }
+  },
+  "resid_a100": {
+   "label": "residual, A100 check",
+   "model": "droid_l2o_fact_fixed3_resid_idm_fd3",
+   "tag": "droid_l2_final_pk",
+   "device": "GPU",
+   "reference": "plain",
+   "complete": false,
+   "planner_seeds_done": [],
+   "per_planner_seed": {},
+   "clips_saved": {
+    "1": null,
+    "2": null,
+    "3": null
+   }
+  },
+  "resid_cpu": {
+   "label": "residual, CPU check",
+   "model": "droid_l2o_fact_fixed3_resid_idm_fd3",
+   "tag": "droid_l2_final_cpu",
+   "device": "CPU",
+   "reference": "plain_final_cpu",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 2.560034092515707,
+     "end_xyz": 0.15854097832925618,
+     "fid": 39.14298904736804,
+     "fid_weighted_median_of_clips": 47.19313485591936,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_fixed3_resid_idm_fd3/droid_l2_final_cpu/p1"
+    },
+    "2": {
+     "end7": 2.7209106981754303,
+     "end_xyz": 0.17025035666301847,
+     "fid": 41.76891008386565,
+     "fid_weighted_median_of_clips": 43.57027548345445,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_fixed3_resid_idm_fd3/droid_l2_final_cpu/p2"
+    },
+    "3": {
+     "end7": 2.6677331402897835,
+     "end_xyz": 0.1712404869031161,
+     "fid": 40.36616045291481,
+     "fid_weighted_median_of_clips": 49.961569183219055,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_fixed3_resid_idm_fd3/droid_l2_final_cpu/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 2.6495593103269734,
+   "end_xyz_mean": 0.16667727396513024,
+   "fid_median": 40.36616045291481,
+   "fid_mean": 40.426019861382834,
+   "n_cells": 3,
+   "end7_change": -0.30264795074860285,
+   "fid_median_change": 3.069693912699229,
+   "fid_mean_change": 2.9823766378527097,
+   "end7_change_per_planner_seed": {
+    "1": -0.3417603485286236,
+    "2": -0.2796408534049988,
+    "3": -0.2865426503121853
+   },
+   "fid_change_per_planner_seed": {
+    "1": 1.8465225071524571,
+    "2": 4.670196617933769,
+    "3": 2.430410788471903
+   }
+  },
+  "both": {
+   "label": "residual + length loss",
+   "model": "droid_l2o_fact_uni_resid_idm_fd3",
+   "tag": "droid_l2",
+   "device": "GPU",
+   "reference": "plain",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 2.8565234430134296,
+     "end_xyz": 0.17185098538175225,
+     "fid": 38.799910452721996,
+     "fid_weighted_median_of_clips": 50.33922315687004,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_uni_resid_idm_fd3/droid_l2/p1"
+    },
+    "2": {
+     "end7": 2.8068348094820976,
+     "end_xyz": 0.14470485970377922,
+     "fid": 41.984777377337394,
+     "fid_weighted_median_of_clips": 51.21276317983276,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_uni_resid_idm_fd3/droid_l2/p2"
+    },
+    "3": {
+     "end7": 2.8226379826664925,
+     "end_xyz": 0.15890115965157747,
+     "fid": 36.58495353424583,
+     "fid_weighted_median_of_clips": 48.97485260790523,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_uni_resid_idm_fd3/droid_l2/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 2.828665411720673,
+   "end_xyz_mean": 0.15848566824570298,
+   "fid_median": 38.799910452721996,
+   "fid_mean": 39.12321378810174,
+   "n_cells": 3,
+   "end7_change": -0.17624296744664525,
+   "fid_median_change": 0.03612723582229904,
+   "fid_mean_change": 0.12698781337302734,
+   "end7_change_per_planner_seed": {
+    "1": -0.4501808024942875,
+    "2": -0.09355490654706955,
+    "3": 0.015006806701421738
+   },
+   "fid_change_per_planner_seed": {
+    "1": -0.7069365598380486,
+    "2": 3.220994160437698,
+    "3": -2.133094160480553
+   }
+  },
+  "both_recheck": {
+   "label": "resid. + length loss, A100 (16 Dec)",
+   "model": "droid_l2o_fact_uni_resid_idm_fd3",
+   "tag": "droid_l2_recheck",
+   "device": "GPU",
+   "reference": "plain",
+   "complete": true,
+   "planner_seeds_done": [
+    1,
+    2,
+    3
+   ],
+   "per_planner_seed": {
+    "1": {
+     "end7": 2.8564248345792294,
+     "end_xyz": 0.1787203405983746,
+     "fid": 38.55148576699503,
+     "fid_weighted_median_of_clips": 49.63156732892489,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_uni_resid_idm_fd3/droid_l2_recheck/p1"
+    },
+    "2": {
+     "end7": 2.8108348585665226,
+     "end_xyz": 0.1547965188510716,
+     "fid": 41.22396082368362,
+     "fid_weighted_median_of_clips": 50.604779507392635,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_uni_resid_idm_fd3/droid_l2_recheck/p2"
+    },
+    "3": {
+     "end7": 2.831679545342922,
+     "end_xyz": 0.15281743998639286,
+     "fid": 37.14168973021228,
+     "fid_weighted_median_of_clips": 48.97496665507365,
+     "n_episodes": 16,
+     "clip_folders": 16,
+     "path": "/scratch/js16012/hjepa_home/results/droid/droid_l2o_fact_uni_resid_idm_fd3/droid_l2_recheck/p3"
+    }
+   },
+   "clips_saved": {
+    "1": 16,
+    "2": 16,
+    "3": 16
+   },
+   "end7_mean": 2.8329797461628914,
+   "end_xyz_mean": 0.16211143314527968,
+   "fid_median": 38.55148576699503,
+   "fid_mean": 38.97237877363031,
+   "n_cells": 3,
+   "end7_change": -0.17192863300442696,
+   "fid_median_change": -0.2122974499046677,
+   "fid_mean_change": -0.02384720109839833,
+   "end7_change_per_planner_seed": {
+    "1": -0.4502794109284878,
+    "2": -0.08955485746264458,
+    "3": 0.024048369377851486
+   },
+   "fid_change_per_planner_seed": {
+    "1": -0.9553612455650153,
+    "2": 2.4601776067839225,
+    "3": -1.5763579645141022
+   }
+  },
+  "both_a100": {
+   "label": "residual + length loss, A100 check",
+   "model": "droid_l2o_fact_uni_resid_idm_fd3",
+   "tag": "droid_l2_final_pk",
+   "device": "GPU",
+   "reference": "plain",
+   "complete": false,
+   "planner_seeds_done": [],
+   "per_planner_seed": {},
+   "clips_saved": {
+    "1": null,
+    "2": null,
+    "3": null
+   }
+  }
+ },
+ "training_seeds": {
+  "plain": {
+   "label": "plain",
+   "model": "droid_l2o_fixed3_idm_fd3",
+   "training_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   "per_training_seed": {
+    "42": {
+     "end7": 3.0049083791673183,
+     "fid": 38.99622597472871,
+     "end_xyz": 0.17538624567290148
+    },
+    "43": {
+     "end7": 3.1628357904652753,
+     "fid": 39.29588780742215,
+     "end_xyz": 0.16756702641335627
+    },
+    "44": {
+     "end7": 2.7950571601589522,
+     "fid": 42.236390174702436,
+     "end_xyz": 0.16617689995716015
+    },
+    "45": {
+     "end7": 2.8728670614461103,
+     "fid": 37.93083814798835,
+     "end_xyz": 0.17591350649793944
+    },
+    "46": {
+     "end7": 3.128427170217037,
+     "fid": 39.73877362193801,
+     "end_xyz": 0.15436038196397325
+    },
+    "47": {
+     "end7": 3.035840429365635,
+     "fid": 38.748489855438265,
+     "end_xyz": 0.18349125841632485
+    }
+   },
+   "aggregate_all": {
+    "end7_mean": 2.999989331803388,
+    "end_xyz_mean": 0.17048255315360925,
+    "fid_median": 38.87186075426625,
+    "fid_mean": 39.491100930369655,
+    "n_cells": 18,
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ]
+   },
+   "aggregate_42_to_44": {
+    "end7_mean": 2.9876004432638488,
+    "end_xyz_mean": 0.16971005734780598,
+    "fid_median": 39.506847012560044,
+    "fid_mean": 40.17616798561776,
+    "n_cells": 9,
+    "training_seeds": [
+     42,
+     43,
+     44
+    ]
+   }
+  },
+  "length": {
+   "label": "length loss",
+   "model": "droid_l2o_rand_uni_idm_fd3",
+   "training_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   "per_training_seed": {
+    "42": {
+     "end7": 2.9093171829978623,
+     "fid": 35.732853585089124,
+     "end_xyz": 0.16741471916126707
+    },
+    "43": {
+     "end7": 2.9281579901774726,
+     "fid": 37.357854778369365,
+     "end_xyz": 0.1837877732080718
+    },
+    "44": {
+     "end7": 2.927888937294483,
+     "fid": 37.68138558857108,
+     "end_xyz": 0.1857859023536245
+    },
+    "45": {
+     "end7": 2.8494389057159424,
+     "fid": 38.86595204813848,
+     "end_xyz": 0.1686535799720635
+    },
+    "46": {
+     "end7": 2.6672287608186402,
+     "fid": 38.02314077058912,
+     "end_xyz": 0.17244723070568094
+    },
+    "47": {
+     "end7": 2.6636718213558197,
+     "fid": 38.1295698713697,
+     "end_xyz": 0.17935438562805453
+    }
+   },
+   "aggregate_all": {
+    "end7_mean": 2.8242839330600367,
+    "end_xyz_mean": 0.17624059850479373,
+    "fid_median": 37.57902903720894,
+    "fid_mean": 37.63179277368781,
+    "n_cells": 18,
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ]
+   },
+   "aggregate_42_to_44": {
+    "end7_mean": 2.9217880368232727,
+    "end_xyz_mean": 0.17899613157432112,
+    "fid_median": 37.033015329812955,
+    "fid_mean": 36.92403131734319,
+    "n_cells": 9,
+    "training_seeds": [
+     42,
+     43,
+     44
+    ]
+   },
+   "paired_end7_minus_plain": {
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ],
+    "differences": [
+     -0.095591196169456,
+     -0.23467780028780272,
+     0.13283177713553096,
+     -0.023428155730167877,
+     -0.46119840939839696,
+     -0.3721686080098152
+    ],
+    "mean": -0.1757053987433513,
+    "t_interval_95": [
+     -0.4096445625722116,
+     0.05823376508550898
+    ]
+   },
+   "paired_fid_minus_plain": {
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ],
+    "differences": [
+     -3.263372389639585,
+     -1.9380330290527823,
+     -4.5550045861313535,
+     0.9351139001501352,
+     -1.7156328513488859,
+     -0.6189199840685617
+    ],
+    "mean": -1.8593081566818388,
+    "t_interval_95": [
+     -3.884388816407065,
+     0.1657725030433872
+    ]
+   }
+  },
+  "resid": {
+   "label": "residual",
+   "model": "droid_l2o_fact_fixed3_resid_idm_fd3",
+   "training_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   "per_training_seed": {
+    "42": {
+     "end7": 2.858440695951382,
+     "fid": 40.601728477436374,
+     "end_xyz": 0.1511460995146384
+    },
+    "43": {
+     "end7": 2.906465699275335,
+     "fid": 38.536103589445815,
+     "end_xyz": 0.15433198943113288
+    },
+    "44": {
+     "end7": 2.804814200848341,
+     "fid": 38.483838555753834,
+     "end_xyz": 0.16737403580918908
+    },
+    "45": {
+     "end7": 2.923392535497745,
+     "fid": 36.46650508425261,
+     "end_xyz": 0.17333938173639277
+    },
+    "46": {
+     "end7": 2.57702412083745,
+     "fid": 38.92153525229596,
+     "end_xyz": 0.15705451850468913
+    },
+    "47": {
+     "end7": 2.8006959234674773,
+     "fid": 37.40149720495859,
+     "end_xyz": 0.1698718674791356
+    }
+   },
+   "aggregate_all": {
+    "end7_mean": 2.811805529312955,
+    "end_xyz_mean": 0.16218631541252965,
+    "fid_median": 38.2146346174433,
+    "fid_mean": 38.401868027357196,
+    "n_cells": 18,
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ]
+   },
+   "aggregate_42_to_44": {
+    "end7_mean": 2.856573532025019,
+    "end_xyz_mean": 0.15761737491832012,
+    "fid_median": 39.94686904863547,
+    "fid_mean": 39.20722354087868,
+    "n_cells": 9,
+    "training_seeds": [
+     42,
+     43,
+     44
+    ]
+   },
+   "paired_end7_minus_plain": {
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ],
+    "differences": [
+     -0.14646768321593617,
+     -0.2563700911899405,
+     0.009757040689388763,
+     0.05052547405163477,
+     -0.5514030493795872,
+     -0.2351445058981576
+    ],
+    "mean": -0.18818380249043298,
+    "t_interval_95": [
+     -0.4165477691562062,
+     0.04018016417534026
+    ]
+   },
+   "paired_fid_minus_plain": {
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ],
+    "differences": [
+     1.6055025027076653,
+     -0.7597842179763319,
+     -3.7525516189486012,
+     -1.4643330637357366,
+     -0.8172383696420482,
+     -1.3469926504796774
+    ],
+    "mean": -1.089232903012455,
+    "t_interval_95": [
+     -2.891656296460315,
+     0.7131904904354054
+    ]
+   }
+  },
+  "both": {
+   "label": "residual + length loss",
+   "model": "droid_l2o_fact_uni_resid_idm_fd3",
+   "training_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   "per_training_seed": {
+    "42": {
+     "end7": 2.828665411720673,
+     "fid": 39.12321378810174,
+     "end_xyz": 0.15848566824570298
+    },
+    "43": {
+     "end7": 2.826473412414392,
+     "fid": 37.71335378176746,
+     "end_xyz": 0.1591159834060818
+    },
+    "44": {
+     "end7": 2.9958581974109015,
+     "fid": 38.26550618365691,
+     "end_xyz": 0.17074011048922935
+    },
+    "45": {
+     "end7": 2.9905680418014526,
+     "fid": 38.94464980105487,
+     "end_xyz": 0.16867017629556358
+    },
+    "46": {
+     "end7": 2.7908140470584235,
+     "fid": 39.47567737226685,
+     "end_xyz": 0.1721893100378414
+    },
+    "47": {
+     "end7": 2.8143355598052344,
+     "fid": 39.58797348676653,
+     "end_xyz": 0.15056398192731044
+    }
+   },
+   "aggregate_all": {
+    "end7_mean": 2.8744524450351796,
+    "end_xyz_mean": 0.1632942050669549,
+    "fid_median": 38.8652028624325,
+    "fid_mean": 38.851729068935725,
+    "n_cells": 18,
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ]
+   },
+   "aggregate_42_to_44": {
+    "end7_mean": 2.8836656738486557,
+    "end_xyz_mean": 0.16278058738033804,
+    "fid_median": 38.1838564159093,
+    "fid_mean": 38.367357917842035,
+    "n_cells": 9,
+    "training_seeds": [
+     42,
+     43,
+     44
+    ]
+   },
+   "paired_end7_minus_plain": {
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ],
+    "differences": [
+     -0.17624296744664525,
+     -0.3363623780508833,
+     0.2008010372519493,
+     0.11770098035534238,
+     -0.3376131231586137,
+     -0.2215048695604005
+    ],
+    "mean": -0.1255368867682085,
+    "t_interval_95": [
+     -0.36802356952570753,
+     0.1169497959892905
+    ]
+   },
+   "paired_fid_minus_plain": {
+    "training_seeds": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47
+    ],
+    "differences": [
+     0.12698781337302734,
+     -1.582534025654688,
+     -3.9708839910455254,
+     1.0138116530665258,
+     -0.2630962496711575,
+     0.8394836313282639
+    ],
+    "mean": -0.6393718614339257,
+    "t_interval_95": [
+     -2.6107018067960053,
+     1.331958083928154
+    ]
+   }
+  }
+ },
+ "checks": {
+  "plain_final_against_stored_plain": {
+   "max_abs_difference_end7": 0.09076972305774689,
+   "max_abs_difference_fid": 1.9705938299640522,
+   "mean_difference_end7": -0.005720182011524688
+  },
+  "plain_final_pk_against_stored_plain": {
+   "max_abs_difference_end7": 0.0,
+   "max_abs_difference_fid": 0.0,
+   "mean_difference_end7": 0.0
+  },
+  "plain_final_cpu_against_stored_plain": {
+   "max_abs_difference_end7": 0.40490980446338654,
+   "max_abs_difference_fid": 2.210380472344461,
+   "mean_difference_end7": -0.05270111809174205
+  },
+  "both_recheck_against_stored": {
+   "max_abs_difference_end7": 0.009041562676429749,
+   "max_abs_difference_fid": 0.7608165536537754,
+   "mean_difference_end7": 0.004314334442218293,
+   "fid_median_difference": -0.24842468572696674
+  },
+  "reproduces_companion_plain_row": {
+   "expected": [
+    39.5,
+    2.988,
+    0.17
+   ],
+   "got": [
+    39.506847012560044,
+    2.9876004432638488,
+    0.16971005734780598
+   ],
+   "pass": true
+  }
+ },
+ "reported_row": {
+  "acid": "acid",
+  "grasp": "grasp",
+  "awm": "awm",
+  "skill": "skill"
+ }
+}
