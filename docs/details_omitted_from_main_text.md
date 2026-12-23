@@ -1,6 +1,7 @@
 # Details Omitted from the Main Text
 
-This file extends Appendix I (Details Omitted from the Main Text) of the report (`report/appendix.tex`), which now only names this file.
+This file extends Appendix I (Details Moved from the Main Text) of the extended report (`report/report_full.pdf`, source `report/appendix_full.tex`). That appendix holds a part of the moved sentences, and it names this file for the other details.
+The appendix letters in this file are those of the extended report, and the section numbers are those of the main text.
 It holds the details that I moved out of the main text to shorten it, in the order that they had in that appendix, grouped by the section of the main text that they belong to.
 A name in square brackets is a citation key of `report/refs.bib`.
 
@@ -10,7 +11,7 @@ The following statements of the abstract are now made only in the sections that 
 
 - The latent actions of the top level are macro-actions, which an action encoder produces from segments of real actions. The planner searches the latent actions directly.
 - On real data, the top-level predictor keeps the differences between states at the same rate as the real dynamics do.
-- I find two failures in planning, namely that one in four new plans reverses the direction of the previous plan and that plans need low-level moves that the agent cannot make.
+- I find two failures in planning, which are that one in four new plans reverses the direction of the previous plan and that plans need low-level moves that the agent cannot make.
 - With the residual predictor, the agent reaches fewer subgoals and its chosen latent actions are farther from the data.
 - The residual predictor also helps a single-level visual world model in four of the six environments that I test.
 - I also test interventions at planning time. With a planner that uses no gradient, the gain of the residual predictor remains in FourRoom, which is the only environment that I tested.
@@ -41,9 +42,9 @@ The following statements of the abstract are now made only in the sections that 
 - Tasks. For the share of tasks solved, a higher value is desired.
 - Seeds. The three training seeds of AntMaze, FourRoom, Push-T and Cube are 42, 43 and 44.
 
-## Problem: Erasure of Off-Data Changes at the Top Level
+## Problem: Model Exploitation at the Top Level
 
-The following details belong to Section 3 (Problem: Wishful Thinking at the Top Level).
+The following details belong to Section 3 (Problem: Model Exploitation at the Top Level).
 
 - Keep share test. In this test no model is trained and no plan is made, and the data are validation windows (`collapse_dec10.py`).
 - Three-level plain model (training seed 42). In AntMaze, level 3 keeps 7% of the off-data change against 42% for level 2.
@@ -51,7 +52,7 @@ The following details belong to Section 3 (Problem: Wishful Thinking at the Top 
 - Unreachable subgoals in the planning logs of plain (AntMaze, training seed 42). Of the chosen latent actions, 99% lie beyond the 95th percentile of the nearest-neighbor distances between the latent actions of the training data. In 98% of planning steps, the chosen plan has a lower imagined cost under the model than two alternatives: (1) the same plan snapped to real latent actions, and (2) 64 plans of real latent actions.
 - The AntMaze task of Figure 4. For each plan of plain, I compare two shares of the latent gap: (1) the share that the plan promises to close, and (2) the share that the agent then closes. plain stays near the start for all 350 steps, whereas residual reaches the goal at step 284.
 - Caption of Figure 4. The panels are a top-down replay of the logged states. The imagined waypoints are decoded to positions with a linear read-out. The columns are four times in the video (15 frames per second). The rule for the choice of task and the check of the rendering are in `scripts/demo_video/README.md`.
-- The filed prediction of the erasure by level (Section 3, "Problem: Wishful Thinking at the Top Level"). The file is `collapse_prediction_dec10.md`.
+- The filed prediction of the erasure by level (Section 3, "Problem: Model Exploitation at the Top Level"). The file is `collapse_prediction_dec10.md`.
 
 ## Method: The Residual Predictor
 

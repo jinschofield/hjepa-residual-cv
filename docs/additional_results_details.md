@@ -1,6 +1,7 @@
 # Additional Results: Values and Pending Experiments Moved out of Appendix C
 
-This file extends Appendix C (Additional Results, Tables and Figures) of the report (`report/appendix.tex`).
+This file extends Appendix C (Additional Results, Tables and Figures) of the extended report (`report/report_full.pdf`, source `report/appendix_full.tex`).
+The appendix letters in this file are those of the extended report, and the section numbers are those of the main text.
 It holds the values and the list of pending experiments that I moved out of that appendix on 22 Dec to shorten the report, under the headings that they had there.
 
 ## Residual Lower Level

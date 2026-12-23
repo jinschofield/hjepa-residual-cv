@@ -1,6 +1,6 @@
 # The Transplant Test: Definitions and Filed Rule
 
-This file extends Appendix E (The Transplant Test) of the report (`report/appendix.tex`).
+This file extends Appendix E (The Transplant Test) of the extended report (`report/report_full.pdf`, source `report/appendix_full.tex`).
 It holds the definitions of $D$ and of the far pairs and the conditions of the filed rule, which I moved out of that appendix on 22 Dec to shorten the report.
 
 ## Definitions and Rule

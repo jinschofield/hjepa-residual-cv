@@ -1,6 +1,7 @@
 # Published Remedies: Equations, Settings and Differences from the Papers
 
-This file extends Appendix G.1 (Published Remedies: Settings and Differences from the Papers) of the report (`report/appendix.tex`).
+This file extends the subsection "Published Remedies: Settings and Differences from the Papers" of the report.
+This subsection is Appendix C.1 of the submitted report (`report/appendix.tex`) and Appendix G.1 of the extended report (`report/appendix_full.tex`).
 It holds the equations, the full settings and every difference from the papers, which I moved out of that appendix on 22 Dec to shorten the report.
 A name in square brackets is a citation key of `report/refs.bib`.
 
@@ -29,7 +30,7 @@ My implementation differs from the paper as follows.
 1. The paper perturbs frozen DINOv2 features and the action embedding of a single-level model. I perturb the output of the trainable level-2 state encoder and the 4-dimensional latent action, which is the variable that the planner searches.
 2. One epoch of my trainer is 71,875 steps of 128 windows. This equals 9.9, 99.7, 51.3, 55.2 and 94.8 passes over the distinct training windows of AntMaze, FourRoom, Push-T, Cube and Scene. An epoch of the paper is one pass over its data.
 3. The learning rate of $10^{-5}$ equals the rate of the base run of plain, whereas in the paper it is 1/50 of the base rate.
-4. The other terms of my loss stay as in the base run, namely SIGReg on the unperturbed states and a target without a stop-gradient. The official code detaches the target.
+4. The other terms of my loss stay as in the base run, which are SIGReg on the unperturbed states and a target without a stop-gradient. The official code detaches the target.
 5. The radii stay fixed after the first batch. The paper allows this form, and the official code recomputes the radii for every batch by default.
 6. The optimizer settings are those of my trainer (AdamW with weight decay 0.001, gradient clipping at 1.0 and a batch of 128 windows).
 7. The head of my predictor has batch normalization, which is in training mode during the perturbation step. The predictor of the paper has layer normalization only.
@@ -76,7 +77,7 @@ My implementation differs from the paper as follows.
 2. The authors run one plan per episode, open loop, at horizons of 10 to 80 steps. My evaluation plans again in closed loop at horizons of 2 to 12 steps, with a new start in every call.
 3. The authors optimize one plan from zero actions. I optimize the 100 to 800 candidates of plain from the start of plain, and I return the candidate with the lowest goal cost under the full rollout.
 4. The latent actions are clipped to the box of H-JEPA after every step. The authors use no box.
-5. My first GRASP runs used 150 steps per planning call. I filed the rule for the two budgets before I read any GRASP result. The table "Tasks solved (%) with each published remedy" of Appendix G.1 lists both budgets, and $\ddagger$ marks a cell of Table 2 that relies on 150 steps.
+5. My first GRASP runs used 150 steps per planning call. I filed the rule for the two budgets before I read any GRASP result. The table "Tasks solved (%) with each published remedy" (Table 2 of the submitted report) lists both budgets, and $\ddagger$ marks a cell of this table that relies on 150 steps.
 
 ## Skill-JEPA [coddou2026skilljepa]
 
@@ -93,5 +94,5 @@ My implementation differs from the paper as follows.
 1. A skill of the paper encodes four raw actions of a single-level model, and its decoder returns the actions that the agent executes. Here a skill encodes one level-2 segment (two level-1 steps), the decoder serves the training loss only, and level 1 receives the imagined state as its subgoal.
 2. The encoder and the decoder of the VAE are MLPs on the pooled code of the H-JEPA action encoder. The paper uses transformers.
 3. The skill has 4 dimensions, which is the latent-action dimension of H-JEPA. The paper uses twice the dimension of the raw action.
-4. The paper plans with CEM and sets no bound on the skills. I keep the gradient planner and its box, which I compute from the stored posterior means. As a check, I also evaluate with the box of the prior itself ($\pm 2.054$ per dimension) in four environments (the table "Tasks solved (%) with each published remedy" of Appendix G.1).
+4. The paper plans with CEM and sets no bound on the skills. I keep the gradient planner and its box, which I compute from the stored posterior means. As a check, I also evaluate with the box of the prior itself ($\pm 2.054$ per dimension) in four environments (the table "Tasks solved (%) with each published remedy", which is Table 2 of the submitted report).
 5. The training keeps the schedule of plain (5 epochs at $10^{-5}$), whereas the paper trains for 10 epochs with a peak rate of $5\cdot 10^{-5}$.

@@ -35,7 +35,7 @@ My system is a hierarchical JEPA world model. The encoder maps pixels to latent 
 
 ---
 
-# Project 1 (CV course): the residual predictor ("wishful thinking")
+# Project 1 (CV course): the residual predictor (model exploitation)
 
 My change: I replace `next = predictor(state, latent action)` by `next = state + predictor(state, latent action)`. Planning success goes up in all six environments. My account has two parts:
 1. The plain predictor re-synthesises the whole state. So a small change to an imagined state is erased within one step (forward share 0.12–0.65, against 0.75–0.99 with the residual). The search gradient fades over the plan.
@@ -416,7 +416,7 @@ I list the closest prior work first. For each entry I say where the residual is:
 
 **seo2026acid.** Gawon Seo, Dongwon Kim, Suha Kwak. *ACID: Action Consistency via Inverse Dynamics for Planning with World Models.* arXiv preprint, 2026. arXiv:2607.02403. https://arxiv.org/abs/2607.02403
 - What it does: It adds an inverse-dynamics check to the planning cost. The action inferred from a predicted transition should match the action that produced it. This penalises predicted moves that the environment cannot realise.
-- Relation: Close in spirit to "wishful thinking": it detects impossible imagined moves at plan time. I remove a cause of them in the predictor.
+- Relation: Close in spirit to the model exploitation that I study, as it detects impossible imagined moves at plan time. I remove a cause of them in the predictor.
 - Verified: abstract and full text, https://arxiv.org/html/2607.02403
 
 **zhang2026hwm** (above). Its 2–98% quantile clipping of latent macro-actions is the bound I use. The box limits each coordinate but not what the predictor does inside it.
