@@ -683,6 +683,15 @@
        "43": 98.0,
        "44": 96.0
       }
+     },
+     {
+      "path": "reacher_l2o_fixed2_fd2/reacher_l2_seg_o100_grasp",
+      "cluster": "bursting",
+      "per_planner_seed": {
+       "42": 96.0,
+       "43": 96.0,
+       "44": 98.0
+      }
      }
     ]
    }
@@ -829,13 +838,27 @@
     ]
    },
    "reacher": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 98.0,
+     "43": 98.0,
+     "44": 96.0
+    },
+    "mean": 97.3,
+    "n": 3,
     "path": "reacher_l2o_fixed2_skill_fd2/reacher_l2_seg_o100",
-    "cluster": null,
+    "cluster": "bursting",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "reacher_l2o_fixed2_skill_fd2/reacher_l2_seg_o100",
+      "cluster": "bursting",
+      "per_planner_seed": {
+       "42": 98.0,
+       "43": 98.0,
+       "44": 96.0
+      }
+     }
+    ]
    }
   },
   "far": {
@@ -1435,13 +1458,27 @@
     ]
    },
    "reacher": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 96.0,
+     "43": 96.0,
+     "44": 98.0
+    },
+    "mean": 96.7,
+    "n": 3,
     "path": "reacher_l2o_fixed2_fd2/reacher_l2_seg_o100_grasp",
-    "cluster": null,
+    "cluster": "bursting",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "reacher_l2o_fixed2_fd2/reacher_l2_seg_o100_grasp",
+      "cluster": "bursting",
+      "per_planner_seed": {
+       "42": 96.0,
+       "43": 96.0,
+       "44": 98.0
+      }
+     }
+    ]
    }
   }
  },
