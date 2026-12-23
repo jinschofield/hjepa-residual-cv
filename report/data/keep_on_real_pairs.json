@@ -1,0 +1,218 @@
+{
+ "what": "share of the difference between two real start states that remains after one level-2 step, on pairs of real level-2 segments from different episodes with nearly the same latent action and nearby start states (rules: forward_share_truth_prediction_dec10.md)",
+ "statistic": "per training seed, the median over the pairs; per environment, the mean of this median over the training seeds 42, 43 and 44",
+ "model": "the share that the predictor preserves on these pairs",
+ "real": "the share that the real end states preserve on the same pairs",
+ "envs": {
+  "fourroom": {
+   "source": "forward_share_truth_dec10_fourroom.json",
+   "plain": {
+    "model_per_seed": [
+     0.756023645401001,
+     0.7638635039329529,
+     0.7511141300201416
+    ],
+    "real_per_seed": [
+     0.7376642227172852,
+     0.7432318925857544,
+     0.7299033999443054
+    ],
+    "model": 0.7570004264513651,
+    "real": 0.736933171749115,
+    "n_pairs": [
+     914,
+     946,
+     925
+    ],
+    "pairs_left_out": [
+     0,
+     0,
+     0
+    ]
+   },
+   "resid": {
+    "model_per_seed": [
+     0.7547024488449097,
+     0.7623584270477295,
+     0.7415153384208679
+    ],
+    "real_per_seed": [
+     0.7378679513931274,
+     0.7425164580345154,
+     0.7266210317611694
+    ],
+    "model": 0.7528587381045023,
+    "real": 0.7356684803962708,
+    "n_pairs": [
+     950,
+     904,
+     939
+    ],
+    "pairs_left_out": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "ant": {
+   "source": "forward_share_truth_dec10_ant.json",
+   "plain": {
+    "model_per_seed": [
+     0.626861035823822,
+     0.6282882690429688,
+     0.5068374872207642
+    ],
+    "real_per_seed": [
+     0.6134768724441528,
+     0.6186831593513489,
+     0.5086289048194885
+    ],
+    "model": 0.5873289306958517,
+    "real": 0.5802629788716634,
+    "n_pairs": [
+     3293,
+     3377,
+     3503
+    ],
+    "pairs_left_out": [
+     0,
+     0,
+     0
+    ]
+   },
+   "resid": {
+    "model_per_seed": [
+     0.6317692399024963,
+     0.6405565142631531,
+     0.5150489211082458
+    ],
+    "real_per_seed": [
+     0.6288219690322876,
+     0.6403056979179382,
+     0.5193381905555725
+    ],
+    "model": 0.5957915584246317,
+    "real": 0.5961552858352661,
+    "n_pairs": [
+     3330,
+     3361,
+     3511
+    ],
+    "pairs_left_out": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "pusht": {
+   "source": "forward_share_truth_dec22_nz_pusht.json",
+   "plain": {
+    "model_per_seed": [
+     0.7375152111053467,
+     0.7390187978744507,
+     0.7391366362571716
+    ],
+    "real_per_seed": [
+     0.6970273852348328,
+     0.6935536861419678,
+     0.6913073062896729
+    ],
+    "model": 0.7385568817456564,
+    "real": 0.6939627925554911,
+    "n_pairs": [
+     12590,
+     12628,
+     12636
+    ],
+    "pairs_left_out": [
+     90,
+     84,
+     87
+    ]
+   },
+   "resid": {
+    "model_per_seed": [
+     0.8558897376060486,
+     0.8574351072311401,
+     0.8525075912475586
+    ],
+    "real_per_seed": [
+     0.7252568602561951,
+     0.7202316522598267,
+     0.7162383794784546
+    ],
+    "model": 0.8552774786949158,
+    "real": 0.7205756306648254,
+    "n_pairs": [
+     11764,
+     11948,
+     10967
+    ],
+    "pairs_left_out": [
+     74,
+     92,
+     81
+    ]
+   }
+  },
+  "cube": {
+   "source": "forward_share_truth_dec10_cube.json",
+   "plain": {
+    "model_per_seed": [
+     0.43688589334487915,
+     0.38023021817207336,
+     0.4673982262611389
+    ],
+    "real_per_seed": [
+     0.3548319339752197,
+     0.34624582529067993,
+     0.43626710772514343
+    ],
+    "model": 0.42817144592603046,
+    "real": 0.37911495566368103,
+    "n_pairs": [
+     1611,
+     1549,
+     1241
+    ],
+    "pairs_left_out": [
+     0,
+     0,
+     0
+    ]
+   },
+   "resid": {
+    "model_per_seed": [
+     0.44325143098831177,
+     0.42183950543403625,
+     0.4331250488758087
+    ],
+    "real_per_seed": [
+     0.407148540019989,
+     0.3923642635345459,
+     0.3846099078655243
+    ],
+    "model": 0.43273866176605225,
+    "real": 0.3947075704733531,
+    "n_pairs": [
+     1438,
+     1299,
+     1652
+    ],
+    "pairs_left_out": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "level2_median_over_envs": {
+  "plain_model": 0.662942906220754,
+  "plain_real": 0.6371128857135773,
+  "resid_model": 0.674325148264567,
+  "resid_real": 0.6583654582500458
+ }
+}

@@ -31,7 +31,7 @@ They read the result trees under `$HJEPA_HOME/results` and the small JSON files 
 | Figure | File | Script | Inputs |
 |---|---|---|---|
 | 1 | `figures/schematic.pdf` | `scripts/make_figures_extra.py` | none (drawn) |
-| 2 | `figures/keep_by_level.pdf` | `scripts/make_figures_extra.py` | `data/keep_by_level.json`, a copy of the keep shares at push 0.1 from the outputs of `jobs/04_problem/collapse_dec10.py` of the repository |
+| 2 | `figures/keep_by_level.pdf` | `scripts/make_figure_keep_by_level.py` (`scripts/make_figures_extra.py` also runs it) | `data/keep_by_level.json`, a copy of the keep shares at push 0.1 from the outputs of `jobs/04_problem/collapse_dec10.py` of the repository. The dashed line reads `data/keep_on_real_pairs.json`, a copy of the shares kept on pairs of real segments from the outputs of `jobs/04_problem/forward_share_truth_dec10.py` (Push-T: `forward_share_truth_dec22_nz.py`) |
 | 3 | `figures/failures.pdf` | `scripts/make_figures_extra.py` | two stills of the rendered video of AntMaze Task 35, which `scripts/demo_video/render_video.py` of the repository writes and which are not in the repository |
 | 4 | `figures/trajectories.pdf` | `scripts/make_figures_extra.py` | two stills of the rendered videos of AntMaze Task 30, which are not in the repository |
 | 5 | `figures/properties.pdf` | `scripts/make_figure_properties.py`, which `scripts/make_figures.py` also runs | `data/anchor_k_<env>.json`, `data/fws_corr_dec9.json` |
