@@ -140,37 +140,109 @@
      }
     ]
    }
+  },
+  "far": {
+   "fourroom3": {
+    "name": "FourRoom, three doors",
+    "per_planner_seed": {
+     "42": 2.0,
+     "43": 2.0,
+     "44": 0.0
+    },
+    "mean": 1.3,
+    "n": 3,
+    "path": "fourroom_l2o_fixed2_fd2/cpu_c3",
+    "cluster": "torch",
+    "mark": "",
+    "not_run": false
+   },
+   "ant5": {
+    "name": "AntMaze, five cells",
+    "per_planner_seed": {
+     "42": 8.0,
+     "43": 10.0,
+     "44": 8.0
+    },
+    "mean": 8.7,
+    "n": 3,
+    "path": "l2o_fixed2_fd2/ant_l2_seg_d5",
+    "cluster": "torch",
+    "mark": "",
+    "not_run": false
+   }
   }
  },
  "awm": {
   "label": "\\plain\\ + AWM",
   "env": {
    "ant": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 50.0,
+     "43": 50.0,
+     "44": 56.0
+    },
+    "mean": 52.0,
+    "n": 3,
     "path": "l2o_fixed2_awm_fd2/ant_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "l2o_fixed2_awm_fd2/ant_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 50.0,
+       "43": 50.0,
+       "44": 56.0
+      }
+     }
+    ]
    },
    "fourroom": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 58.0,
+     "43": 64.0,
+     "44": 68.0
+    },
+    "mean": 63.3,
+    "n": 3,
     "path": "fourroom_l2o_fixed2_awm_fd2/fourroom_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "fourroom_l2o_fixed2_awm_fd2/fourroom_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 58.0,
+       "43": 64.0,
+       "44": 68.0
+      }
+     }
+    ]
    },
    "pusht": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 40.0,
+     "43": 38.0,
+     "44": 44.0
+    },
+    "mean": 40.7,
+    "n": 3,
     "path": "pusht_l2o_fixed2_awm_fd2/pusht_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "pusht_l2o_fixed2_awm_fd2/pusht_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 40.0,
+       "43": 38.0,
+       "44": 44.0
+      }
+     }
+    ]
    },
    "cube": {
     "per_planner_seed": {
@@ -227,28 +299,89 @@
     "mark": "",
     "all_found": []
    }
+  },
+  "far": {
+   "fourroom3": {
+    "name": "FourRoom, three doors",
+    "per_planner_seed": {
+     "44": 0.0
+    },
+    "mean": 0.0,
+    "n": 1,
+    "path": "fourroom_l2o_fixed2_awm_fd2/cpu_c3",
+    "cluster": "torch",
+    "mark": "",
+    "not_run": false
+   },
+   "ant5": {
+    "name": "AntMaze, five cells",
+    "per_planner_seed": {},
+    "mean": null,
+    "n": 0,
+    "path": "l2o_fixed2_awm_fd2/ant_l2_seg_d5",
+    "cluster": null,
+    "mark": "",
+    "not_run": false
+   }
   }
  },
  "acid": {
   "label": "\\plain\\ + ACID",
   "env": {
    "ant": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 40.0,
+     "43": 56.0,
+     "44": 46.0
+    },
+    "mean": 47.3,
+    "n": 3,
     "path": "l2o_fixed2_fd2/ant_l2_seg_acid",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "l2o_fixed2_fd2/ant_l2_seg_acid",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 40.0,
+       "43": 56.0,
+       "44": 46.0
+      }
+     },
+     {
+      "path": "l2o_fixed2_fd2/ant_l2_seg_acid",
+      "cluster": "bursting",
+      "per_planner_seed": {
+       "42": 46.0,
+       "43": 52.0,
+       "44": 46.0
+      }
+     }
+    ]
    },
    "fourroom": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 70.0,
+     "43": 60.0,
+     "44": 68.0
+    },
+    "mean": 66.0,
+    "n": 3,
     "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_acid",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_acid",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 70.0,
+       "43": 60.0,
+       "44": 68.0
+      }
+     }
+    ]
    },
    "pusht": {
     "per_planner_seed": {
@@ -320,13 +453,53 @@
     ]
    },
    "reacher": {
+    "per_planner_seed": {
+     "42": 98.0,
+     "43": 100.0,
+     "44": 98.0
+    },
+    "mean": 98.7,
+    "n": 3,
+    "path": "reacher_l2o_fixed2_fd2/reacher_l2_seg_o100_acid",
+    "cluster": "bursting",
+    "mark": "",
+    "all_found": [
+     {
+      "path": "reacher_l2o_fixed2_fd2/reacher_l2_seg_o100_acid",
+      "cluster": "bursting",
+      "per_planner_seed": {
+       "42": 98.0,
+       "43": 100.0,
+       "44": 98.0
+      }
+     }
+    ]
+   }
+  },
+  "far": {
+   "fourroom3": {
+    "name": "FourRoom, three doors",
+    "per_planner_seed": {
+     "42": 0.0,
+     "43": 0.0,
+     "44": 2.0
+    },
+    "mean": 0.7,
+    "n": 3,
+    "path": "fourroom_l2o_fixed2_fd2/cpu_c3_acid",
+    "cluster": "torch",
+    "mark": "",
+    "not_run": false
+   },
+   "ant5": {
+    "name": "AntMaze, five cells",
     "per_planner_seed": {},
     "mean": null,
     "n": 0,
-    "path": "reacher_l2o_fixed2_fd2/reacher_l2_seg_o100_acid",
+    "path": "l2o_fixed2_fd2/ant_l2_seg_d5_acid",
     "cluster": null,
     "mark": "",
-    "all_found": []
+    "not_run": false
    }
   }
  },
@@ -334,13 +507,27 @@
   "label": "\\plain\\ + GRASP",
   "env": {
    "ant": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
-    "path": "l2o_fixed2_fd2/ant_l2_seg_k750_grasp",
-    "cluster": null,
-    "mark": "",
-    "all_found": []
+    "per_planner_seed": {
+     "42": 30.0,
+     "43": 28.0,
+     "44": 20.0
+    },
+    "mean": 26.0,
+    "n": 3,
+    "path": "l2o_fixed2_fd2/ant_l2_seg_grasp",
+    "cluster": "torch",
+    "mark": "$^{\\ddagger}$",
+    "all_found": [
+     {
+      "path": "l2o_fixed2_fd2/ant_l2_seg_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 30.0,
+       "43": 28.0,
+       "44": 20.0
+      }
+     }
+    ]
    },
    "fourroom": {
     "per_planner_seed": {},
@@ -352,13 +539,27 @@
     "all_found": []
    },
    "pusht": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 24.0,
+     "43": 26.0,
+     "44": 30.0
+    },
+    "mean": 26.7,
+    "n": 3,
     "path": "pusht_l2o_fixed2_fd2/pusht_l2_seg_k750_grasp",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "pusht_l2o_fixed2_fd2/pusht_l2_seg_k750_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 24.0,
+       "43": 26.0,
+       "44": 30.0
+      }
+     }
+    ]
    },
    "cube": {
     "per_planner_seed": {
@@ -433,19 +634,55 @@
     "mark": "",
     "all_found": []
    }
+  },
+  "far": {
+   "fourroom3": {
+    "name": "FourRoom, three doors",
+    "per_planner_seed": {},
+    "mean": null,
+    "n": 0,
+    "path": null,
+    "cluster": null,
+    "mark": "",
+    "not_run": true
+   },
+   "ant5": {
+    "name": "AntMaze, five cells",
+    "per_planner_seed": {},
+    "mean": null,
+    "n": 0,
+    "path": null,
+    "cluster": null,
+    "mark": "",
+    "not_run": true
+   }
   }
  },
  "skill": {
   "label": "\\plain\\ + Skill-JEPA",
   "env": {
    "ant": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 42.0,
+     "43": 30.0,
+     "44": 34.0
+    },
+    "mean": 35.3,
+    "n": 3,
     "path": "l2o_fixed2_skill_fd2/ant_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "l2o_fixed2_skill_fd2/ant_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 42.0,
+       "43": 30.0,
+       "44": 34.0
+      }
+     }
+    ]
    },
    "fourroom": {
     "per_planner_seed": {},
@@ -457,31 +694,73 @@
     "all_found": []
    },
    "pusht": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 52.0,
+     "43": 52.0,
+     "44": 58.0
+    },
+    "mean": 54.0,
+    "n": 3,
     "path": "pusht_l2o_fixed2_skill_fd2/pusht_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "pusht_l2o_fixed2_skill_fd2/pusht_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 52.0,
+       "43": 52.0,
+       "44": 58.0
+      }
+     }
+    ]
    },
    "cube": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 72.0,
+     "43": 64.0,
+     "44": 62.0
+    },
+    "mean": 66.0,
+    "n": 3,
     "path": "cube_l2o_fixed2_skill_fd2/cube_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "cube_l2o_fixed2_skill_fd2/cube_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 72.0,
+       "43": 64.0,
+       "44": 62.0
+      }
+     }
+    ]
    },
    "scene": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 50.0,
+     "43": 46.0,
+     "44": 46.0
+    },
+    "mean": 47.3,
+    "n": 3,
     "path": "scene_l2o_fixed2_skill_fd2/scene_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "scene_l2o_fixed2_skill_fd2/scene_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 50.0,
+       "43": 46.0,
+       "44": 46.0
+      }
+     }
+    ]
    },
    "reacher": {
     "per_planner_seed": {},
@@ -491,6 +770,30 @@
     "cluster": null,
     "mark": "",
     "all_found": []
+   }
+  },
+  "far": {
+   "fourroom3": {
+    "name": "FourRoom, three doors",
+    "per_planner_seed": {
+     "44": 4.0
+    },
+    "mean": 4.0,
+    "n": 1,
+    "path": "fourroom_l2o_fixed2_skill_fd2/cpu_c3",
+    "cluster": "torch",
+    "mark": "",
+    "not_run": false
+   },
+   "ant5": {
+    "name": "AntMaze, five cells",
+    "per_planner_seed": {},
+    "mean": null,
+    "n": 0,
+    "path": "l2o_fixed2_skill_fd2/ant_l2_seg_d5",
+    "cluster": null,
+    "mark": "",
+    "not_run": false
    }
   }
  },
@@ -635,6 +938,195 @@
      }
     ]
    }
+  },
+  "far": {
+   "fourroom3": {
+    "name": "FourRoom, three doors",
+    "per_planner_seed": {
+     "42": 22.0,
+     "43": 28.0,
+     "44": 22.0
+    },
+    "mean": 24.0,
+    "n": 3,
+    "path": "fourroom_l2o_fact_fixed2_resid_fd2/cpu_c3",
+    "cluster": "torch",
+    "mark": "",
+    "not_run": false
+   },
+   "ant5": {
+    "name": "AntMaze, five cells",
+    "per_planner_seed": {
+     "42": 6.0,
+     "43": 4.0,
+     "44": 6.0
+    },
+    "mean": 5.3,
+    "n": 3,
+    "path": "l2o_fact_fixed2_resid_fd2/ant_l2_seg_d5",
+    "cluster": "torch",
+    "mark": "",
+    "not_run": false
+   }
+  }
+ },
+ "both": {
+  "label": "\\resid\\ + length loss",
+  "env": {
+   "ant": {
+    "per_planner_seed": {
+     "42": 80.0,
+     "43": 66.0,
+     "44": 72.0
+    },
+    "mean": 72.7,
+    "n": 3,
+    "path": "l2o_fact_uni_resid_fd2/ant_l2_seg",
+    "cluster": "torch",
+    "mark": "",
+    "all_found": [
+     {
+      "path": "l2o_fact_uni_resid_fd2/ant_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 80.0,
+       "43": 66.0,
+       "44": 72.0
+      }
+     }
+    ]
+   },
+   "fourroom": {
+    "per_planner_seed": {
+     "42": 100.0,
+     "43": 100.0,
+     "44": 100.0
+    },
+    "mean": 100.0,
+    "n": 3,
+    "path": "fourroom_l2o_fact_uni_resid_fd2/fourroom_l2_seg",
+    "cluster": "torch",
+    "mark": "",
+    "all_found": [
+     {
+      "path": "fourroom_l2o_fact_uni_resid_fd2/fourroom_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 100.0,
+       "43": 100.0,
+       "44": 100.0
+      }
+     }
+    ]
+   },
+   "pusht": {
+    "per_planner_seed": {
+     "42": 44.0,
+     "43": 42.0,
+     "44": 44.0
+    },
+    "mean": 43.3,
+    "n": 3,
+    "path": "pusht_l2o_fact_uni_resid_fd2/pusht_l2_seg",
+    "cluster": "torch",
+    "mark": "",
+    "all_found": [
+     {
+      "path": "pusht_l2o_fact_uni_resid_fd2/pusht_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 44.0,
+       "43": 42.0,
+       "44": 44.0
+      }
+     }
+    ]
+   },
+   "cube": {
+    "per_planner_seed": {
+     "42": 62.0,
+     "43": 58.0,
+     "44": 72.0
+    },
+    "mean": 64.0,
+    "n": 3,
+    "path": "cube_l2o_fact_uni_resid_fd2/cube_l2_seg",
+    "cluster": "torch",
+    "mark": "",
+    "all_found": [
+     {
+      "path": "cube_l2o_fact_uni_resid_fd2/cube_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 62.0,
+       "43": 58.0,
+       "44": 72.0
+      }
+     }
+    ]
+   },
+   "scene": {
+    "per_planner_seed": {
+     "42": 38.0,
+     "43": 46.0,
+     "44": 56.0
+    },
+    "mean": 46.7,
+    "n": 3,
+    "path": "scene_l2o_fact_uni_resid_fd2/scene_l2_seg",
+    "cluster": "torch",
+    "mark": "",
+    "all_found": [
+     {
+      "path": "scene_l2o_fact_uni_resid_fd2/scene_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 38.0,
+       "43": 46.0,
+       "44": 56.0
+      }
+     }
+    ]
+   },
+   "reacher": {
+    "per_planner_seed": {},
+    "mean": null,
+    "n": 0,
+    "path": "reacher_l2o_fact_uni_resid_fd2/reacher_l2_seg_o100",
+    "cluster": null,
+    "mark": "",
+    "all_found": []
+   }
+  },
+  "far": {
+   "fourroom3": {
+    "name": "FourRoom, three doors",
+    "per_planner_seed": {
+     "42": 74.0,
+     "43": 60.0,
+     "44": 70.0
+    },
+    "mean": 68.0,
+    "n": 3,
+    "path": "fourroom_l2o_fact_uni_resid_fd2/cpu_c3",
+    "cluster": "torch",
+    "mark": "",
+    "not_run": false
+   },
+   "ant5": {
+    "name": "AntMaze, five cells",
+    "per_planner_seed": {
+     "42": 32.0,
+     "43": 30.0,
+     "44": 24.0
+    },
+    "mean": 28.7,
+    "n": 3,
+    "path": "l2o_fact_uni_resid_fd2/ant_l2_seg_d5",
+    "cluster": "torch",
+    "mark": "",
+    "not_run": false
+   }
   }
  },
  "grasp750": {
@@ -659,13 +1151,27 @@
     "all_found": []
    },
    "pusht": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 24.0,
+     "43": 26.0,
+     "44": 30.0
+    },
+    "mean": 26.7,
+    "n": 3,
     "path": "pusht_l2o_fixed2_fd2/pusht_l2_seg_k750_grasp",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "pusht_l2o_fixed2_fd2/pusht_l2_seg_k750_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 24.0,
+       "43": 26.0,
+       "44": 30.0
+      }
+     }
+    ]
    },
    "cube": {
     "per_planner_seed": {
@@ -728,13 +1234,27 @@
   "label": "GRASP, 150 steps per call",
   "env": {
    "ant": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 30.0,
+     "43": 28.0,
+     "44": 20.0
+    },
+    "mean": 26.0,
+    "n": 3,
     "path": "l2o_fixed2_fd2/ant_l2_seg_grasp",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "l2o_fixed2_fd2/ant_l2_seg_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 30.0,
+       "43": 28.0,
+       "44": 20.0
+      }
+     }
+    ]
    },
    "fourroom": {
     "per_planner_seed": {},
@@ -833,31 +1353,73 @@
     "all_found": []
    },
    "pusht": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 60.0,
+     "43": 58.0,
+     "44": 54.0
+    },
+    "mean": 57.3,
+    "n": 3,
     "path": "pusht_l2o_fixed2_skill_fd2/pusht_l2_seg_priorbox",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "pusht_l2o_fixed2_skill_fd2/pusht_l2_seg_priorbox",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 60.0,
+       "43": 58.0,
+       "44": 54.0
+      }
+     }
+    ]
    },
    "cube": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 72.0,
+     "43": 70.0,
+     "44": 74.0
+    },
+    "mean": 72.0,
+    "n": 3,
     "path": "cube_l2o_fixed2_skill_fd2/cube_l2_seg_priorbox",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "cube_l2o_fixed2_skill_fd2/cube_l2_seg_priorbox",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 72.0,
+       "43": 70.0,
+       "44": 74.0
+      }
+     }
+    ]
    },
    "scene": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 48.0,
+     "43": 54.0,
+     "44": 54.0
+    },
+    "mean": 52.0,
+    "n": 3,
     "path": "scene_l2o_fixed2_skill_fd2/scene_l2_seg_priorbox",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "scene_l2o_fixed2_skill_fd2/scene_l2_seg_priorbox",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 48.0,
+       "43": 54.0,
+       "44": 54.0
+      }
+     }
+    ]
    },
    "reacher": {
     "per_planner_seed": {},
@@ -874,13 +1436,25 @@
   "label": "\\plain, final code (check)",
   "env": {
    "ant": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "43": 44.0,
+     "44": 38.0
+    },
+    "mean": 41.0,
+    "n": 2,
     "path": "l2o_fixed2_fd2/ant_l2_seg_b22plain",
-    "cluster": null,
+    "cluster": "bursting",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "l2o_fixed2_fd2/ant_l2_seg_b22plain",
+      "cluster": "bursting",
+      "per_planner_seed": {
+       "43": 44.0,
+       "44": 38.0
+      }
+     }
+    ]
    },
    "fourroom": {
     "per_planner_seed": {},
@@ -970,13 +1544,27 @@
     ]
    },
    "reacher": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 96.0,
+     "43": 100.0,
+     "44": 98.0
+    },
+    "mean": 98.0,
+    "n": 3,
     "path": "reacher_l2o_fixed2_fd2/reacher_l2_seg_o100_b22plain",
-    "cluster": null,
+    "cluster": "bursting",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "reacher_l2o_fixed2_fd2/reacher_l2_seg_o100_b22plain",
+      "cluster": "bursting",
+      "per_planner_seed": {
+       "42": 96.0,
+       "43": 100.0,
+       "44": 98.0
+      }
+     }
+    ]
    }
   }
  }

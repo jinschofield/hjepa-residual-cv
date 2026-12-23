@@ -10,7 +10,7 @@ usage: baselines_table.py [--tex]"""
 import json, os, sys
 import yaml
 H = "/scratch/js16012/hjepa_home/results"                      # Torch
-B = "/scratch/js16012/burst_results/b22/results"               # Cloud Bursting, kit b22 (Dec 22)
+B = "/scratch/js16012/burst_results/b22/hjepa_home/results"    # Cloud Bursting, kit b22 (Dec 22); push.sh unpacks the results below hjepa_home (the path without hjepa_home, used until 18:35 on Dec 22, does not exist, so no Bursting cell was read before)
 B0 = "/scratch/js16012/burst_results"                          # Cloud Bursting, the December values of plain and residual in Reacher
 ENVS = [("ant", "", "AntMaze"), ("fourroom", "fourroom_", "FourRoom"), ("pusht", "pusht_", "Push-T"), ("cube", "cube_", "Cube"), ("scene", "scene_", "Scene"), ("reacher", "reacher_", "Reacher")]
 def cfg(e): return "reacher_l2_seg_o100" if e == "reacher" else f"{e}_l2_seg"
@@ -22,6 +22,7 @@ ROWS = [
  ("grasp", r"\plain\ + GRASP", [(lambda e, p: f"{p}l2o_fixed2_fd2/{cfg(e)}_k750_grasp", ""), (lambda e, p: f"{p}l2o_fixed2_fd2/{cfg(e)}_grasp", r"$^{\ddagger}$")], True),
  ("skill", r"\plain\ + Skill-JEPA", [(lambda e, p: f"{p}l2o_fixed2_skill_fd2/{cfg(e)}", "")], True),
  ("resid", r"\resid\ (ours)", [(lambda e, p: f"{p}l2o_fact_fixed2_resid_fd2/{cfg(e)}", "")], True),
+ ("both", r"\resid\ + length loss", [(lambda e, p: f"{p}l2o_fact_uni_resid_fd2/{cfg(e)}", "")], False),
  ("grasp750", r"GRASP, 750 steps per call", [(lambda e, p: f"{p}l2o_fixed2_fd2/{cfg(e)}_k750_grasp", "")], False),
  ("grasp150", r"GRASP, 150 steps per call", [(lambda e, p: f"{p}l2o_fixed2_fd2/{cfg(e)}_grasp", "")], False),
  ("skillprior", r"Skill-JEPA, box of the prior", [(lambda e, p: f"{p}l2o_fixed2_skill_fd2/{cfg(e)}_priorbox", "")], False),
@@ -60,8 +61,28 @@ for key, label, cands, in_main in ROWS:
             s0 = seen[0]; mark = next(m for pth, m in cands if pth(e, p) == s0["path"]); best = (s0["per_planner_seed"], s0["path"], s0["cluster"], mark)
         vals, rel, where, mark = best if best else ({}, cands[0][0](e, p), None, "")
         out[key]["env"][e] = {"per_planner_seed": vals, "mean": (round(sum(vals.values()) / len(vals), 1) if vals else None), "n": len(vals), "path": rel, "cluster": where, "mark": mark, "all_found": seen}
+# Far goals (added on 22 Dec, evening): the two far-goal settings of the success figure, FourRoom at three doors (CPU, folder cpu_c3)
+# and AntMaze at five cells (GPU, config ant_l2_seg_d5).  Torch only.  GRASP was not run at far goals (its planning time).
+FAR = [("fourroom3", "fourroom_", "FourRoom, three doors", "cpu_c3"), ("ant5", "", "AntMaze, five cells", "ant_l2_seg_d5")]
+FAR_ROWS = [("plain", lambda p, t: f"{p}l2o_fixed2_fd2/{t}"), ("awm", lambda p, t: f"{p}l2o_fixed2_awm_fd2/{t}"), ("acid", lambda p, t: f"{p}l2o_fixed2_fd2/{t}_acid"),
+            ("grasp", None), ("skill", lambda p, t: f"{p}l2o_fixed2_skill_fd2/{t}"), ("resid", lambda p, t: f"{p}l2o_fact_fixed2_resid_fd2/{t}"),
+            ("both", lambda p, t: f"{p}l2o_fact_uni_resid_fd2/{t}")]
+for key, path in FAR_ROWS:
+    out[key]["far"] = {}
+    for e, p, name, tag in FAR:
+        rel = path(p, tag) if path else None
+        vals = read(H, rel) if rel else {}
+        out[key]["far"][e] = {"name": name, "per_planner_seed": vals, "mean": (round(sum(vals.values()) / len(vals), 1) if vals else None), "n": len(vals),
+                              "path": rel, "cluster": ("torch" if vals else None), "mark": "", "not_run": path is None}
 here = os.path.dirname(os.path.abspath(__file__))
 json.dump(out, open(os.path.join(here, "..", "data", "baselines_dec22.json"), "w"), indent=1)
+print("far goals:   " + "".join("%-30s" % n for _, _, n, _ in FAR))
+for key, _ in FAR_ROWS:
+    cs = []
+    for e, _, _, _ in FAR:
+        c = out[key]["far"][e]
+        cs.append("not run" if c["not_run"] else (("%5.1f %s" % (c["mean"], "/".join(str(int(v)) for v in c["per_planner_seed"].values())) + ("" if c["n"] == 3 else " [%d of 3]" % c["n"])) if c["n"] else "  -  (not finished)"))
+    print("%-13s" % key + "".join("%-30s" % c for c in cs))
 
 def dag(c, e): return r"$^{\dagger}$" if (c["cluster"] == "bursting" and e != "reacher") else ""
 print("%-30s" % "row" + "".join("%-22s" % n for _, _, n in ENVS) + "mean of the 5 filed envs")
@@ -95,11 +116,21 @@ if "--tex" in sys.argv:
     tdir = os.path.join(here, "..", "tables"); os.makedirs(tdir, exist_ok=True)
     open(os.path.join(tdir, "remedies_rows.tex"), "w").write("\n".join(short) + "\n")
     open(os.path.join(tdir, "remedies_rows_full.tex"), "w").write("\n".join(full) + "\n")
+    far = []
+    for key, _ in FAR_ROWS:
+        cs = []
+        for e, _, _, _ in FAR:
+            c = out[key]["far"][e]
+            cs.append("not run" if c["not_run"] else ("%.1f (%s)" % (c["mean"], "/".join(str(int(x)) for x in c["per_planner_seed"].values())) if c["n"] == 3 else "n.f."))
+        if key == "resid": far.append(r"    \midrule")
+        far.append("    %s & %s \\\\" % (out[key]["label"], " & ".join(cs)))
+    open(os.path.join(tdir, "remedies_far_rows.tex"), "w").write("\n".join(far) + "\n")
     print("wrote tables/remedies_rows.tex and tables/remedies_rows_full.tex")
     which = [("main.tex", "remedies_rows", short)] + ([] if "--main-only" in sys.argv else [("appendix.tex", "remedies_rows_full", full)])
     for fname, name, rows in which:
         mt = os.path.join(here, "..", fname); m = open(mt).read()
         b, e_ = "%% BEGIN-%s\n" % name, "%% END-%s\n" % name
+        if b not in m: print("no marker for %s in %s (the main text shows the figure)" % (name, fname)); continue
         i = m.index(b) + len(b); j = m.rindex("\n", 0, m.index(e_)) + 1
         m = m[:i] + "\n".join(rows) + "\n" + m[j:]
         open(mt, "w").write(m); print("updated the rows of %s in %s" % (name, fname))
