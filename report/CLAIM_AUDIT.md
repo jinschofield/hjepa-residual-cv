@@ -537,4 +537,9 @@ I compared each entry with the main text of 19:12 and with the two appendix file
 - Changed (19:38) in `appendix.tex`, caption of the far-goal table: two sentences were added on the dates of the rows and on the control row of plain with the final code at five cells in AntMaze. The table script gained this control row (tag `ant_l2_seg_d5_b22plain`).
 - Added (19:40) in `appendix.tex`, Appendix C.1: one sentence that points to the far-goal table (Table 3), as no sentence referred to this table before.
 
+- Changed (19:50), Figure 2 (`figures/keep_by_level.pdf`): a dashed line over the level-2 bars gives the share that the plain level-2 predictor preserves of a difference between two real states (0.66, the median over FourRoom, AntMaze, Push-T and Cube). The values per environment are in `report/data/keep_on_real_pairs.json` (AntMaze 0.587). The bars and the dots did not change. The caption of Figure 2 is the author's text, and the author adds the sentence on the line.
+- Changed (19:57) in `appendix.tex`, Appendix C.2: one style item of the second reader. The first sentence now starts with "I compare" and cites the table in parentheses. No number changed.
+- Changed (20:01) in `appendix.tex`, Appendix C.1, paragraph "GRASP": FourRoom was added to the sentence on GRASP and plain (27.3% compared with 67.3%), as the FourRoom run with 750 steps finished at 19:57.
+- Added (19:58): the extended report (`report/report_full.pdf`, built from `full.tex`, `agent_log_full.tex` and `appendix_full.tex`). Its main text is the main text of the submission, and its appendix keeps the blocks that this record lists as moved to the extended appendix.
+
 <!-- END-DEC22-EVENING -->
