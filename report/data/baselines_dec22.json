@@ -498,11 +498,15 @@
    },
    "ant5": {
     "name": "AntMaze, five cells",
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 14.0,
+     "43": 16.0,
+     "44": 14.0
+    },
+    "mean": 14.7,
+    "n": 3,
     "path": "l2o_fixed2_fd2/ant_l2_seg_d5_acid",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
     "not_run": false
    }
@@ -535,13 +539,23 @@
     ]
    },
    "fourroom": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "43": 26.0
+    },
+    "mean": 26.0,
+    "n": 1,
     "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "43": 26.0
+      }
+     }
+    ]
    },
    "pusht": {
     "per_planner_seed": {
@@ -1152,13 +1166,23 @@
     "all_found": []
    },
    "fourroom": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "43": 26.0
+    },
+    "mean": 26.0,
+    "n": 1,
     "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "43": 26.0
+      }
+     }
+    ]
    },
    "pusht": {
     "per_planner_seed": {
