@@ -14,7 +14,7 @@ The report uses three names for the models of the top level.
 - RLH-JEPA is H-JEPA with the residual predictor and the length loss at level 2 (code name `l2o_fact_uni_resid`).
 - plain is H-JEPA with the plain predictor at level 2 (code name `l2o_fixed2`).
 
-The older documents, the result folders and the scripts say "residual" for RH-JEPA and "residual + length loss" for RLH-JEPA.
+The rest of this file, the older documents, the result folders and the scripts say "residual" for RH-JEPA and "residual + length loss" for RLH-JEPA.
 
 ## Where is everything?
 
@@ -36,8 +36,8 @@ The older documents, the result folders and the scripts say "residual" for RH-JE
 | Folder | Part of the report |
 |---|---|
 | `jobs/00_setup/` | Data and environment checks, and the check of the rendering bug that the Agent Log describes (Appendix A.2). This folder produces no reported number. |
-| `jobs/04_problem/` | Section 3: the keep share (Figure 2), the share kept on real pairs, and the planning logs |
-| `jobs/05_method/` | Sections 3 and 5: the extra move of a scaled latent action (Figure 5a) and the keep share at push 0.25 (Figure 5b). Section 7.2 and Appendix B.1: the open-loop error (Figure 9) |
+| `jobs/04_problem/` | Section 3: the kept share (Figure 2), the share kept on real pairs, and the planning logs |
+| `jobs/05_method/` | Sections 3 and 5: the extra move of a scaled latent action (Figure 5a) and the kept share at push 0.25 (Figure 5b). Section 7.2 and Appendix B.1: the open-loop error (Figure 9) |
 | `jobs/06_results/` | Section 6: training and evaluation of every model, single-level models and far goals (Figure 6, and Table 1 in Appendix B). Section 8 and Appendix C: the four published remedies (`remedies/`) and other planners on Push-T. Extended appendix: the residual lower level and the comparison of compute |
 | `jobs/07_mechanism/` | Section 7: the causal tests, CEM and the transplant test. Extended appendix: the properties against success. Long Agent Log: the earlier tests |
 | `jobs/08_learned_distance/` | Extended appendix: the learned goal distances |
@@ -76,7 +76,7 @@ I test six visual environments: AntMaze, FourRoom, Push-T, Cube, Scene and Reach
 ## What is the problem?
 
 The plain top level almost erases an off-data change of the state (Section 3 of the report).
-- I define the keep share as the share of a small push of the state that one predicted step keeps. In AntMaze, the plain level 2 keeps 11% and the plain level 1 keeps 38%.
+- I define the kept share as the share of a small push of the state that one predicted step keeps. In AntMaze, the plain level 2 keeps 11% and the plain level 1 keeps 38%.
 - On pairs of real segments, the plain model keeps differences at the real rate (AntMaze: 59% against a real 58%).
 - In the AntMaze planning logs of the plain model, 24% of new plans reverse, and the agent reaches 31% of the subgoals that the plans propose.
 
@@ -164,20 +164,20 @@ Figure scripts without a folder are in `report/scripts/`.
 | Figure, table or claim | Code | Jobs, predictions and outputs | Analysis or figure script |
 |---|---|---|---|
 | Figure 1: the two predictor forms | none | none | `make_figures_extra.py` (drawn, no input) |
-| Figure 2: keep share of an off-data change, levels 1 to 3 (3, 5.1) | `jobs/04_problem/collapse_dec10.py` | `04_problem/collapse_dec10.sbatch`, `04_problem/collapse_prediction_dec10.md`, `04_problem/collapse_dec10_<env>_{l1,up}.json` | `jobs/04_problem/collapse_dec10_table.py`. The figure script is `make_figure_keep_by_level.py`, which reads `report/data/keep_by_level.json`. The dashed line of the figure is the share kept on pairs of real segments (next row), which the script copies to `report/data/keep_on_real_pairs.json` |
+| Figure 2: kept share of an off-data change, levels 1 to 3 (3, 5.1) | `jobs/04_problem/collapse_dec10.py` | `04_problem/collapse_dec10.sbatch`, `04_problem/collapse_prediction_dec10.md`, `04_problem/collapse_dec10_<env>_{l1,up}.json` | `jobs/04_problem/collapse_dec10_table.py`. The figure script is `make_figure_keep_by_level.py`, which reads `report/data/keep_by_level.json`. The dashed line of the figure is the share kept on pairs of real segments (next row), which the script copies to `report/data/keep_on_real_pairs.json` |
 | Share kept on pairs of real segments (3, 5.1, and the dashed line of Figure 2) | `jobs/04_problem/forward_share_truth_dec10.py`. For Push-T, `jobs/04_problem/forward_share_truth_dec22_nz.py`, which is a copy that leaves out the pairs with two equal start states, as the median of the first script is undefined there | `04_problem/fshare.sbatch`, `04_problem/fshare_nz.sbatch`, `04_problem/forward_share_truth_prediction_dec10.md`, `04_problem/forward_share_truth_dec10_<env>.json`, `04_problem/forward_share_truth_dec22_nz_<env>.json` | The values are read from the JSON files |
 | Planning logs: reversed plans, subgoals reached, distance from the data (3, 5.1, 5.2, with further measures in the extended appendix) | `jobs/04_problem/hijack/hijack_run.py` | `04_problem/hijack/hijack_both.sbatch`, `04_problem/hijack/final.sbatch`, `04_problem/hijack/reach_q.sbatch`, `04_problem/hijack_prediction_dec9.md`. The tables are in `04_problem/hijack/tables/` | `hijack_analyze.py`, `paired.py`, `reach_q.py` and `forget_analyze.py`, all in `jobs/04_problem/hijack/` |
 | Predicted and real progress of plain over the 50 AntMaze tasks (3) | none | The planner log `results/diag/ambition_l2/l2o_fixed2_fd2_p42.jsonl` on NYU Torch. The output is `jobs/04_problem/predicted_vs_real_progress.json` | `jobs/04_problem/predicted_vs_real_progress.py` |
 | Figures 3 and 4: the failures in one AntMaze task and the paths in a second task (3, B) | `scripts/demo_video/run_demo.py`, `scripts/demo_video/failure_scan.py`, `scripts/demo_video/render_video.py`, `scripts/demo_video/render_v3.py`, `scripts/demo_video/check_render.py` | `scripts/demo_video/README.md`, `scripts/demo_video/RULE_failure_task.md`, `scripts/demo_video/failure_scan_per_task.csv` | `make_figures_extra.py`, from four stills of the rendered videos, which are not in the repository |
 | Figure 5a: extra move of a scaled latent action (3, 5.1) | `h_jepa/diag_anchor_k.py` | `05_method/anchor_k.sbatch`. The outputs are in `report/data/anchor_k_<env>.json` | `make_figure_properties.py`, which `make_figures.py` also runs |
-| Figure 5b: keep share at push 0.25 (5.1) | `h_jepa/diag_why.py` | `05_method/why.sbatch`, `05_method/why_prediction_dec6.md` | `jobs/05_method/why_table_dec6.py`. The figure script is `make_figure_properties.py` |
+| Figure 5b: kept share at push 0.25 (5.1) | `h_jepa/diag_why.py` | `05_method/why.sbatch`, `05_method/why_prediction_dec6.md` | `jobs/05_method/why_table_dec6.py`. The figure script is `make_figure_properties.py` |
 | Figure 9: open-loop error (7.2, B.1, with the values in the extended appendix) | `h_jepa/diag_compose2.py` | `05_method/compose2.sbatch`. The output is in `report/data/compose2.json` | `make_figures_extra.py` |
 | Figure 6a and the H-JEPA rows of Table 1: tasks solved at standard goals (6.1, B, with Scene at 80-step goals in the extended appendix) | `h_jepa/train_l3.py`, `h_jepa/eval.py`, and the configs `h_jepa/config/eval/*_l2_seg.yaml` and `h_jepa/config/eval/scene_l2_seg_o80.yaml` | `06_results/launch_l2_arm.sh`, `06_results/launch_fixed_resid.sh`, `scripts/slurm_nyu/l3_train.sbatch`, `scripts/slurm_nyu/eval_with_twin.sbatch`, `06_results/bursting/reacher/` (Reacher) | `make_figures.py` (panel (a) holds values typed into the script with their source) |
 | Compute comparison with ID-WM (extended appendix) | `baselines/idwm/`, `jobs/06_results/compute/flops_pusht_resid.py` | `baselines/idwm/kit/jobs/`, `06_results/compute/flops.sbatch`, `06_results/compute/flops_pusht_resid.json` | `jobs/06_results/compute/plot_scatter.py` |
 | Single-level rows of Table 1 (6.3, B, with the figure and the table by environment in the extended appendix) | `h_jepa/main_hjepa.py`, `h_jepa/hjepa_utils.py` | `06_results/bursting/lower/`, `06_results/bursting/hard/`, `06_results/bursting/ant/`, `06_results/bursting/reacher/`, `06_results/bursting/hier/` (training seeds 43 and 44). The values are in `report/data/lower_level_dec9.json` | `make_figures.py`, or `make_figure_single_level.py` for the figure of the extended appendix alone |
 | Figure 6b: far goals (6.2, with six and nine cells in AntMaze in the extended appendix) | config `h_jepa/config/eval/ant_l2_seg_d5.yaml` | `06_results/far_tasks_gen.sbatch`, `06_results/ant_far_tasks.sbatch`, `06_results/ood/`, `06_results/bursting/antood/`, `06_results/bursting/hier/jobs/hier_common.sh` (the far-goal settings) | `make_figures.py` (reads the result trees and writes `report/data/far_goals.json`) |
 | Residual lower level (extended appendix) | the `+level1.factored` overrides in `h_jepa/hjepa_utils.py` | `06_results/bursting/lower/`, `06_results/bursting/hier/`, `06_results/pack_eval_rlb_dec14.sbatch` | `report/CLAIM_AUDIT.md` gives the source of each value |
-| Other planners on Push-T (8, with Table 5 in Appendix C.2) | `baselines/lewam_port/eval_lewam_on_hjepa_tasks.py`, `baselines/lewam_port/check_splits.py` | `06_results/bursting/lewam/jobs/cem_torch_cpu.sbatch`, `06_results/bursting/lewam/README_FIRST.txt` | `report/CLAIM_AUDIT.md` gives the source of each value |
+| Other planners on Push-T (8, with Table 5 in Appendix C.3) | `baselines/lewam_port/eval_lewam_on_hjepa_tasks.py`, `baselines/lewam_port/check_splits.py` | `06_results/bursting/lewam/jobs/cem_torch_cpu.sbatch`, `06_results/bursting/lewam/README_FIRST.txt` | `report/CLAIM_AUDIT.md` gives the source of each value |
 | Figure 8, Table 2 and Table 3: four published remedies applied to the plain top level, at standard goals and at far goals (4, 8, C.1) | `h_jepa/awm.py`, `h_jepa/acid.py`, `h_jepa/fit_acid_idm.py`, `h_jepa/grasp.py`, `h_jepa/skillvae.py`. The hooks in `h_jepa/train_l3.py`, `h_jepa/models/jepa.py` and `h_jepa/hierarchical_solver.py` are off by default | `06_results/remedies/`, with the settings in `docs/baselines_spec_dec22.md`, the predictions in `docs/baselines_prediction_dec22.md` and the differences from the papers in `docs/baselines_differences_dec22.md` | `baselines_table.py --tex` reads the result files of planner seeds 42, 43 and 44. At standard goals it reads NYU Torch first and the copy of the Cloud Bursting results second, and at far goals it reads NYU Torch only. It writes `report/data/baselines_dec22.json` and the table rows in `report/tables/`. `make_figure_remedies.py` draws the eight panels of Figure 8 from the JSON file |
 | Time of one planning call with each remedy (4) | none | The planner records of the runs in `06_results/remedies/` | `jobs/06_results/remedies/planner_cost.py` prints the time of one level-2 planning call for plain and for each remedy, and it writes `report/data/planner_cost_dec22.json` |
 | Checks of each finished run of a remedy (A.3) | none | none | `jobs/06_results/remedies/check_cells.py` prints the counts of planner seeds and of saved tasks, the planner records, the difference between the saved config and the config of plain, and the log line of the active remedy. It prints no success value |
@@ -212,7 +212,7 @@ I suggest that a grader read the following files in this order.
 4. `h_jepa/eval.py` and `h_jepa/planning_eval.py`. They load a checkpoint and a fixed task file, plan, and write `metrics.yaml`.
 5. `h_jepa/hierarchical_solver.py`. It plans the top level first and gives the first planned state to level 1 as a subgoal. It also holds the cost and the `DISTCOST` hook.
 6. `stable_worldmodel/solver/gd.py`. This is the gradient planner over latent actions, with its clip box and the bound `action_clip_sigma`.
-7. `jobs/04_problem/collapse_dec10.py` and `jobs/04_problem/hijack/hijack_analyze.py`. They compute the keep share and the measures of the planning logs (Sections 3 and 5).
+7. `jobs/04_problem/collapse_dec10.py` and `jobs/04_problem/hijack/hijack_analyze.py`. They compute the kept share and the measures of the planning logs (Sections 3 and 5).
 8. `report/scripts/make_figures.py`. It draws Figures 5, 6 and 7 and two figures of the extended appendix from the result trees and the files in `report/data/`.
 
 ## How do I set up the environment?
@@ -263,9 +263,9 @@ All hooks are off unless their variable is set.
 ## What is pending?
 
 One residual-only cell with a learned distance is pending, which is residual + T2G in FourRoom at standard goals at planner seeds 43 and 44 (extended appendix). The other 34 of the 36 evaluation runs of this test are complete.
-Some runs of the comparison with the published remedies (Section 8) had not finished when I wrote this file. Figure 8, Table 2 and Table 3 mark such a run as n.f.
+One run of the comparison with the published remedies (Section 8) had not finished when I wrote this file, which is Skill-JEPA in Reacher. Figure 8 and Table 2 mark this run as n.f.
 The following are not run and not queued: (1) CEM in Push-T and Cube and the rest of FourRoom at training seed 44, and (2) training seeds 43 and 44 for the Push-T and Cube cells of the table of the residual lower level (extended appendix).
-The report does not give the keep share and the extra move of the single-level models (Section 10).
+The report does not give the kept share and the extra move of the single-level models (Section 10).
 
 ## What is the diff against the released H-JEPA code?
 
