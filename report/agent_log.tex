@@ -94,23 +94,12 @@ Overall, the agent works quickly and can follow specifications. I would say it m
 
 \subsection{What I Diagnosed or Built by Hand, and How I Verified the Results}
 
-\paragraph{My Part of the Science.}
-The agent had organized the work as three changes that help.
-I asked which defect of the latent actions these three changes repair. The agent answered with the contrast between training and planning, and I then stated the cause in the terms that open Section~\ref{sec:problem}, which are that the predictor is trained on real actions, such that planning with other latent actions is out of distribution.
-I then required a diagnosis that ties this defect to the hierarchy, which gave the kept share by level (Figure~\ref{fig:levels}).
-I also required that the problem be shown on real plans, without artificial perturbations, which gave the statistics from the planning logs in Section~\ref{sec:problem}.
+\paragraph{My Part.}
+Other than remedying concrete logical mistakes made above, by double-checking reasoning, examining evidence, etc., a theme of my human contribution to this project was actually being able to ignore what the agent could not tell was noise, and knowing which questions were valuable to ask next. It seems like the agent was not as capable at this task of `asking the valuable next question' or `reaching the most generalizable, useful, correct conclusion'. I find that agent conclusions tend to be littered with noise that pollutes the ability for the conclusion to generalize. Examples of such conclusions I reached were the overarching mechanistic play-by-play in Section~\ref{sec:problem} that tied together all the pieces of evidence that accumulated from testing, especially the part differentiating actions directly represented in the dataset and those that are latent space-only actions. I then reinforced this by asking that the problem be shown on real plans, without artificial perturbations, which gave the statistics from the planning logs in Section~\ref{sec:problem}.
 
-I treated a gain without a reason as unfinished, and I asked for the reason until a test existed.
-I also decided that a causal test stays in the report when it does not beat the best method.
-The agent designed the interventions of Section~\ref{sec:causal}, and it proposed the test under CEM (Section~\ref{sec:cem}).
+I also always sought out explanations for mysterious improvements, to separate noise from signal. Perhaps due to training on reinforcement learning for software engineering or otherwise, the models seem not to care as much about creating causal tests and explanations as defining improvements and the superficial exact noise-ridden set-ups that reproduce them.
 
-Several experiments of this report follow from my questions about what to run next.
-These are the far goals, our changes at the lower level in all environments and the diagnosis by level. In the comparison of the residual predictor with the length loss at far goals, the agent had queued the fourth cell, and I asked for its result (Section~\ref{sec:far}).
-The single-level models test whether the gain needs the hierarchy (Section~\ref{sec:single}).
-The residual predictor itself came from a question of mine about components that do not depend on the state.
-The agent designed the predictor, and it was the first to see that the skip gave the gain.
-Several of my own hypotheses failed in measurements of the agent, and I changed the claim each time (Section~\ref{sec:notfix}).
-I also set the rule that each figure has one purpose, meaning that a causal test is not drawn inside a figure of success rates.
+In terms of questions that I asked, I was responsible for knowing how to find environments that would be able to demonstrate the differences in capabilities between models. Perhaps this is because I believe I ``understand'' the machine learning system enough to be able to predict its weaknesses when they might not yet be described in the literature, I asked questions about the difference in failure modes between different levels of the hierarchy, how the architecture changes behave at different levels of the hierarchy (Section~\ref{sec:single}), how they behave at different levels of difficulty (far goals; Section~\ref{sec:far}) and degrees of the quality of being in an environment that is `out of distribution'.
 
 \paragraph{How I Verified the Results.}
 The following checks guard against the failures above.
