@@ -397,7 +397,7 @@ The exception is Scene (one training seed), where success falls from 49.3 to 42.
 
 Model exploitation is one of two problems that I find at the top level of H-JEPA, and \resid\ addresses it.
 The second problem is that the latent distance to the goal barely changes when the goal is far, meaning that the plans of the top level end early.
-I baseline this second problem with the length loss, where the top level is trained on segments of three lengths.
+I remedy this second problem with the length loss, where the top level is trained on segments of three lengths.
 (This is the bulk of the content for the final project for another class, hence why I go into less detail here about this.) An added loss term requires the length of a segment to be recoverable from its latent action and the state.
 I include the results of the length loss because they test whether model exploitation harms planning separately from the second problem.
 If it does, then the gain of the residual predictor should remain when the length loss is also used.
