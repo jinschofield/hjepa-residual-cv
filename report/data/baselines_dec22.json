@@ -540,10 +540,12 @@
    },
    "fourroom": {
     "per_planner_seed": {
-     "43": 26.0
+     "42": 28.0,
+     "43": 26.0,
+     "44": 28.0
     },
-    "mean": 26.0,
-    "n": 1,
+    "mean": 27.3,
+    "n": 3,
     "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp",
     "cluster": "torch",
     "mark": "",
@@ -552,7 +554,9 @@
       "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp",
       "cluster": "torch",
       "per_planner_seed": {
-       "43": 26.0
+       "42": 28.0,
+       "43": 26.0,
+       "44": 28.0
       }
      }
     ]
@@ -704,13 +708,27 @@
     ]
    },
    "fourroom": {
-    "per_planner_seed": {},
-    "mean": null,
-    "n": 0,
+    "per_planner_seed": {
+     "42": 88.0,
+     "43": 84.0,
+     "44": 94.0
+    },
+    "mean": 88.7,
+    "n": 3,
     "path": "fourroom_l2o_fixed2_skill_fd2/fourroom_l2_seg",
-    "cluster": null,
+    "cluster": "torch",
     "mark": "",
-    "all_found": []
+    "all_found": [
+     {
+      "path": "fourroom_l2o_fixed2_skill_fd2/fourroom_l2_seg",
+      "cluster": "torch",
+      "per_planner_seed": {
+       "42": 88.0,
+       "43": 84.0,
+       "44": 94.0
+      }
+     }
+    ]
    },
    "pusht": {
     "per_planner_seed": {
@@ -796,10 +814,11 @@
     "name": "FourRoom, three doors",
     "per_planner_seed": {
      "42": 0.0,
+     "43": 2.0,
      "44": 4.0
     },
     "mean": 2.0,
-    "n": 2,
+    "n": 3,
     "path": "fourroom_l2o_fixed2_skill_fd2/cpu_c3",
     "cluster": "torch",
     "mark": "",
@@ -1167,10 +1186,12 @@
    },
    "fourroom": {
     "per_planner_seed": {
-     "43": 26.0
+     "42": 28.0,
+     "43": 26.0,
+     "44": 28.0
     },
-    "mean": 26.0,
-    "n": 1,
+    "mean": 27.3,
+    "n": 3,
     "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp",
     "cluster": "torch",
     "mark": "",
@@ -1179,7 +1200,9 @@
       "path": "fourroom_l2o_fixed2_fd2/fourroom_l2_seg_k750_grasp",
       "cluster": "torch",
       "per_planner_seed": {
-       "43": 26.0
+       "42": 28.0,
+       "43": 26.0,
+       "44": 28.0
       }
      }
     ]

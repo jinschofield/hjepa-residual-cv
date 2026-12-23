@@ -83,13 +83,13 @@ This appendix gives the settings and the checks of the methods that I compare wi
     \plain & 42.0 (50/38/38) & 67.3 (64/68/70) & 37.3 (44/32/36) & 44.7 (40/48/46) & 49.3 (48/52/48) & 97.3 (96/100/96) \\
     \plain\ + AWM & 52.0 (50/50/56) & 63.3 (58/64/68) & 40.7 (40/38/44) & 48.0 (46/56/42) & 44.0 (42/48/42) & n.f. \\
     \plain\ + ACID & 47.3 (40/56/46) & 66.0 (70/60/68) & 44.0 (48/38/46) & 49.3 (54/46/48) & 47.3 (48/46/48) & 98.7 (98/100/98) \\
-    \plain\ + GRASP & 26.0 (30/28/20)$^{\ddagger}$ & 26.0 (26)$^{(1)}$ & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & n.f. \\
-    \plain\ + Skill-JEPA & 35.3 (42/30/34) & n.f. & 54.0 (52/52/58) & 66.0 (72/64/62) & 47.3 (50/46/46) & n.f. \\
+    \plain\ + GRASP & 26.0 (30/28/20)$^{\ddagger}$ & 27.3 (28/26/28) & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & n.f. \\
+    \plain\ + Skill-JEPA & 35.3 (42/30/34) & 88.7 (88/84/94) & 54.0 (52/52/58) & 66.0 (72/64/62) & 47.3 (50/46/46) & n.f. \\
     \midrule
     \resid\ (ours) & 51.3 (46/52/56) & 98.7 (98/98/100) & 45.3 (44/40/52) & 53.3 (52/48/60) & 42.0 (36/42/48) & 100.0 (100/100/100) \\
     \resid\ + length loss & 72.7 (80/66/72) & 100.0 (100/100/100) & 43.3 (44/42/44) & 64.0 (62/58/72) & 46.7 (38/46/56) & -- \\
     \midrule
-    GRASP, 750 steps per call & -- & 26.0 (26)$^{(1)}$ & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & -- \\
+    GRASP, 750 steps per call & -- & 27.3 (28/26/28) & 26.7 (24/26/30) & 25.3 (24/34/18) & 48.7 (54/48/44) & -- \\
     GRASP, 150 steps per call & 26.0 (30/28/20) & -- & -- & 27.3 (34/30/18) & 49.3 (56/44/48) & -- \\
     Skill-JEPA, box of the prior & -- & -- & 57.3 (60/58/54) & 72.0 (72/70/74) & 52.0 (48/54/54) & -- \\
     \plain, final code (check) & 41.0 (44/38)$^{(2)}$$^{\dagger}$ & -- & 38.0 (44/34/36) & 46.0 (44/46/48) & 49.3 (54/48/46) & 98.0 (96/100/98) \\
@@ -112,7 +112,7 @@ This appendix gives the settings and the checks of the methods that I compare wi
     \plain\ + AWM & n.f. & 18.7 (18/20/18) \\
     \plain\ + ACID & 0.7 (0/0/2) & 14.7 (14/16/14) \\
     \plain\ + GRASP & not run & not run \\
-    \plain\ + Skill-JEPA & n.f. & 7.3 (10/4/8) \\
+    \plain\ + Skill-JEPA & 2.0 (0/2/4) & 7.3 (10/4/8) \\
     \midrule
     \resid\ (ours) & 24.0 (22/28/22) & 5.3 (6/4/6) \\
     \resid\ + length loss & 68.0 (74/60/70) & 28.7 (32/30/24) \\
@@ -153,8 +153,8 @@ The authors run one plan per episode, open loop, at horizons of 10 to 80 steps, 
 My first GRASP runs used 150 steps per planning call.
 Figure~\ref{fig:remedies} reports the run with 750 steps where this run has finished, and it reports the run with 150 steps otherwise, which $\ddagger$ marks.
 Table~\ref{tab:remediesfull} lists both budgets.
-% GRASP-SENTENCE (update when FourRoom finishes)
-We also observe that GRASP solves fewer tasks than \plain\ in AntMaze, Push-T and Cube (26.0\%$^{\ddagger}$, 26.7\% and 25.3\%, compared with 42.0\%, 37.3\% and 44.7\% for \plain).
+% GRASP-SENTENCE (FourRoom finished at 19:57 on 22 Dec)
+We also observe that GRASP solves fewer tasks than \plain\ in AntMaze, FourRoom, Push-T and Cube (26.0\%$^{\ddagger}$, 27.3\%, 26.7\% and 25.3\%, compared with 42.0\%, 67.3\%, 37.3\% and 44.7\% for \plain).
 
 \paragraph{Skill-JEPA \cite{coddou2026skilljepa}.}
 I train the model from scratch with the schedule of \plain\ and with a weight of $\beta = 0.01$ on the KL term. At every planning call, the planner starts from the prior, as in the paper.
