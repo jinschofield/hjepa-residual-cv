@@ -1,6 +1,8 @@
-"""Dec 22: collect the standard-goal results of the four published remedies on the plain top level (training seed 42).
-Reads metrics.yaml of planner seeds 42/43/44; writes report/data/baselines_dec22.json and, with --tex, the LaTeX rows of
-Table "remedies" (main text) and Table "remediesfull" (appendix) into report/tables/, into report/main.tex and into report/appendix.tex (--main-only leaves the appendix file untouched).
+"""Dec 22: collect the results of the four published remedies on the plain top level (training seed 42), at the standard goals and at the two far-goal settings.
+Reads metrics.yaml of planner seeds 42/43/44 and writes report/data/baselines_dec22.json. With --tex it also writes the LaTeX rows of the two appendix tables
+(tables/remedies_rows_full.tex for Table "remediesfull", tables/remedies_far_rows.tex for Table "remediesfar", and tables/remedies_rows.tex, a short form that no file of
+the report uses any more) and puts the rows between the lines BEGIN-<name> and END-<name> of report/appendix.tex (--main-only leaves the appendix file untouched).
+The main text shows these results as a figure (make_figure_remedies.py reads the JSON file), so report/main.tex has no such lines and is not changed.
 
 Rules that were filed in docs/baselines_prediction_dec22.md before the results:
 - A cell is read from Torch first and from the Cloud Bursting copy second (dagger = measured on Cloud Bursting).
