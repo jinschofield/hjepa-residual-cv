@@ -1,7 +1,7 @@
-# Section 6.6: published remedies as baselines
+# Section 8: published remedies as baselines
 
 These scripts apply four published remedies to the plain top level (training seed 42) and evaluate them.
-They produce Table 3 and Table 5 (Appendix F.1) of the report.
+They produce Figure 8, Table 2 and Table 3 (Appendix C.1) of the report.
 I filed the settings before the runs in `docs/baselines_spec_dec22.md`.
 The predictions and every later decision are in `docs/baselines_prediction_dec22.md`, each with its time.
 
@@ -27,5 +27,6 @@ ACID and GRASP change the planner, so each writes into the result folder of the 
 
 ## How are the numbers collected?
 
-- `report/scripts/baselines_table.py --tex` reads `metrics.yaml` of every cell and writes the rows of Tables 3 and 5.
+- `report/scripts/baselines_table.py --tex` reads `metrics.yaml` of every cell and writes the rows of Table 2 and of Table 3 and the data file of Figure 8 (`report/data/baselines_dec22.json`).
+- For the far goals of Table 3 and of the two far-goal panels of Figure 8, the script reads the result folders `cpu_c3` (FourRoom at three doors) and `ant_l2_seg_d5` (AntMaze at five cells) on NYU Torch. GRASP was not run at far goals.
 - The rules for a cell that exists twice (two clusters, two step budgets of GRASP) are in the docstring of that script and in the prediction file.

@@ -1,4 +1,4 @@
-"""Blind checks of the finished baseline cells (Section 6.6): they print counts and settings, and they never print a success value.
+"""Blind checks of the finished baseline cells (Section 8): they print counts and settings, and they never print a success value.
 
 For each environment and remedy the script prints
   - how many of the three planner seeds have a metrics file, and how many tasks are saved,
