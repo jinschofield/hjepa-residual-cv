@@ -603,4 +603,12 @@ This entry describes the report sources that the repository holds after the comm
 - **Not verified.** "on the same type of GPU" in Section 4 (the GPU field of `report/data/planner_cost_dec22.json` is empty).
 - **Still open.** Skill-JEPA has no result in Reacher (n.f. in Table 2), so the words "in the runs that have finished" stay.
 
+### About 22:45 to 23:20
+
+- **Skill-JEPA in Reacher.** The result reached Torch with the push of 23:12 EST. The three files `reacher_l2o_fixed2_skill_fd2/reacher_l2_seg_o100/p{42,43,44}/metrics.yaml` are from 21:49 and give 98.0 / 98.0 / 96.0 (49, 49 and 48 of 50 tasks), which is a mean of 97.3. Job 88482 ended as COMPLETED, and the status file of the push reports the proof line "skill prior start" in 3 of 3 seed logs. The same push holds GRASP with 150 steps in Reacher (96.0 / 96.0 / 98.0, a check row of Table 2).
+- **Words removed with the author's approval (23:04).** "in the runs that have finished" left the abstract, contribution 5 and Section 8, and the clause on "n.f." left the caption of Figure 8, as no cell of the figure is unfinished. The caption of Table 2 keeps its clause, as some check rows still hold unfinished runs.
+- **Agent Log.** Between 22:50 and 23:18 the author rewrote by hand the five failures and the paragraph on the consequence. The agent repaired typos in these pastes ("versionf", "the the", a missing "from", "that criteria", three verb or noun endings, a period and capitals in two headings, LaTeX quotation marks), and it listed for the author the facts that each new paragraph no longer holds.
+- **Notes.** The old term "keep share" is now "kept share" in eight notes and job READMEs. The filed prediction `docs/baselines_prediction_dec22.md` and the files in `report/history` are unchanged, as they are dated records.
+- **Two checks by helper agents (read-only).** One viewed every page of `report/main.pdf` and of `report/report_full.pdf` as images and found no layout defect in `main.pdf`. In `report_full.pdf`, the dots of single runs cover some value labels in the figure of the single-level models (page 19), and this is not corrected. The other compared both READMEs with the report and found no false number and no missing path.
+
 <!-- END-DEC22-EVENING -->

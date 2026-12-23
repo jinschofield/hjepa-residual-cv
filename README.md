@@ -263,7 +263,7 @@ All hooks are off unless their variable is set.
 ## What is pending?
 
 One residual-only cell with a learned distance is pending, which is residual + T2G in FourRoom at standard goals at planner seeds 43 and 44 (extended appendix). The other 34 of the 36 evaluation runs of this test are complete.
-One run of the comparison with the published remedies (Section 8) had not finished when I wrote this file, which is Skill-JEPA in Reacher. Figure 8 and Table 2 mark this run as n.f.
+Every run of the main comparison with the published remedies (Section 8) has finished. The last one was Skill-JEPA in Reacher, which solves 97.3% (planner seeds 98/98/96). Some check rows of Table 2 still hold runs that are marked n.f.
 The following are not run and not queued: (1) CEM in Push-T and Cube and the rest of FourRoom at training seed 44, and (2) training seeds 43 and 44 for the Push-T and Cube cells of the table of the residual lower level (extended appendix).
 The report does not give the kept share and the extra move of the single-level models (Section 10).
 
