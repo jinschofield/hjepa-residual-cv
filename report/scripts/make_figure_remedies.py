@@ -62,8 +62,8 @@ ROWS = [("plain", "plain", "", PLAIN),
         ("acid", "+ ACID", "(second model in the planner)", "#A80F39"),
         ("grasp", "+ GRASP", "(10 to 12 times the planning time)", "#7D1B9F"),
         ("skill", "+ Skill-JEPA", "(re-trained action encoder)", "#1DA871"),
-        ("resid", "residual, ours", "(no added cost)", RESID),
-        ("both", "residual + length loss", "(added loss term)", NAVY)]  # with ", ours" the label column is 2.15 in wide
+        ("resid", "RH-JEPA, ours", "(no added cost)", RESID),
+        ("both", "RLH-JEPA, ours", "(added loss term)", NAVY)]  # with ", ours" the label column is 2.15 in wide
 SPLIT = 5                                           # a light line and extra space separate the rows from this index on
 NOT_RUN = {"both"}                                  # rows in which a standard-goal cell without any result was never run
 W, H = 7.0, 1.80                                    # inches: the exact size of the page

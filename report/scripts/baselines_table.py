@@ -24,7 +24,7 @@ ROWS = [
  ("grasp", r"\plain\ + GRASP", [(lambda e, p: f"{p}l2o_fixed2_fd2/{cfg(e)}_k750_grasp", ""), (lambda e, p: f"{p}l2o_fixed2_fd2/{cfg(e)}_grasp", r"$^{\ddagger}$")], True),
  ("skill", r"\plain\ + Skill-JEPA", [(lambda e, p: f"{p}l2o_fixed2_skill_fd2/{cfg(e)}", "")], True),
  ("resid", r"\resid\ (ours)", [(lambda e, p: f"{p}l2o_fact_fixed2_resid_fd2/{cfg(e)}", "")], True),
- ("both", r"\resid\ + length loss", [(lambda e, p: f"{p}l2o_fact_uni_resid_fd2/{cfg(e)}", "")], False),
+ ("both", r"\rlh", [(lambda e, p: f"{p}l2o_fact_uni_resid_fd2/{cfg(e)}", "")], False),
  ("grasp750", r"GRASP, 750 steps per call", [(lambda e, p: f"{p}l2o_fixed2_fd2/{cfg(e)}_k750_grasp", "")], False),
  ("grasp150", r"GRASP, 150 steps per call", [(lambda e, p: f"{p}l2o_fixed2_fd2/{cfg(e)}_grasp", "")], False),
  ("skillprior", r"Skill-JEPA, box of the prior", [(lambda e, p: f"{p}l2o_fixed2_skill_fd2/{cfg(e)}_priorbox", "")], False),
